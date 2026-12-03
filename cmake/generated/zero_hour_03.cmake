@@ -6,6 +6,7 @@ gzh_add_legacy_project(
   PREFIX zh
   ORIGINAL_NAME "Babylon"
   KIND EXECUTABLE
+  MFC_FLAG "2"
   TOOL
   GUI
   PCH_HEADER "stdafx.h"
@@ -265,6 +266,7 @@ gzh_add_legacy_project(
   PREFIX zh
   ORIGINAL_NAME "DebugWindow"
   KIND SHARED
+  MFC_FLAG "1"
   TOOL
   PCH_HEADER "stdafx.h"
   SOURCE_FILES
@@ -1340,6 +1342,7 @@ gzh_add_legacy_project(
   PREFIX zh
   ORIGINAL_NAME "ParticleEditor"
   KIND SHARED
+  MFC_FLAG "1"
   TOOL
   PCH_HEADER "stdafx.h"
   SOURCE_FILES
@@ -1850,6 +1853,7 @@ gzh_add_legacy_project(
   PREFIX zh
   ORIGINAL_NAME "WorldBuilder"
   KIND EXECUTABLE
+  MFC_FLAG "2"
   TOOL
   GUI
   SOURCE_FILES
