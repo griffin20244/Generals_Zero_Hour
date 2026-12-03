@@ -431,6 +431,7 @@ gzh_add_legacy_project(
   PREFIX gen
   ORIGINAL_NAME "WorldBuilder"
   KIND EXECUTABLE
+  MFC_FLAG "2"
   TOOL
   GUI
   SOURCE_FILES
@@ -1135,6 +1136,7 @@ gzh_add_legacy_project(
   PREFIX gen
   ORIGINAL_NAME "textureCompress"
   KIND EXECUTABLE
+  MFC_FLAG "2"
   TOOL
   GUI
   SOURCE_FILES
