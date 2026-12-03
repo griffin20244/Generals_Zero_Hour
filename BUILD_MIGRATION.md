@@ -76,8 +76,9 @@ The configure step creates the CMake build graph. A complete compile/link still 
 ## Planned next stages
 
 1. Validate the imported source lists against the .dsp project definitions and identify missing source entries.
-2. Port per-configuration compiler definitions/options and precompiled-header behavior.
-3. Build the internal libraries in dependency order.
-4. Resolve or replace each unavailable third-party SDK with a documented, behavior-preserving implementation.
-5. Produce a repeatable Windows x86 build and compare it with the original game behavior.
-6. Only after that baseline, plan x64/Linux and the separate Vulkan renderer modernization.
+2. Freeze the validated project graph into explicit native CMake target definitions, eliminating configure-time parsing of .dsp files.
+3. Port per-configuration compiler definitions/options, resource rules, and precompiled-header behavior.
+4. Build the internal libraries in dependency order.
+5. Resolve or replace each unavailable third-party SDK with a documented, behavior-preserving implementation.
+6. Produce a repeatable Windows x86 build and compare it with the original game behavior.
+7. Only after that baseline, plan x64/Linux and the separate Vulkan renderer modernization.
