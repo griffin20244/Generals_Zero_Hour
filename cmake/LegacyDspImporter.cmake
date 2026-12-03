@@ -4,7 +4,7 @@ include_guard(GLOBAL)
 # This intentionally preserves source files and project boundaries. It does not try
 # to emulate obsolete compiler switches or precompiled-header behavior.
 
-function(gzh_register_legacy_dsp dsp_file prefix is_primary)
+function(gzh_register_legacy_dsp dsp_file code_root prefix is_primary)
     if(NOT EXISTS "${dsp_file}")
         message(FATAL_ERROR "Legacy project file not found: ${dsp_file}")
     endif()
@@ -16,7 +16,7 @@ function(gzh_register_legacy_dsp dsp_file prefix is_primary)
     string(REGEX MATCH "# TARGTYPE[ ]+\"([^\"]+)\"" _type_match "${_content}")
     set(_dsp_type "${CMAKE_MATCH_1}")
 
-    file(RELATIVE_PATH _relative "${CMAKE_CURRENT_SOURCE_DIR}" "${dsp_file}")
+    file(RELATIVE_PATH _relative "${code_root}" "${dsp_file}")
     file(TO_CMAKE_PATH "${_relative}" _relative)
     string(REGEX REPLACE "[.]dsp$" "" _target_suffix "${_relative}")
     string(REPLACE "/" "_" _target_suffix "${_target_suffix}")
@@ -306,7 +306,7 @@ function(gzh_import_game_tree game_root prefix display_name include_tools)
             set(_is_primary FALSE)
         endif()
 
-        gzh_register_legacy_dsp("${_dsp_file}" "${prefix}" ${_is_primary})
+        gzh_register_legacy_dsp("${_dsp_file}" "${_code_root}" "${prefix}" ${_is_primary})
         math(EXPR _imported_count "${_imported_count} + 1")
     endforeach()
 
