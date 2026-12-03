@@ -1,0 +1,1758 @@
+# Auto-generated native CMake targets for Generals projects 14-26.
+
+# Generated from Generals/Code/RTS.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_rts
+  PREFIX gen
+  ORIGINAL_NAME "RTS"
+  KIND EXECUTABLE
+  PRIMARY
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/RTS.RC
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/WinMain.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/Generals.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/WinMain.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/resource.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include/Granny
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad
+    ${CMAKE_SOURCE_DIR}/Generals/Code/gameenginedevice/Include
+)
+gzh_apply_legacy_config(TARGET gzh_gen_rts CONFIG "Release"
+  DEFINITIONS
+    "IG_DEBUG_STACKTRACE"
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/O2"
+    "/Ob2"
+  LINKS
+    "Benchmark.lib"
+    "WW3D2.lib"
+    "WWDebug.lib"
+    "WWLib.lib"
+    "WWUtil.lib"
+    "WWMath.lib"
+    "GameEngine.lib"
+    "GameEngineDevice.lib"
+    "binkw32.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "d3dx8.lib"
+    "mss32.lib"
+    "d3d8.lib"
+    "winmm.lib"
+    "vfw32.lib"
+    "dsound.lib"
+    "wsock32.lib"
+    "imm32.lib"
+    "wininet.lib"
+    "libc.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/GameEngine"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc.lib"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_rts CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "BenchmarkD.lib"
+    "WW3D2Debug.lib"
+    "WWDebugDebug.lib"
+    "WWUtilDebug.lib"
+    "WWLibDebug.lib"
+    "WWMathDebug.lib"
+    "GameEngineDebug.lib"
+    "GameEngineDeviceDebug.lib"
+    "binkw32.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "d3dx8.lib"
+    "mss32.lib"
+    "d3d8.lib"
+    "winmm.lib"
+    "vfw32.lib"
+    "dsound.lib"
+    "wsock32.lib"
+    "imm32.lib"
+    "wininet.lib"
+    "libcd.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libcd.lib"
+  RUNTIME "/MDD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_rts CONFIG "Internal"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/Zi"
+    "/O2"
+  LINKS
+    "Benchmark.lib"
+    "WW3D2Internal.lib"
+    "WWDebugInternal.lib"
+    "WWLibInternal.lib"
+    "WWUtilInternal.lib"
+    "WWMathInternal.lib"
+    "GameEngineInternal.lib"
+    "GameEngineDeviceInternal.lib"
+    "binkw32.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "d3dx8.lib"
+    "mss32.lib"
+    "d3d8.lib"
+    "winmm.lib"
+    "vfw32.lib"
+    "dsound.lib"
+    "wsock32.lib"
+    "imm32.lib"
+    "wininet.lib"
+    "libc.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc.lib"
+  RUNTIME "/MD"
+)
+# Missing DSP references not present in fork: 165
+
+# Generated from Generals/Code/Tools/Autorun/Autorun English.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_autorun_autorun_english
+  PREFIX gen
+  ORIGINAL_NAME "Autorun English"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ARGS.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/AUTORUN.RC
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CDCNTRL.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/DrawButton.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/EZGIMEX.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GETCD.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GameText.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/IGR.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Jsupport.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Locale_API.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/TTFont.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Utils.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ViewHTML.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_File.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_FileSystem.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_RAMFile.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFile.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFileSystem.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WinFix.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Wnd_file.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/autorun.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/locale.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ARGS.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Autorun.ICO
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CDCNTRL.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CallbackHook.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/DrawButton.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GameText.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GetCD.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/IGR.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/JSUPPORT.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Locale_API.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/POINT.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/RECT.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/TTFont.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Utils.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ViewHTML.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_FileSystem.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_RAMFile.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFile.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFileSystem.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_file.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WinFix.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Wnd_File.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/autorun.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/gimex.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/leanAndMeanAutorun.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/locale.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/resource.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_autorun_autorun_english CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "wsock32.lib"
+    "imm32.lib"
+    "wininet.lib"
+    "vfw32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_autorun_autorun_english CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+    "wsock32.lib"
+    "imm32.lib"
+    "wininet.lib"
+    "vfw32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+# Missing DSP references not present in fork: 16
+
+# Generated from Generals/Code/Tools/Babylon/noxstring.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_babylon_noxstring
+  PREFIX gen
+  ORIGINAL_NAME "noxstring"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  PCH_HEADER "stdafx.h"
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/DlgProxy.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ExportDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/GenerateDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/MatchDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ProceedDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/Report.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/RetranslateDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/StdAfx.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/TransDB.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyTextDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ViewDBsDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/XLStuff.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/bin.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/excel8.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/expimp.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/fileops.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/iff.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/list.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/loadsave.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.odl
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstringDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/olestring.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/transcs.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/BABYLON.XLT
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/DlgProxy.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ExportDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/GenerateDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/MatchDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ProceedDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/Report.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/RetranslateDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/StdAfx.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/TransDB.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VIEWDBSII.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyTextDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/XLStuff.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/bin.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/excel8.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/expimp.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/fileops.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/iff.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/list.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/loadsave.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.reg
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstringDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/olestring.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/bitmap1.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/noxstring.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/noxstring.rc2
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/pause.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/paused.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/playd.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/playu.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/stop.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/resource.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/transcs.h
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_babylon_noxstring CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_AFXDLL"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/O2"
+    "/Ob2"
+  LINK_OPTIONS
+    "/subsystem:windows"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_babylon_noxstring CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_AFXDLL"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MDD"
+)
+# Missing DSP references not present in fork: 4
+
+# Generated from Generals/Code/Tools/CRCDiff/CRCDiff.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_crcdiff_crcdiff
+  PREFIX gen
+  ORIGINAL_NAME "CRCDiff"
+  KIND CONSOLE
+  TOOL
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/CRCDiff.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/KVPair.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/expander.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/KVPair.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/bottom.html
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/expander.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/misc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/row.html
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/style.css
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/top.html
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_crcdiff_crcdiff CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_crcdiff_crcdiff CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+    "/debug"
+)
+# Missing DSP references not present in fork: 1
+
+# Generated from Generals/Code/Tools/Compress/Compress.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_compress_compress
+  PREFIX gen
+  ORIGINAL_NAME "Compress"
+  KIND CONSOLE
+  TOOL
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Compress/Compress.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_compress_compress CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+    "Z_PREFIX"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+    "/debug"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_compress_compress CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+    "Z_PREFIX"
+    "DEBUG"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+    "/debug"
+)
+
+# Generated from Generals/Code/Tools/DebugWindow/DebugWindow.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_debugwindow_debugwindow
+  PREFIX gen
+  ORIGINAL_NAME "DebugWindow"
+  KIND SHARED
+  TOOL
+  PCH_HEADER "stdafx.h"
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.def
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/StdAfx.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowDialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowExport.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/Resource.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/StdAfx.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/res/DebugWindow.rc2
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_debugwindow_debugwindow CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_WINDLL"
+    "_MBCS"
+    "_USRDLL"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MT"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_debugwindow_debugwindow CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_WINDLL"
+    "_MBCS"
+    "_USRDLL"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MTD"
+)
+
+# Generated from Generals/Code/Tools/GUIEdit/GUIEdit.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_guiedit_guiedit
+  PREFIX gen
+  ORIGINAL_NAME "GUIEdit"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/GUIEdit.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/CallbackEditor.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/CheckBoxProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ColorDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ComboBoxProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/GenericProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/GridSettings.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ListboxProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/NewLayoutDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ProgressBarProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/PushButtonProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/RadioButtonProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/SliderProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/StaticTextProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/TabControlProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/TextEntryProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/EditWindow.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEdit.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEditDisplay.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEditWindowManager.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/HierarchyView.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/LayoutScheme.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Properties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Save.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/WinMain.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/DialogProc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/EditWindow.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEdit.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditColor.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditDisplay.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditWindowManager.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/HierarchyView.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/LayoutScheme.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/Properties.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/WinMain.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/GUIEdit.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/resource.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/small.ico
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_guiedit_guiedit CONFIG "Release"
+  DEFINITIONS
+    "_WINDOWS"
+    "WIN32"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/O2"
+    "/Ob2"
+  LINKS
+    "Benchmark.lib"
+    "WW3D2.lib"
+    "WWDebug.lib"
+    "WWLib.lib"
+    "WWUtil.lib"
+    "WWMath.lib"
+    "GameEngine.lib"
+    "GameEngineDevice.lib"
+    "wsock32.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+    "libc.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc.lib"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_guiedit_guiedit CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "BenchmarkD.lib"
+    "WW3D2Debug.lib"
+    "WWDebugDebug.lib"
+    "WWUtilDebug.lib"
+    "WWLibDebug.lib"
+    "WWMathDebug.lib"
+    "GameEngineDebug.lib"
+    "GameEngineDeviceDebug.lib"
+    "wsock32.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libcd"
+  RUNTIME "/MDD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_guiedit_guiedit CONFIG "Internal"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "Benchmark.lib"
+    "WW3D2Internal.lib"
+    "WWDebugInternal.lib"
+    "WWLibInternal.lib"
+    "WWUtilInternal.lib"
+    "WWMathInternal.lib"
+    "GameEngineInternal.lib"
+    "GameEngineDeviceInternal.lib"
+    "wsock32.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+    "wininet.lib"
+    "libc.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc.lib"
+  RUNTIME "/MD"
+)
+# Missing DSP references not present in fork: 2
+
+# Generated from Generals/Code/Tools/ImagePacker/ImagePacker.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_imagepacker_imagepacker
+  PREFIX gen
+  ORIGINAL_NAME "ImagePacker"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource/ImagePacker.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/ImageInfo.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/ImagePacker.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/TexturePage.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/WinMain.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/DirectorySelect.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/ImageErrorProc.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/ImagePackerProc.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/PageErrorProc.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/PreviewProc.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImageDirectory.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImageInfo.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImagePacker.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/TexturePage.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/WinMain.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/WindowProc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource/Resource.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_imagepacker_imagepacker CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/O2"
+    "/Ob2"
+  LINKS
+    "WW3D2.lib"
+    "WWDebug.lib"
+    "WWLib.lib"
+    "WWUtil.lib"
+    "WWMath.lib"
+    "GameEngine.lib"
+    "GameEngineDevice.lib"
+    "Benchmark.lib"
+    "wsock32.lib"
+    "wininet.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+    "libc.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc.lib"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_imagepacker_imagepacker CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "WW3D2Debug.lib"
+    "WWDebugDebug.lib"
+    "WWUtilDebug.lib"
+    "WWLibDebug.lib"
+    "WWMathDebug.lib"
+    "GameEngineDebug.lib"
+    "GameEngineDeviceDebug.lib"
+    "BenchmarkD.lib"
+    "wsock32.lib"
+    "wininet.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libcd"
+  RUNTIME "/MDD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_imagepacker_imagepacker CONFIG "Internal"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "WW3D2Internal.lib"
+    "WWDebugInternal.lib"
+    "WWLibInternal.lib"
+    "WWUtilInternal.lib"
+    "WWMathInternal.lib"
+    "GameEngineInternal.lib"
+    "GameEngineDeviceInternal.lib"
+    "Benchmark.lib"
+    "wsock32.lib"
+    "wininet.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+    "libc.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc.lib"
+  RUNTIME "/MD"
+)
+
+# Generated from Generals/Code/Tools/Launcher/DatGen/DatGen.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_launcher_datgen_datgen
+  PREFIX gen
+  ORIGINAL_NAME "DatGen"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/DatGen/DatGen.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/toolkit
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_launcher_datgen_datgen CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_launcher_datgen_datgen CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+# Missing DSP references not present in fork: 1
+
+# Generated from Generals/Code/Tools/Launcher/launcher.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_launcher_launcher
+  PREFIX gen
+  ORIGINAL_NAME "launcher"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Protect.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/File.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/StringConvert.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UString.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/configfile.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/findpatch.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/launcher1.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/loadbmp.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/main.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/monod.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/patch.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/process.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/streamer.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wdebug.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/winblows.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstring.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Generals.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Protect.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/File.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/Rights.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/Stream.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/RefCounted.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/RefPtr.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/StringConvert.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UString.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UTypes.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/Visualc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/configfile.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dictionary.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/filed.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/findpatch.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/loadbmp.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/monod.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/odevice.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/patch.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/process.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/resource.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/streamer.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wdebug.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/winblows.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstring.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstypes.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/ToolKit
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_launcher_launcher CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "USE_NOTEPAD"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "comctl32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_launcher_launcher CONFIG "Debug"
+  DEFINITIONS
+    "DEBUG"
+    "USE_GAMEDIR_FROM_LCF"
+    "WIN32"
+    "_WINDOWS"
+    "USE_NOTEPAD"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "comctl32.lib"
+    "winmm.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+# Missing DSP references not present in fork: 4
+
+# Generated from Generals/Code/Tools/MapCacheBuilder/MapCacheBuilder.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_mapcachebuilder_mapcachebuilder
+  PREFIX gen
+  ORIGINAL_NAME "MapCacheBuilder"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource/MapCacheBuilder.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Source/WinMain.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource/Resource.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_mapcachebuilder_mapcachebuilder CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/O2"
+    "/Ob2"
+  LINKS
+    "WW3D2.lib"
+    "WWDebug.lib"
+    "WWLib.lib"
+    "WWUtil.lib"
+    "WWMath.lib"
+    "GameEngine.lib"
+    "GameEngineDevice.lib"
+    "wsock32.lib"
+    "wininet.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+    "mss32.lib"
+    "libc.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc.lib"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_mapcachebuilder_mapcachebuilder CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "WW3D2Debug.lib"
+    "WWDebugDebug.lib"
+    "WWUtilDebug.lib"
+    "WWLibDebug.lib"
+    "WWMathDebug.lib"
+    "GameEngineDebug.lib"
+    "GameEngineDeviceDebug.lib"
+    "wsock32.lib"
+    "wininet.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libcd"
+  RUNTIME "/MDD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_mapcachebuilder_mapcachebuilder CONFIG "Internal"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "Benchmark.lib"
+    "WW3D2Internal.lib"
+    "WWDebugInternal.lib"
+    "WWLibInternal.lib"
+    "WWUtilInternal.lib"
+    "WWMathInternal.lib"
+    "GameEngineInternal.lib"
+    "GameEngineDeviceInternal.lib"
+    "wsock32.lib"
+    "wininet.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "d3dx8.lib"
+    "d3d8.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "vfw32.lib"
+    "winmm.lib"
+    "dsound.lib"
+    "comctl32.lib"
+    "imm32.lib"
+    "mss32.lib"
+    "libc.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/incremental:yes"
+    "/debug"
+    "/nodefaultlib:\"libc.lib"
+  RUNTIME "/MD"
+)
+
+# Generated from Generals/Code/Tools/PATCHGET/patchgrabber.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_patchget_patchgrabber
+  PREFIX gen
+  ORIGINAL_NAME "patchgrabber"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/CHATAPI.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/COMINIT.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/DownloadManager.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/PROCESS.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/SCRIPT1.RC
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WINBLOWS.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/debug.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/CHATAPI.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/COMINIT.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/DownloadManager.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/Generals.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/PROCESS.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/RESOURCE.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WINBLOWS.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WSTYPES.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/debug.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/GameSpy
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_patchget_patchgrabber CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+    "comctl32.lib"
+    "gamespyhttp.lib"
+    "wsock32.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_patchget_patchgrabber CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+    "DEBUG"
+    "DEBUG_CRASHING"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+    "comctl32.lib"
+    "gamespyhttpdebug.lib"
+    "wsock32.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MDD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_patchget_patchgrabber CONFIG "German"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+    "comctl32.lib"
+    "gamespyhttp.lib"
+    "wsock32.lib"
+    "wwdownload.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_patchget_patchgrabber CONFIG "French"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+    "comctl32.lib"
+    "gamespyhttp.lib"
+    "wsock32.lib"
+    "wwdownload.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_patchget_patchgrabber CONFIG "Spanish"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+    "comctl32.lib"
+    "gamespyhttp.lib"
+    "wsock32.lib"
+    "wwdownload.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+  RUNTIME "/MD"
+)
+# Missing DSP references not present in fork: 3
+
+# Generated from Generals/Code/Tools/ParticleEditor/ParticleEditor.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_particleeditor_particleeditor
+  PREFIX gen
+  ORIGINAL_NAME "ParticleEditor"
+  KIND SHARED
+  TOOL
+  PCH_HEADER "stdafx.h"
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CButtonShowColor.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CColorAlphaDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CSwitchesDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/EmissionTypePanels.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/MoreParmsDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.def
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleTypePanels.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ShaderTypePanels.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/StdAfx.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/VelocityTypePanels.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CButtonShowColor.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CColorAlphaDialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CSwitchesDialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/EmissionTypePanels.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ISwapablePanel.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/MoreParmsDialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorDialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorExport.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleTypePanels.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/Resource.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ShaderTypePanels.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/StdAfx.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/VelocityTypePanels.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/res/ParticleEditor.rc2
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/res
+    ${CMAKE_SOURCE_DIR}/Generals/Code/gameengine/include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/gameenginedevice/include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/ww3d2
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwdebug
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwlib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwmath
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwsaveload
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_particleeditor_particleeditor CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_WINDLL"
+    "_MBCS"
+    "_USRDLL"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+    "/Ob2"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MT"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_particleeditor_particleeditor CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_WINDLL"
+    "_MBCS"
+    "_USRDLL"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MTD"
+)
