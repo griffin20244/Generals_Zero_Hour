@@ -9,7 +9,7 @@ on:
       - build/cmake-migration
 
 jobs:
-  configure-zero-hour:
+  configure-native-graphs:
     runs-on: windows-latest
     steps:
       - name: Check out source
@@ -20,24 +20,63 @@ jobs:
         with:
           arch: x86
 
-      - name: Configure native CMake graph
+      - name: Configure Zero Hour graph
         shell: pwsh
         run: >
-          cmake -S . -B build -G Ninja
+          cmake -S . -B build-zero-hour -G Ninja
           -DGZH_BUILD_ZERO_HOUR=ON
           -DGZH_BUILD_GENERALS=OFF
           -DGZH_BUILD_TOOLS=OFF
           -DGZH_LINK_EXTERNAL_LIBRARIES=ON
           -DGZH_ENABLE_LEGACY_PCH=ON
 
-      - name: Verify primary and library targets are generated
+      - name: Verify Zero Hour primary target
         shell: pwsh
         run: |
-          cmake --build build --target help
-          if (-not (Select-String -Path build/build.ninja -Pattern 'gzh_zh_rts' -Quiet)) {
+          cmake --build build-zero-hour --target help
+          if (-not (Select-String -Path build-zero-hour/build.ninja -Pattern 'gzh_zh_rts' -Quiet)) {
             throw "Primary Zero Hour target was not generated."
+          }
+
+      - name: Configure original Generals graph
+        shell: pwsh
+        run: >
+          cmake -S . -B build-generals -G Ninja
+          -DGZH_BUILD_ZERO_HOUR=OFF
+          -DGZH_BUILD_GENERALS=ON
+          -DGZH_BUILD_TOOLS=OFF
+          -DGZH_LINK_EXTERNAL_LIBRARIES=ON
+          -DGZH_ENABLE_LEGACY_PCH=ON
+
+      - name: Verify Generals primary target
+        shell: pwsh
+        run: |
+          cmake --build build-generals --target help
+          if (-not (Select-String -Path build-generals/build.ninja -Pattern 'gzh_gen_rts' -Quiet)) {
+            throw "Primary Generals target was not generated."
+          }
+
+      - name: Configure both game graphs together
+        shell: pwsh
+        run: >
+          cmake -S . -B build-both -G Ninja
+          -DGZH_BUILD_ZERO_HOUR=ON
+          -DGZH_BUILD_GENERALS=ON
+          -DGZH_BUILD_TOOLS=OFF
+          -DGZH_LINK_EXTERNAL_LIBRARIES=ON
+          -DGZH_ENABLE_LEGACY_PCH=ON
+
+      - name: Verify both primary targets
+        shell: pwsh
+        run: |
+          cmake --build build-both --target help
+          if (-not (Select-String -Path build-both/build.ninja -Pattern 'gzh_zh_rts' -Quiet)) {
+            throw "Zero Hour target was not generated in the combined graph."
+          }
+          if (-not (Select-String -Path build-both/build.ninja -Pattern 'gzh_gen_rts' -Quiet)) {
+            throw "Generals target was not generated in the combined graph."
           }
 
       - name: Report configure graph
         shell: pwsh
-        run: cmake -LAH -N build
+        run: cmake -LAH -N build-zero-hour
