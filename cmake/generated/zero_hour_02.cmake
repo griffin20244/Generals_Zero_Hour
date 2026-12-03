@@ -6,6 +6,7 @@ gzh_add_legacy_project(
   PREFIX zh
   ORIGINAL_NAME "wwshade"
   KIND STATIC
+  MFC_FLAG "1"
   SOURCE_FILES
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff.cpp"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec.cpp"
