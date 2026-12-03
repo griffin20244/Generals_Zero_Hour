@@ -22,6 +22,30 @@ If you wish to rebuild the source code and tools successfully you will need to f
 - LZH-Light (1.0) - (expected path `\Code\Libraries\Source\Compression\LZHCompress\CompLibSource` and `CompLibHeader`)
 
 
+## CMake build (experimental migration)
+
+A CMake-based build is being introduced on the `build/cmake-migration` branch. The current importer creates native CMake targets from the legacy Visual Studio 6 project files. This is a migration foundation; it does not yet guarantee a complete modern build because compiler flags, precompiled headers, and several external SDK dependencies still need work.
+
+The Visual Studio 2026 preset requires CMake 4.2 or newer and the Desktop development with C++ workload with Win32 tools installed.
+
+Configure Zero Hour:
+
+    cmake --preset vs2026-win32
+
+Build the main Zero Hour target:
+
+    cmake --build --preset vs2026-win32-debug --target zh_rts
+
+To import both Generals and Zero Hour:
+
+    cmake --preset vs2026-win32-both-games
+
+See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for the current scope, missing dependencies, and next migration stages.
+
+## Legacy compiling (Visual Studio 6)
+
+The original Visual Studio 6 project files are retained during migration for comparison and as a historical reference. Do not delete the .dsp/.dsw files while the CMake build graph is being validated.
+
 ## Compiling (Win32 Only)
 
 To use the compiled binaries, you must own the game. The C&C Ultimate Collection is available for purchase on [EA App](https://www.ea.com/en-gb/games/command-and-conquer/command-and-conquer-the-ultimate-collection/buy/pc) or [Steam](https://store.steampowered.com/bundle/39394/Command__Conquer_The_Ultimate_Collection/).
