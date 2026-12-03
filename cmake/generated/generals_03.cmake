@@ -1,0 +1,1394 @@
+# Auto-generated native CMake targets for Generals projects 27-36.
+
+# Generated from Generals/Code/Tools/WW3D/max2w3d/max2w3d.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_ww3d_max2w3d_max2w3d
+  PREFIX gen
+  ORIGINAL_NAME "max2w3d"
+  KIND SHARED
+  TOOL
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/AlphaModifier.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/AppData.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/ExportAll.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/ExportAllDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/FormClass.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtl.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlForm.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlPassDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlShaderDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlTextureDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlVertexMaterialDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/InputDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeform.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformData.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformPanel.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformSave.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformSaveSet.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformSet.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformUndo.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/PCToPS2Material.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/PS2GameMtl.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/PS2GameMtlShaderDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/SceneSetup.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/SceneSetupDlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/SkinCopy.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/SnapPoints.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/TARGA.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/Utility.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/aabtreebuilder.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/animationcompressionsettings.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/bchannel.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/boneicon.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/bpick.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/colboxsave.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/dazzlesave.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/dllmain.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/exportlog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/floaterdialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/gamemaps.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/genlodextensiondialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/genmtlnamesdialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/gennamesdialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/geometryexporttask.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/gridsnapmodifier.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/hiersave.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/hlodsave.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/logdlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/max2w3d.def
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/max2w3d.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/maxworldinfo.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/meshbuild.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/meshcon.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/meshsave.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/motion.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/namedsel.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/nullsave.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/presetexportoptionsdialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/rcmenu.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/simpdib.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/skin.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/skindata.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/util.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/vchannel.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/vxl.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/vxldbg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/vxllayer.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3dappdata.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3ddesc.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3ddlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3dexp.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3dmtl.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3dutil.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/realcrc.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/AlphaModifier.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/ExportAllDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/FormClass.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlForm.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlPassDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlShaderDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlTextureDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/GameMtlVertexMaterialDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/InputDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeform.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformData.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformDefs.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformPanel.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformSave.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformSaveDefs.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformSaveSet.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformSet.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/MeshDeformUndo.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/PS2GameMtlShaderDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/Res/DISK12.ICO
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/Res/one.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/Res/orig.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/Res/orig1.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/Res/two.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/Res/ww3d.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/SceneSetupDlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/SnapPoints.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/TARGA.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/aabtreebuilder.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/animationcompressionsettings.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/bchannel.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/boneicon.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/bpick.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/changes.txt
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/colboxsave.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/dazzlesave.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/dllmain.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/exportlog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/floaterdialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/gamemaps.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/gamemtl.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/genlodextensiondialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/genmtlnamesdialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/gennamesdialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/geometryexportcontext.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/geometryexporttask.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/gridsnapmodifier.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/hiersave.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/hlodsave.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/logdlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/maxworldinfo.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/meshbuild.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/meshcon.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/meshsave.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/motion.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/namedsel.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/nullsave.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/presetexportoptionsdialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/rcmenu.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/resource.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/simpdib.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/skin.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/skindata.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/util.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/vchannel.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/vxl.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/vxldbg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/vxllayer.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3d_file.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3d_obsolete.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3dappdata.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3ddesc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3ddlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3dexp.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3dmtl.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/w3dutil.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/Pluglib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/D:/3dsmax4/maxsdk/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/D:/3dsmax4/maxsdk/Include/Maxscrpt
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_ww3d_max2w3d_max2w3d CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "pluglib.lib"
+    "mesh.lib"
+    "maxutil.lib"
+    "maxscrpt.lib"
+    "bmm.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "comdlg32.lib"
+    "shell32.lib"
+    "comctl32.lib"
+    "core.lib"
+    "geom.lib"
+    "paramblk2.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/Pluglib/Release"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/D:/3dsmax4/maxsdk/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_ww3d_max2w3d_max2w3d CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+  LINKS
+    "winspool.lib"
+    "advapi32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "pluglibd.lib"
+    "mesh.lib"
+    "maxutil.lib"
+    "maxscrpt.lib"
+    "bmm.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "comdlg32.lib"
+    "shell32.lib"
+    "comctl32.lib"
+    "core.lib"
+    "geom.lib"
+    "paramblk2.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/Pluglib/Debug"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/D:/3dsmax4/maxsdk/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MDD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_ww3d_max2w3d_max2w3d CONFIG "Hybrid"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Z7"
+    "/Od"
+  LINKS
+    "pluglib.lib"
+    "mesh.lib"
+    "maxutil.lib"
+    "maxscrpt.lib"
+    "bmm.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "comdlg32.lib"
+    "shell32.lib"
+    "comctl32.lib"
+    "core.lib"
+    "geom.lib"
+    "paramblk2.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/Pluglib/Hybrid"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/D:/3dsmax4/maxsdk/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_ww3d_max2w3d_max2w3d CONFIG "Max4Hybrid"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "W3D_MAX4"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Z7"
+    "/Od"
+  LINKS
+    "pluglib.lib"
+    "mesh.lib"
+    "maxutil.lib"
+    "maxscrpt.lib"
+    "bmm.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "comdlg32.lib"
+    "shell32.lib"
+    "comctl32.lib"
+    "core.lib"
+    "geom.lib"
+    "paramblk2.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/Pluglib/Hybrid"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/D:/3dsmax4/maxsdk/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_ww3d_max2w3d_max2w3d CONFIG "Max4Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "W3D_MAX4"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "pluglib.lib"
+    "mesh.lib"
+    "maxutil.lib"
+    "maxscrpt.lib"
+    "bmm.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "comdlg32.lib"
+    "shell32.lib"
+    "comctl32.lib"
+    "core.lib"
+    "geom.lib"
+    "paramblk2.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/Pluglib/Release"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/max2w3d/D:/3dsmax4/maxsdk/lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MD"
+)
+# Missing DSP references not present in fork: 3
+
+# Generated from Generals/Code/Tools/WW3D/pluglib/pluglib.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_ww3d_pluglib_pluglib
+  PREFIX gen
+  ORIGINAL_NAME "pluglib"
+  KIND STATIC
+  TOOL
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/EULER.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/Vector.CPP
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/WWmatrix3.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/chunkio.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/hsv.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/jshell.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/matrix3d.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/matrix4.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/nodefilt.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/nodelist.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/palette.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/rawfile.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/realcrc.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/rgb.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/w3dquat.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/wwmath.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/EULER.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/PROGRESS.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/Vector.H
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/WWmatrix3.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/aaplane.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/always.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/bool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/borlandc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/chunkio.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/errclass.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/hsv.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/iostruct.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/matrix3d.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/matrix4.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/nodefilt.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/nodelist.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/palette.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/rawfile.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/realcrc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/rgb.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/vector2.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/vector3i.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/visualc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/w3dquat.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/watcom.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/win.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/wwfile.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/wwmath.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/D:/3dsmax4/maxsdk/Include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WW3D/pluglib/D:/3dsmax4/maxsdk/Include/Maxscrpt
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_ww3d_pluglib_pluglib CONFIG "Release"
+  DEFINITIONS
+    "_WINDOWS"
+    "WIN32"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_ww3d_pluglib_pluglib CONFIG "Debug"
+  DEFINITIONS
+    "_WINDOWS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Z7"
+    "/Od"
+  LINKS
+    "pluglibd.lib"
+  RUNTIME "/MDD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_ww3d_pluglib_pluglib CONFIG "Hybrid"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Z7"
+    "/Od"
+  LINKS
+    "pluglib.lib"
+  RUNTIME "/MD"
+)
+
+# Generated from Generals/Code/Tools/WorldBuilder/WorldBuilder.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_worldbuilder_worldbuilder
+  PREFIX gen
+  ORIGINAL_NAME "WorldBuilder"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/WorldBuilder.rc
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/AutoEdgeOutTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/BaseBuildProps.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/BlendEdgeTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/BlendMaterial.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/BorderTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/BrushTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/BuildList.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/BuildListTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/CButtonShowColor.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/CFixTeamOwnerDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/CUndoable.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/CameraOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/CellWidth.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ContourOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/DrawObject.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/EditAction.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/EditCondition.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/EditCoordParameter.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/EditGroup.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/EditObjectParameter.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/EditParameter.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/EulaDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ExportScriptsOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/EyedropperTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/FeatherOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/FeatherTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/FenceOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/FenceTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/FloodFillTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/GlobalLightOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/GroveOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/GroveTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/HandScrollTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ImpassableOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/LayersList.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/LightOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/MainFrm.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/MapPreview.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/MapSettings.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/MeshMoldOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/MeshMoldTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/MoundOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/MoundTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/MyToolbar.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/NewHeightMap.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ObjectOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ObjectPreview.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ObjectTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/OpenMap.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/OptionsPanel.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/PickUnitDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/PointerTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/PolygonTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/RampOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/RampTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/RoadOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/RoadTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/SaveMap.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ScorchOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ScorchTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ScriptActionsFalse.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ScriptActionsTrue.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ScriptConditions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ScriptDialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ScriptProperties.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/SelectMacrotexture.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/ShadowOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/SplashScreen.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/StdAfx.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/TeamBehavior.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/TeamGeneric.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/TeamIdentity.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/TeamReinforcement.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/TerrainMaterial.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/TerrainModal.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/TerrainSwatches.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/TileTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/Tool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WBFrameWnd.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WBHeightMap.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WBPopupSlider.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WHeightMapEdit.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WaterOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WaterTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WaypointOptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WaypointTool.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WorldBuilder.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WorldBuilderDoc.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/WorldBuilderView.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/addplayerdialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/brushoptions.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/mapobjectprops.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/playerlistdlg.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/propedit.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/teamsdialog.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/wbview.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/wbview3d.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include/Common/MapObject.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/AutoEdgeOutTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/BaseBuildProps.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/BlendEdgeTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/BlendMaterial.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/BorderTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/BrushTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/BuildList.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/BuildListTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/CFixTeamOwnerDialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/CUndoable.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/CameraOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/CellWidth.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ContourOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/DrawObject.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/EditAction.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/EditCondition.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/EditCoordParameter.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/EditGroup.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/EditObjectParameter.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/EditParameter.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ExportScriptsOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/EyedropperTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/FeatherOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/FeatherTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/FenceOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/FenceTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/FloodFillTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/GlobalLightOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/GroveOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/GroveTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/HandScrollTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ImpassableOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/LayersList.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/LightOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/MainFrm.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/MapPreview.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/MapSettings.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/MeshMoldOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/MeshMoldTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/MoundOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/MoundTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/MyToolbar.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/NewHeightMap.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ObjectOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ObjectPreview.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ObjectTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/OpenMap.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/OptionsPanel.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/PickUnitDialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/PointerTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/PolygonTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/RampOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/RampTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/RoadOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/RoadTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/SaveMap.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ScorchOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ScorchTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ScriptActionsFalse.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ScriptActionsTrue.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ScriptConditions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ScriptDialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ScriptProperties.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/SelectMacrotexture.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/ShadowOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/SplashScreen.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/StdAfx.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/TeamBehavior.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/TeamGeneric.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/TeamIdentity.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/TeamReinforcement.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/TerrainMaterial.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/TerrainModal.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/TerrainSwatches.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/TileTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/Tool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WBFrameWnd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WBHeightMap.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WHeightMapEdit.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WaterOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WaterTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WaypointOptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WaypointTool.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WorldBuilder.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WorldBuilderDoc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/WorldBuilderView.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/addplayerdialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/brushoptions.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/euladialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/mapobjectprops.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/playerlistdlg.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/propedit.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/teamsdialog.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/wbview.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include/wbview3d.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDB_DownArrow.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDB_ROAD_CORNERS.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_AUTO_EDGE_OUT.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_BLEND_EDGE.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_BUILD_LIST_TOOL.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_BUILD_MOVE.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_BUILD_POINTER.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_BUILD_ROTATE.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_CLIFF.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_EYEDROPPER.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_FENCE.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_FLOOD_FILL.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_GROVE.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_HAND_SCROLL.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_MOLD_POINTER.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_MOVE_POINTER.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_PLACE_OBJECT.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_POINTER.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_POLYGON.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_POLYGON_MOVE.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_POLYGON_PLUS.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_RAMP.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_ROAD.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_ROTATE.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_Scorch.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_WATER.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_WATER_MOVE.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_WATER_PLUS.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDC_WAYPOINT.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDI_Hide.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDI_Show.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/IDI_Thumb.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/TileTool.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/Toolbar.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/WorldBuilder.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/WorldBuilder.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/WorldBuilder.rc2
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/WorldBuilderDoc.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/cross.cur
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/folder.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/foldersc.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/resource.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/toolbar1.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res/toolbar2.bmp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/src/CButtonShowColor.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/Compression
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/WorldBuilder/res
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/res
+    ${CMAKE_SOURCE_DIR}/Generals/Code/gameengine/include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/gameenginedevice/include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/include
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/ww3d2
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwdebug
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwlib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwmath
+    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwsaveload
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_worldbuilder_worldbuilder CONFIG "Release"
+  DEFINITIONS
+    "IG_DEBUG_STACKTRACE"
+    "EDITOR"
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+    "REGEX_MALLOC"
+    "STDC_HEADERS"
+    "WIN32_LEAN_AND_MEAN"
+    "_AFXDLL"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/O2"
+    "/Ob2"
+  LINKS
+    "Benchmark.lib"
+    "dinput.lib"
+    "ddraw.lib"
+    "d3dx8.lib"
+    "mss32.lib"
+    "d3d8.lib"
+    "winmm.lib"
+    "vfw32.lib"
+    "dsound.lib"
+    "wsock32.lib"
+    "imm32.lib"
+    "wininet.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_worldbuilder_worldbuilder CONFIG "Debug"
+  DEFINITIONS
+    "WWDEBUG"
+    "EDITOR"
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+    "REGEX_MALLOC"
+    "STDC_HEADERS"
+    "WIN32_LEAN_AND_MEAN"
+    "_AFXDLL"
+  OPTIONS
+    "/W3"
+    "/WX"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "BenchmarkD.lib"
+    "dinput.lib"
+    "ddraw.lib"
+    "d3dx8.lib"
+    "mss32.lib"
+    "d3d8.lib"
+    "winmm.lib"
+    "vfw32.lib"
+    "dsound.lib"
+    "wsock32.lib"
+    "imm32.lib"
+    "wininet.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libcd"
+  RUNTIME "/MDD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_worldbuilder_worldbuilder CONFIG "Internal"
+  DEFINITIONS
+    "EDITOR"
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+    "REGEX_MALLOC"
+    "STDC_HEADERS"
+    "WIN32_LEAN_AND_MEAN"
+    "_AFXDLL"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/O2"
+  LINKS
+    "Benchmark.lib"
+    "dxguid.lib"
+    "dinput8.lib"
+    "ddraw.lib"
+    "d3dx8.lib"
+    "mss32.lib"
+    "d3d8.lib"
+    "winmm.lib"
+    "vfw32.lib"
+    "dsound.lib"
+    "wsock32.lib"
+    "imm32.lib"
+    "wininet.lib"
+  LINK_DIRS
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Lib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+    "/nodefaultlib:\"libc"
+  RUNTIME "/MD"
+)
+# Missing DSP references not present in fork: 2
+
+# Generated from Generals/Code/Tools/buildVersionUpdate/buildVersionUpdate.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_buildversionupdate_buildversionupdate
+  PREFIX gen
+  ORIGINAL_NAME "buildVersionUpdate"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/buildVersionUpdate/buildVersionUpdate.cpp
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_buildversionupdate_buildversionupdate CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_buildversionupdate_buildversionupdate CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+
+# Generated from Generals/Code/Tools/mangler/mangler.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_mangler_mangler
+  PREFIX gen
+  ORIGINAL_NAME "mangler"
+  KIND CONSOLE
+  TOOL
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/crc.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/mangler.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/configfile.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/critsec.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/monod.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/sem4.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/streamer.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/syslogd.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/threadfac.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/timezone.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wdebug.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wstring.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wtime.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/xtime.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/field.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/packet.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/tcp.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/udp.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/Makefile
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/crc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/endian.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/mangler.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/Makefile
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/arraylist.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/configfile.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/critsec.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/dictionary.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/filed.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/linkedlist.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/mboxd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/monod.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/odevice.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/sem4.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/stderrd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/stdoutd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/streamer.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/syslogd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/threadfac.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/threadsafe.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/timezone.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/ustring.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wdebug.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wstring.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wstypes.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wtime.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/xtime.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/Makefile
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/field.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/packet.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/tcp.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/udp.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_mangler_mangler CONFIG "Release"
+  DEFINITIONS
+    "_WINDOWS"
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "wsock32.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_mangler_mangler CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+    "_WINDOWS"
+    "DEBUG"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "wsock32.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+    "/debug"
+)
+# Missing DSP references not present in fork: 2
+
+# Generated from Generals/Code/Tools/mangler/manglertest.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_mangler_manglertest
+  PREFIX gen
+  ORIGINAL_NAME "manglertest"
+  KIND CONSOLE
+  TOOL
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/crc.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/manglertest.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/configfile.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/critsec.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/monod.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/sem4.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/streamer.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/syslogd.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/threadfac.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/timezone.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wdebug.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wstring.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wtime.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/xtime.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/field.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/packet.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/tcp.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/udp.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/crc.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/endian.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/Makefile
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/arraylist.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/configfile.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/critsec.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/dictionary.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/filed.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/linkedlist.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/mboxd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/monod.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/odevice.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/sem4.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/stderrd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/stdoutd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/streamer.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/syslogd.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/threadfac.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/threadsafe.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/timezone.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/ustring.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wdebug.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wstring.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wstypes.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/wtime.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib/xtime.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/Makefile
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/field.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/packet.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/tcp.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet/udp.h
+  INCLUDE_DIRS
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wlib
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/mangler/wnet
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_mangler_manglertest CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+    "_WINDOWS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "wsock32.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_mangler_manglertest CONFIG "Debug"
+  DEFINITIONS
+    "_WINDOWS"
+    "DEBUG"
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "wsock32.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+    "/debug"
+)
+# Missing DSP references not present in fork: 2
+
+# Generated from Generals/Code/Tools/textureCompress/textureCompress.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_texturecompress_texturecompress
+  PREFIX gen
+  ORIGINAL_NAME "textureCompress"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/textureCompress/textureCompress.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/textureCompress/textureCompress.rc
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_texturecompress_texturecompress CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+    "_AFXDLL"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "user32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MD"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_texturecompress_texturecompress CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "user32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+  RUNTIME "/MDD"
+)
+
+# Generated from Generals/Code/Tools/timingTest/timingTest.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_timingtest_timingtest
+  PREFIX gen
+  ORIGINAL_NAME "timingTest"
+  KIND CONSOLE
+  TOOL
+  PCH_HEADER "stdafx.h"
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/timingTest/StdAfx.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/timingTest/timingTest.cpp
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/timingTest/StdAfx.h
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_timingtest_timingtest CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_timingtest_timingtest CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_CONSOLE"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+    "winmm.lib"
+  LINK_OPTIONS
+    "/subsystem:console"
+    "/debug"
+)
+# Missing DSP references not present in fork: 1
+
+# Generated from Generals/Code/Tools/versionUpdate/versionUpdate.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_versionupdate_versionupdate
+  PREFIX gen
+  ORIGINAL_NAME "versionUpdate"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/versionUpdate/versionUpdate.cpp
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_versionupdate_versionupdate CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_versionupdate_versionupdate CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+# Missing DSP references not present in fork: 1
+
+# Generated from Generals/Code/Tools/wolSetup/wolSetup.dsp; native CMake target metadata.
+gzh_add_legacy_project(
+  TARGET gzh_gen_tools_wolsetup_wolsetup
+  PREFIX gen
+  ORIGINAL_NAME "wolSetup"
+  KIND EXECUTABLE
+  TOOL
+  GUI
+  SOURCE_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/WOLAPI/wolapi_i.c
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/verchk.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/wolInit.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/wolSetup.cpp
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/wolSetup.rc
+  HEADER_FILES
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/resource.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/small.ico
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/verchk.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/wolSetup.h
+    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/wolSetup/wolSetup.ico
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_wolsetup_wolsetup CONFIG "Release"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/O2"
+  LINKS
+    "version.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+)
+gzh_apply_legacy_config(TARGET gzh_gen_tools_wolsetup_wolsetup CONFIG "Debug"
+  DEFINITIONS
+    "WIN32"
+    "_WINDOWS"
+    "_MBCS"
+  OPTIONS
+    "/W3"
+    "/EHsc"
+    "/Zi"
+    "/Od"
+    "/RTC1"
+  LINKS
+    "version.lib"
+    "kernel32.lib"
+    "user32.lib"
+    "gdi32.lib"
+    "winspool.lib"
+    "comdlg32.lib"
+    "advapi32.lib"
+    "shell32.lib"
+    "ole32.lib"
+    "oleaut32.lib"
+    "uuid.lib"
+    "odbc32.lib"
+    "odbccp32.lib"
+  LINK_OPTIONS
+    "/subsystem:windows"
+    "/debug"
+)
+# Missing DSP references not present in fork: 1
