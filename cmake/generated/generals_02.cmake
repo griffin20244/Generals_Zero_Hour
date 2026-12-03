@@ -9,23 +9,23 @@ gzh_add_legacy_project(
   PRIMARY
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/RTS.RC
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/WinMain.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Main/RTS.RC"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Main/WinMain.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/Generals.ico
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/WinMain.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Main/resource.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Main/Generals.ico"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Main/WinMain.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Main/resource.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include/Granny
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad
-    ${CMAKE_SOURCE_DIR}/Generals/Code/gameenginedevice/Include
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include/Granny"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/gameenginedevice/Include"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_rts CONFIG "Release"
   DEFINITIONS
@@ -209,58 +209,58 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ARGS.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/AUTORUN.RC
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CDCNTRL.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/DrawButton.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/EZGIMEX.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GETCD.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GameText.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/IGR.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Jsupport.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Locale_API.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/TTFont.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Utils.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ViewHTML.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_File.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_FileSystem.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_RAMFile.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFile.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFileSystem.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WinFix.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Wnd_file.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/autorun.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/locale.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ARGS.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/AUTORUN.RC"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CDCNTRL.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/DrawButton.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/EZGIMEX.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GETCD.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GameText.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/IGR.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Jsupport.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Locale_API.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/TTFont.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Utils.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ViewHTML.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_File.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_FileSystem.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_RAMFile.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFile.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFileSystem.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WinFix.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Wnd_file.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/autorun.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/locale.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ARGS.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Autorun.ICO
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CDCNTRL.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CallbackHook.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/DrawButton.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GameText.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GetCD.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/IGR.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/JSUPPORT.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Locale_API.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/POINT.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/RECT.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/TTFont.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Utils.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ViewHTML.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_FileSystem.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_RAMFile.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFile.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFileSystem.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_file.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WinFix.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Wnd_File.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/autorun.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/gimex.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/leanAndMeanAutorun.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/locale.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/resource.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ARGS.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Autorun.ICO"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CDCNTRL.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/CallbackHook.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/DrawButton.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GameText.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/GetCD.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/IGR.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/JSUPPORT.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Locale_API.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/POINT.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/RECT.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/TTFont.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Utils.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/ViewHTML.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_FileSystem.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_RAMFile.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFile.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_StdFileSystem.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WSYS_file.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/WinFix.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/Wnd_File.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/autorun.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/gimex.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/leanAndMeanAutorun.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/locale.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Autorun/resource.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_autorun_autorun_english CONFIG "Release"
   DEFINITIONS
@@ -343,68 +343,68 @@ gzh_add_legacy_project(
   GUI
   PCH_HEADER "stdafx.h"
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/DlgProxy.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ExportDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/GenerateDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/MatchDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ProceedDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/Report.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/RetranslateDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/StdAfx.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/TransDB.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyTextDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ViewDBsDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/XLStuff.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/bin.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/excel8.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/expimp.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/fileops.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/iff.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/list.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/loadsave.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.odl
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.rc
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstringDlg.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/olestring.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/transcs.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/DlgProxy.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ExportDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/GenerateDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/MatchDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ProceedDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/Report.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/RetranslateDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/StdAfx.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/TransDB.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyTextDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ViewDBsDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/XLStuff.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/bin.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/excel8.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/expimp.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/fileops.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/iff.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/list.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/loadsave.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.odl"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.rc"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstringDlg.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/olestring.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/transcs.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/BABYLON.XLT
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/DlgProxy.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ExportDlg.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/GenerateDlg.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/MatchDlg.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ProceedDlg.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/Report.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/RetranslateDlg.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/StdAfx.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/TransDB.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VIEWDBSII.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyDlg.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyTextDlg.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/XLStuff.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/bin.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/excel8.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/expimp.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/fileops.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/iff.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/list.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/loadsave.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.reg
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstringDlg.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/olestring.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/bitmap1.bmp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/noxstring.ico
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/noxstring.rc2
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/pause.bmp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/paused.bmp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/playd.bmp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/playu.bmp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/stop.bmp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/resource.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/transcs.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/BABYLON.XLT"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/DlgProxy.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ExportDlg.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/GenerateDlg.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/MatchDlg.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/ProceedDlg.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/Report.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/RetranslateDlg.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/StdAfx.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/TransDB.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VIEWDBSII.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyDlg.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/VerifyTextDlg.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/XLStuff.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/bin.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/excel8.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/expimp.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/fileops.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/iff.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/list.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/loadsave.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstring.reg"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/noxstringDlg.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/olestring.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/bitmap1.bmp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/noxstring.ico"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/noxstring.rc2"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/pause.bmp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/paused.bmp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/playd.bmp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/playu.bmp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/res/stop.bmp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/resource.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Babylon/transcs.h"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_babylon_noxstring CONFIG "Release"
   DEFINITIONS
@@ -449,19 +449,19 @@ gzh_add_legacy_project(
   KIND CONSOLE
   TOOL
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/CRCDiff.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/KVPair.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/expander.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/CRCDiff.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/KVPair.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/expander.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/KVPair.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/bottom.html
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/expander.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/misc.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/row.html
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/style.css
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/top.html
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/KVPair.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/bottom.html"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/expander.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/misc.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/row.html"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/style.css"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/top.html"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_crcdiff_crcdiff CONFIG "Release"
   DEFINITIONS
@@ -526,13 +526,13 @@ gzh_add_legacy_project(
   KIND CONSOLE
   TOOL
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Compress/Compress.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Compress/Compress.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/CRCDiff/debug.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_compress_compress CONFIG "Release"
   DEFINITIONS
@@ -601,18 +601,18 @@ gzh_add_legacy_project(
   TOOL
   PCH_HEADER "stdafx.h"
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.def
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.rc
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowDialog.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/StdAfx.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.def"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.rc"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowDialog.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/StdAfx.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowDialog.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowExport.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/Resource.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/StdAfx.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/res/DebugWindow.rc2
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindow.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowDialog.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/DebugWindowExport.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/Resource.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/StdAfx.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/DebugWindow/res/DebugWindow.rc2"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_debugwindow_debugwindow CONFIG "Release"
   DEFINITIONS
@@ -658,57 +658,57 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/GUIEdit.rc
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/CallbackEditor.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/CheckBoxProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ColorDialog.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ComboBoxProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/GenericProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/GridSettings.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ListboxProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/NewLayoutDialog.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ProgressBarProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/PushButtonProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/RadioButtonProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/SliderProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/StaticTextProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/TabControlProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/TextEntryProperties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/EditWindow.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEdit.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEditDisplay.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEditWindowManager.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/HierarchyView.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/LayoutScheme.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Properties.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Save.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/WinMain.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/GUIEdit.rc"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/CallbackEditor.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/CheckBoxProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ColorDialog.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ComboBoxProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/GenericProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/GridSettings.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ListboxProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/NewLayoutDialog.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/ProgressBarProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/PushButtonProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/RadioButtonProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/SliderProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/StaticTextProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/TabControlProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Dialog Procedures/TextEntryProperties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/EditWindow.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEdit.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEditDisplay.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/GUIEditWindowManager.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/HierarchyView.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/LayoutScheme.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Properties.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/Save.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Source/WinMain.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/DialogProc.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/EditWindow.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEdit.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditColor.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditDisplay.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditWindowManager.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/HierarchyView.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/LayoutScheme.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/Properties.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/WinMain.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/GUIEdit.ico
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/resource.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/small.ico
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/DialogProc.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/EditWindow.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEdit.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditColor.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditDisplay.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/GUIEditWindowManager.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/HierarchyView.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/LayoutScheme.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/Properties.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include/WinMain.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/GUIEdit.ico"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/resource.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource/small.ico"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/GUIEdit/Resource"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_guiedit_guiedit CONFIG "Release"
   DEFINITIONS
@@ -883,36 +883,36 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource/ImagePacker.rc
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/ImageInfo.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/ImagePacker.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/TexturePage.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/WinMain.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/DirectorySelect.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/ImageErrorProc.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/ImagePackerProc.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/PageErrorProc.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/PreviewProc.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource/ImagePacker.rc"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/ImageInfo.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/ImagePacker.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/TexturePage.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/WinMain.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/DirectorySelect.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/ImageErrorProc.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/ImagePackerProc.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/PageErrorProc.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Source/Window Procedures/PreviewProc.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImageDirectory.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImageInfo.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImagePacker.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/TexturePage.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/WinMain.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/WindowProc.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource/Resource.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImageDirectory.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImageInfo.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/ImagePacker.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/TexturePage.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/WinMain.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include/WindowProc.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource/Resource.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ImagePacker/Resource"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_imagepacker_imagepacker CONFIG "Release"
   DEFINITIONS
@@ -1088,15 +1088,15 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/DatGen/DatGen.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/DatGen/DatGen.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/toolkit
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/toolkit"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_launcher_datgen_datgen CONFIG "Release"
   DEFINITIONS
@@ -1163,57 +1163,57 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Protect.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/File.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/StringConvert.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UString.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/configfile.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dialog.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/findpatch.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/launcher1.rc
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/loadbmp.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/main.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/monod.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/patch.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/process.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/streamer.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wdebug.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/winblows.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstring.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Protect.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/File.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/StringConvert.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UString.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/configfile.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dialog.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/findpatch.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/launcher1.rc"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/loadbmp.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/main.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/monod.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/patch.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/process.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/streamer.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wdebug.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/winblows.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstring.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Generals.ico
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Protect.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/File.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/Rights.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/Stream.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/RefCounted.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/RefPtr.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/StringConvert.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UString.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UTypes.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/Visualc.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/configfile.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dialog.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dictionary.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/filed.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/findpatch.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/loadbmp.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/monod.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/odevice.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/patch.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/process.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/resource.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/streamer.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wdebug.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/winblows.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstring.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstypes.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/BFISH.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Generals.ico"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Protect.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Debug/DebugPrint.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/File.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/Rights.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Storage/Stream.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/RefCounted.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/RefPtr.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/StringConvert.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UString.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/UTypes.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/Toolkit/Support/Visualc.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/configfile.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dialog.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/dictionary.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/filed.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/findpatch.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/loadbmp.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/monod.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/odevice.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/patch.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/process.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/resource.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/streamer.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wdebug.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/winblows.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstring.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/wstypes.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/ToolKit
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/Launcher/ToolKit"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_launcher_launcher CONFIG "Release"
   DEFINITIONS
@@ -1286,22 +1286,22 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource/MapCacheBuilder.rc
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Source/WinMain.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource/MapCacheBuilder.rc"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Source/WinMain.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource/Resource.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource/Resource.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngine/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWDebug"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWLib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWMath"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWSaveLoad"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/MapCacheBuilder/Resource"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_mapcachebuilder_mapcachebuilder CONFIG "Release"
   DEFINITIONS
@@ -1478,27 +1478,27 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/CHATAPI.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/COMINIT.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/DownloadManager.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/PROCESS.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/SCRIPT1.RC
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WINBLOWS.CPP
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/debug.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/CHATAPI.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/COMINIT.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/DownloadManager.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/PROCESS.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/SCRIPT1.RC"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WINBLOWS.CPP"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/debug.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/CHATAPI.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/COMINIT.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/DownloadManager.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/Generals.ico
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/PROCESS.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/RESOURCE.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WINBLOWS.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WSTYPES.H
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/debug.h
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/CHATAPI.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/COMINIT.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/DownloadManager.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/Generals.ico"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/PROCESS.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/RESOURCE.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WINBLOWS.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/WSTYPES.H"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/PATCHGET/debug.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/GameSpy
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/GameSpy"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_patchget_patchgrabber CONFIG "Release"
   DEFINITIONS
@@ -1679,47 +1679,47 @@ gzh_add_legacy_project(
   TOOL
   PCH_HEADER "stdafx.h"
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CButtonShowColor.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CColorAlphaDialog.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CSwitchesDialog.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/EmissionTypePanels.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/MoreParmsDialog.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.def
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.rc
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorDialog.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleTypePanels.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ShaderTypePanels.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/StdAfx.cpp
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/VelocityTypePanels.cpp
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CButtonShowColor.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CColorAlphaDialog.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CSwitchesDialog.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/EmissionTypePanels.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/MoreParmsDialog.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.def"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.rc"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorDialog.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleTypePanels.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ShaderTypePanels.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/StdAfx.cpp"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/VelocityTypePanels.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CButtonShowColor.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CColorAlphaDialog.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CSwitchesDialog.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/EmissionTypePanels.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ISwapablePanel.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/MoreParmsDialog.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorDialog.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorExport.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleTypePanels.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/Resource.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ShaderTypePanels.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/StdAfx.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/VelocityTypePanels.h
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/res/ParticleEditor.rc2
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CButtonShowColor.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CColorAlphaDialog.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/CSwitchesDialog.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/EmissionTypePanels.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ISwapablePanel.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/MoreParmsDialog.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditor.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorDialog.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleEditorExport.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ParticleTypePanels.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/Resource.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/ShaderTypePanels.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/StdAfx.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/VelocityTypePanels.h"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/res/ParticleEditor.rc2"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/res
-    ${CMAKE_SOURCE_DIR}/Generals/Code/gameengine/include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/gameenginedevice/include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/include
-    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas
-    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/ww3d2
-    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwdebug
-    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwlib
-    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwmath
-    ${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwsaveload
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/Tools/ParticleEditor/res"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/gameengine/include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/gameenginedevice/include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/include"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/ww3d2"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwdebug"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwlib"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwmath"
+    "${CMAKE_SOURCE_DIR}/Generals/Code/libraries/source/wwvegas/wwsaveload"
 )
 gzh_apply_legacy_config(TARGET gzh_gen_tools_particleeditor_particleeditor CONFIG "Release"
   DEFINITIONS
