@@ -1,0 +1,34 @@
+name: CMake configure check
+
+on:
+  push:
+    branches:
+      - build/cmake-migration
+  pull_request:
+    branches:
+      - build/cmake-migration
+
+jobs:
+  configure-zero-hour:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up MSVC x86 environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Configure CMake project
+        shell: pwsh
+        run: >
+          cmake -S . -B build -G Ninja
+          -DGENERALS_BUILD_ZERO_HOUR=ON
+          -DGENERALS_BUILD_GENERALS=OFF
+          -DGENERALS_INCLUDE_LEGACY_TOOLS=OFF
+          -DGENERALS_LINK_EXTERNAL_LIBRARIES=OFF
+
+      - name: Verify generated targets
+        shell: pwsh
+        run: cmake --build build --target help
