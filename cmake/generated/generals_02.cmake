@@ -336,6 +336,7 @@ gzh_add_legacy_project(
   PREFIX gen
   ORIGINAL_NAME "noxstring"
   KIND EXECUTABLE
+  MFC_FLAG "2"
   TOOL
   GUI
   PCH_HEADER "stdafx.h"
@@ -595,6 +596,7 @@ gzh_add_legacy_project(
   PREFIX gen
   ORIGINAL_NAME "DebugWindow"
   KIND SHARED
+  MFC_FLAG "1"
   TOOL
   PCH_HEADER "stdafx.h"
   SOURCE_FILES
@@ -1667,6 +1669,7 @@ gzh_add_legacy_project(
   PREFIX gen
   ORIGINAL_NAME "ParticleEditor"
   KIND SHARED
+  MFC_FLAG "1"
   TOOL
   PCH_HEADER "stdafx.h"
   SOURCE_FILES
