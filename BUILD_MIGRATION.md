@@ -14,6 +14,14 @@ The build description has been converted from Visual Studio 6 project/workspace 
 
 Generated target data lives under cmake/generated/. cmake/LegacyProject.cmake provides the small CMake layer that declares targets and resolves internal project-library references.
 
+## Configure validation
+
+The GitHub Actions configure check passed on the migration branch. It configured the Zero Hour graph (50 targets), the original Generals graph (36 targets), and both graphs together (86 targets), then verified that each primary RTS target was generated.
+
+This validates CMake configuration and target-graph generation. It does not claim that the game has compiled, linked, or launched; the missing SDKs and generated source inputs listed below still block a dependency-complete build.
+
+Validation run: https://github.com/griffin20244/Generals_Zero_Hour/actions/runs/47189791582
+
 ## Configure
 
 Requirements for the Visual Studio 2026 preset:
