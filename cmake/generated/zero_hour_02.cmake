@@ -7,83 +7,83 @@ gzh_add_legacy_project(
   ORIGINAL_NAME "wwshade"
   KIND STATIC
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiff.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspec.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdbumpdiff.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdbumpspec.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdcubemap.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddef.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddeffactory.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddefmanager.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdforcelinks.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdglossmask.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdhwshader.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdinterface.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdlegacyw3d.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdlib.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdloader.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdmesh.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdrenderer.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdsimple.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdsubmesh.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiff.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspec.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdbumpdiff.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdbumpspec.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdcubemap.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddef.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddeffactory.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddefmanager.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdforcelinks.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdglossmask.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdhwshader.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdinterface.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdlegacyw3d.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdlib.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdloader.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdmesh.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdrenderer.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdsimple.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdsubmesh.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff_constants.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec_constants.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiff.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiff_constants.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiffpass0.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiffpass1.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspec.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspec_constants.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspecpass0.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspecpass1.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff.psh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff_constants.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec.psh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec_constants.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8ssbumpdiff.psh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8ssbumpdiff.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8ssbumpspec.psh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8ssbumpspec.vsh
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdbumpdiff.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdbumpspec.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdclassids.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdcubemap.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddef.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddeffactory.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddefmanager.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdforcelinks.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdglossmask.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdhw_constants.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdhwshader.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdinterface.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdlegacyw3d.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdloader.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdmesh.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdrenderer.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdsimple.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdsubmesh.h
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpdiff_constants.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd6bumpspec_constants.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiff.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiff_constants.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiffpass0.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpdiffpass1.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspec.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspec_constants.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspecpass0.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd7bumpspecpass1.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff.psh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpdiff_constants.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec.psh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8bumpspec_constants.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8ssbumpdiff.psh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8ssbumpdiff.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8ssbumpspec.psh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shd8ssbumpspec.vsh"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdbumpdiff.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdbumpspec.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdclassids.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdcubemap.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddef.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddeffactory.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shddefmanager.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdforcelinks.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdglossmask.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdhw_constants.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdhwshader.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdinterface.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdlegacyw3d.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdloader.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdmesh.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdrenderer.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdsimple.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdsubmesh.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/DXSDK/INCLUDE
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/DirectX/include
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/STLPORT
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/ww3d2
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwdebug
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwlib
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwmath
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwsaveload
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/DXSDK/INCLUDE"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/DirectX/include"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/STLPORT"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/ww3d2"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwdebug"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwlib"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwmath"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/wwsaveload"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_wwvegas_wwshade_wwshade CONFIG "Release"
   DEFINITIONS
@@ -172,36 +172,36 @@ gzh_add_legacy_project(
   TOOL
   PCH_HEADER "_pch.h"
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/_pch.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_cmd.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_debug.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_except.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_getdefaultcommands.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_internal.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io_con.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io_flat.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io_net.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io_ods.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_purecall.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_stack.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/_pch.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_cmd.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_debug.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_except.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_getdefaultcommands.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_internal.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io_con.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io_flat.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io_net.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io_ods.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_purecall.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_stack.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include/rts/debug.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/_pch.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/compile_doxygen.bat
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug.dox
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_cmd.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_debug.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_doc.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_macro.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_stack.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_stack.inl
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/internal.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/internal_except.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/internal_io.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/rc_exception.inl
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include/rts/debug.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/_pch.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/compile_doxygen.bat"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug.dox"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_cmd.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_debug.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_doc.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_io.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_macro.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_stack.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_stack.inl"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/internal.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/internal_except.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/internal_io.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/rc_exception.inl"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_debug CONFIG "Release"
   DEFINITIONS
@@ -287,8 +287,8 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_dlg/debug_dlg.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_dlg/debug_dlg.rc
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_dlg/debug_dlg.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/debug_dlg/debug_dlg.rc"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_debug_dlg_debug_dlg CONFIG "Release"
   DEFINITIONS
@@ -353,7 +353,7 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/netserv/netserv.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/netserv/netserv.cpp"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_netserv_netserv CONFIG "Release"
   DEFINITIONS
@@ -417,7 +417,7 @@ gzh_add_legacy_project(
   KIND CONSOLE
   TOOL
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test1/test1.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test1/test1.cpp"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_test1_test1 CONFIG "Release"
   DEFINITIONS
@@ -487,13 +487,13 @@ gzh_add_legacy_project(
   GUI
   PCH_HEADER "stdafx.h"
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/StdAfx.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/test2.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/test2.rc
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/StdAfx.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/test2.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/test2.rc"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/StdAfx.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/default.dbgcmd
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/resource.h
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/StdAfx.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/default.dbgcmd"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test2/resource.h"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_test2_test2 CONFIG "Release"
   DEFINITIONS
@@ -559,7 +559,7 @@ gzh_add_legacy_project(
   KIND CONSOLE
   TOOL
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test3/test3.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test3/test3.cpp"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_test3_test3 CONFIG "Release"
   DEFINITIONS
@@ -625,7 +625,7 @@ gzh_add_legacy_project(
   KIND CONSOLE
   TOOL
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test4/test4.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test4/test4.cpp"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_test4_test4 CONFIG "Release"
   DEFINITIONS
@@ -691,7 +691,7 @@ gzh_add_legacy_project(
   KIND CONSOLE
   TOOL
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test5/test5.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test5/test5.cpp"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_test5_test5 CONFIG "Release"
   DEFINITIONS
@@ -757,7 +757,7 @@ gzh_add_legacy_project(
   KIND CONSOLE
   TOOL
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test6/test6.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/debug/test6/test6.cpp"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_debug_test6_test6 CONFIG "Release"
   DEFINITIONS
@@ -826,27 +826,27 @@ gzh_add_legacy_project(
   TOOL
   PCH_HEADER "_pch.h"
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/_pch.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_cmd.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_funclevel.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_highlevel.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_result.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/_pch.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_cmd.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_funclevel.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_highlevel.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_result.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/_pch.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/compile_doxygen.bat
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal_cmd.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal_funclevel.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal_highlevel.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal_result.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile.dox
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_doc.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_funclevel.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_highlevel.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_priv.dox
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_result.h
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/_pch.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/compile_doxygen.bat"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal_cmd.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal_funclevel.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal_highlevel.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/internal_result.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile.dox"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_doc.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_funclevel.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_highlevel.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_priv.dox"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/profile_result.h"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_profile_profile CONFIG "Release"
   DEFINITIONS
@@ -930,7 +930,7 @@ gzh_add_legacy_project(
   KIND CONSOLE
   TOOL
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/test1/test1.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/profile/test1/test1.cpp"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_libraries_source_profile_test1_test1 CONFIG "Release"
   DEFINITIONS
@@ -1036,23 +1036,23 @@ gzh_add_legacy_project(
   PRIMARY
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/RTS.RC
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/WinMain.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/RTS.RC"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/WinMain.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/Generals.ico
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/WinMain.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/resource.h
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/Generals.ico"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/WinMain.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Main/resource.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Include
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include/Granny
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/gameenginedevice/Include
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Include"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include/Granny"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/gameenginedevice/Include"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_rts CONFIG "Release"
   DEFINITIONS
@@ -1365,59 +1365,59 @@ gzh_add_legacy_project(
   TOOL
   GUI
   SOURCE_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/ARGS.CPP
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/AUTORUN.RC
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/CDCNTRL.CPP
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/DrawButton.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/EZGIMEX.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/GETCD.CPP
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/GameText.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/IGR.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Jsupport.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Locale_API.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/TTFont.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Utils.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/ViewHTML.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_File.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_FileSystem.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_RAMFile.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_StdFile.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_StdFileSystem.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WinFix.CPP
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Wnd_file.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/autorun.cpp
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/locale.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/ARGS.CPP"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/AUTORUN.RC"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/CDCNTRL.CPP"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/DrawButton.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/EZGIMEX.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/GETCD.CPP"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/GameText.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/IGR.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Jsupport.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Locale_API.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/TTFont.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Utils.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/ViewHTML.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_File.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_FileSystem.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_RAMFile.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_StdFile.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_StdFileSystem.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WinFix.CPP"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Wnd_file.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/autorun.cpp"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/locale.cpp"
   HEADER_FILES
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/ARGS.H
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Autorun.ICO
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/CDCNTRL.H
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/CallbackHook.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/DrawButton.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/GameText.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/GetCD.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/IGR.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/JSUPPORT.H
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Locale_API.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/POINT.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/RECT.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/TTFont.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Utils.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/ViewHTML.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_FileSystem.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_RAMFile.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_StdFile.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_StdFileSystem.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_file.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WinFix.H
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Wnd_File.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/arrow.cur
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/autorun.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/gimex.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/leanAndMeanAutorun.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/locale.h
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/resource.h
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/ARGS.H"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Autorun.ICO"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/CDCNTRL.H"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/CallbackHook.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/DrawButton.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/GameText.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/GetCD.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/IGR.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/JSUPPORT.H"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Locale_API.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/POINT.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/RECT.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/TTFont.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Utils.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/ViewHTML.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_FileSystem.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_RAMFile.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_StdFile.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_StdFileSystem.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WSYS_file.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/WinFix.H"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/Wnd_File.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/arrow.cur"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/autorun.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/gimex.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/leanAndMeanAutorun.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/locale.h"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Tools/Autorun/resource.h"
   INCLUDE_DIRS
-    ${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include"
 )
 gzh_apply_legacy_config(TARGET gzh_zh_tools_autorun_autorun CONFIG "Debug"
   DEFINITIONS
