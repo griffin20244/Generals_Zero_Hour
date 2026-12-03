@@ -1,0 +1,267 @@
+include_guard(GLOBAL)
+
+include(CMakeParseArguments)
+
+# Project definitions in cmake/generated are generated from the checked-in
+# Visual Studio 6 project files once. Normal CMake configuration never parses
+# .dsp or .dsw files.
+function(gzh_add_legacy_project)
+    cmake_parse_arguments(PARSE_ARGV 0 ARG
+        "PRIMARY;TOOL;GUI"
+        "TARGET;PREFIX;ORIGINAL_NAME;KIND;PCH_HEADER;MFC_FLAG"
+        "SOURCE_FILES;HEADER_FILES;INCLUDE_DIRS"
+    )
+
+    foreach(_required TARGET PREFIX ORIGINAL_NAME KIND)
+        if(NOT ARG_${_required})
+            message(FATAL_ERROR "gzh_add_legacy_project: missing ${_required}")
+        endif()
+    endforeach()
+
+    set(_exclude TRUE)
+    if(ARG_PRIMARY OR (ARG_TOOL AND GZH_BUILD_TOOLS))
+        set(_exclude FALSE)
+    endif()
+
+    if(ARG_KIND STREQUAL "STATIC")
+        if(ARG_SOURCE_FILES)
+            add_library(${ARG_TARGET} STATIC EXCLUDE_FROM_ALL ${ARG_SOURCE_FILES})
+        else()
+            # Some legacy DSPs refer to vendor/source files that are not in
+            # this fork. Keep an IDE-visible placeholder, but do not pretend
+            # that it produces the missing .lib.
+            add_library(${ARG_TARGET} INTERFACE)
+            set_property(TARGET ${ARG_TARGET} PROPERTY GZH_NO_IMPLEMENTATION TRUE)
+        endif()
+    elseif(ARG_KIND STREQUAL "SHARED")
+        if(NOT ARG_SOURCE_FILES)
+            message(WARNING "[${ARG_TARGET}] DLL has no tracked source files; target omitted")
+            return()
+        endif()
+        if(_exclude)
+            add_library(${ARG_TARGET} SHARED EXCLUDE_FROM_ALL ${ARG_SOURCE_FILES})
+        else()
+            add_library(${ARG_TARGET} SHARED ${ARG_SOURCE_FILES})
+        endif()
+    elseif(ARG_KIND STREQUAL "EXECUTABLE" OR ARG_KIND STREQUAL "CONSOLE")
+        if(NOT ARG_SOURCE_FILES)
+            message(WARNING "[${ARG_TARGET}] executable has no tracked source files; target omitted")
+            return()
+        endif()
+        if(ARG_GUI)
+            if(_exclude)
+                add_executable(${ARG_TARGET} WIN32 EXCLUDE_FROM_ALL ${ARG_SOURCE_FILES})
+            else()
+                add_executable(${ARG_TARGET} WIN32 ${ARG_SOURCE_FILES})
+            endif()
+        else()
+            if(_exclude)
+                add_executable(${ARG_TARGET} EXCLUDE_FROM_ALL ${ARG_SOURCE_FILES})
+            else()
+                add_executable(${ARG_TARGET} ${ARG_SOURCE_FILES})
+            endif()
+        endif()
+    else()
+        message(FATAL_ERROR "[${ARG_TARGET}] unsupported legacy project kind: ${ARG_KIND}")
+    endif()
+
+    get_target_property(_type ${ARG_TARGET} TYPE)
+    if(_type STREQUAL "INTERFACE_LIBRARY")
+        set(_scope INTERFACE)
+    elseif(_type STREQUAL "STATIC_LIBRARY" OR _type STREQUAL "SHARED_LIBRARY")
+        set(_scope PUBLIC)
+    else()
+        set(_scope PRIVATE)
+    endif()
+
+    if(ARG_HEADER_FILES)
+        if(_type STREQUAL "INTERFACE_LIBRARY")
+            target_sources(${ARG_TARGET} INTERFACE ${ARG_HEADER_FILES})
+        else()
+            set_source_files_properties(${ARG_HEADER_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
+            target_sources(${ARG_TARGET} PRIVATE ${ARG_HEADER_FILES})
+        endif()
+    endif()
+
+    if(ARG_INCLUDE_DIRS)
+        target_include_directories(${ARG_TARGET} ${_scope} ${ARG_INCLUDE_DIRS})
+    endif()
+
+    if(NOT _type STREQUAL "INTERFACE_LIBRARY")
+        set_target_properties(${ARG_TARGET} PROPERTIES
+            C_STANDARD 99
+            C_STANDARD_REQUIRED ON
+            CXX_STANDARD 14
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS ON
+            OUTPUT_NAME "${ARG_ORIGINAL_NAME}"
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/${ARG_PREFIX}/${ARG_TARGET}"
+            LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib/${ARG_PREFIX}/${ARG_TARGET}"
+            ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib/${ARG_PREFIX}/${ARG_TARGET}"
+            FOLDER "${ARG_PREFIX}/${ARG_ORIGINAL_NAME}"
+        )
+        if(ARG_PCH_HEADER AND GZH_ENABLE_LEGACY_PCH)
+            target_precompile_headers(${ARG_TARGET} PRIVATE "${ARG_PCH_HEADER}")
+        endif()
+        if(ARG_MFC_FLAG)
+            set_property(TARGET ${ARG_TARGET} PROPERTY MFC_FLAG "${ARG_MFC_FLAG}")
+        endif()
+    endif()
+
+    set_property(TARGET ${ARG_TARGET} PROPERTY GZH_ORIGINAL_NAME "${ARG_ORIGINAL_NAME}")
+    set_property(TARGET ${ARG_TARGET} PROPERTY GZH_PREFIX "${ARG_PREFIX}")
+    set_property(TARGET ${ARG_TARGET} PROPERTY GZH_LEGACY_CONFIGS "")
+    get_property(_all GLOBAL PROPERTY GZH_ALL_LEGACY_TARGETS)
+    list(APPEND _all ${ARG_TARGET})
+    set_property(GLOBAL PROPERTY GZH_ALL_LEGACY_TARGETS "${_all}")
+
+    # Register only projects with tracked implementation files. Empty
+    # placeholders must not mask external vendor libraries with the same name.
+    if(ARG_SOURCE_FILES)
+        string(MAKE_C_IDENTIFIER "${ARG_ORIGINAL_NAME}" _map_key)
+        string(TOLOWER "${_map_key}" _map_key)
+        get_property(_existing GLOBAL PROPERTY "GZH_DSP_MAP_${ARG_PREFIX}_${_map_key}")
+        if(NOT _existing)
+            set_property(GLOBAL PROPERTY "GZH_DSP_MAP_${ARG_PREFIX}_${_map_key}" "${ARG_TARGET}")
+        else()
+            set_property(GLOBAL PROPERTY "GZH_DSP_MAP_${ARG_PREFIX}_${_map_key}" "AMBIGUOUS")
+        endif()
+        set_property(GLOBAL APPEND PROPERTY "GZH_PROJECTS_${ARG_PREFIX}" "${ARG_TARGET}")
+    endif()
+endfunction()
+
+function(gzh_apply_legacy_config)
+    cmake_parse_arguments(PARSE_ARGV 0 ARG
+        ""
+        "TARGET;CONFIG;RUNTIME"
+        "DEFINITIONS;OPTIONS;LINKS;LINK_DIRS;LINK_OPTIONS"
+    )
+    if(NOT TARGET "${ARG_TARGET}")
+        message(FATAL_ERROR "gzh_apply_legacy_config: unknown target ${ARG_TARGET}")
+    endif()
+    if(NOT ARG_CONFIG)
+        message(FATAL_ERROR "gzh_apply_legacy_config: CONFIG is required")
+    endif()
+
+    get_target_property(_type ${ARG_TARGET} TYPE)
+    if(_type STREQUAL "INTERFACE_LIBRARY")
+        set(_scope INTERFACE)
+    else()
+        set(_scope PRIVATE)
+    endif()
+
+    foreach(_definition IN LISTS ARG_DEFINITIONS)
+        target_compile_definitions(${ARG_TARGET} ${_scope}
+            "$<$<CONFIG:${ARG_CONFIG}>:${_definition}>")
+    endforeach()
+    foreach(_option IN LISTS ARG_OPTIONS)
+        if(MSVC)
+            target_compile_options(${ARG_TARGET} ${_scope}
+                "$<$<CONFIG:${ARG_CONFIG}>:${_option}>")
+        endif()
+    endforeach()
+    foreach(_directory IN LISTS ARG_LINK_DIRS)
+        target_link_directories(${ARG_TARGET} ${_scope}
+            "$<$<CONFIG:${ARG_CONFIG}>:${_directory}>")
+    endforeach()
+    foreach(_option IN LISTS ARG_LINK_OPTIONS)
+        if(MSVC)
+            target_link_options(${ARG_TARGET} ${_scope}
+                "$<$<CONFIG:${ARG_CONFIG}>:${_option}>")
+        endif()
+    endforeach()
+
+    set_property(TARGET ${ARG_TARGET} APPEND PROPERTY GZH_LEGACY_CONFIGS "${ARG_CONFIG}")
+    if(ARG_LINKS)
+        set_property(TARGET ${ARG_TARGET} PROPERTY "GZH_LINKS_${ARG_CONFIG}" "${ARG_LINKS}")
+    endif()
+    if(ARG_RUNTIME)
+        set_property(TARGET ${ARG_TARGET} PROPERTY "GZH_RUNTIME_${ARG_CONFIG}" "${ARG_RUNTIME}")
+    endif()
+endfunction()
+
+function(gzh_resolve_legacy_dependencies prefix)
+    get_property(_projects GLOBAL PROPERTY "GZH_PROJECTS_${prefix}")
+    set(_suffixes debugw3d max4hybrid max4release profilee debuge internal profile debug hybrid german french spanish english d)
+
+    foreach(_target IN LISTS _projects)
+        get_target_property(_configs ${_target} GZH_LEGACY_CONFIGS)
+        list(REMOVE_DUPLICATES _configs)
+        get_target_property(_type ${_target} TYPE)
+        if(_type STREQUAL "INTERFACE_LIBRARY")
+            set(_scope INTERFACE)
+        else()
+            set(_scope PRIVATE)
+        endif()
+
+        foreach(_config IN LISTS _configs)
+            get_target_property(_libraries ${_target} "GZH_LINKS_${_config}")
+            foreach(_library IN LISTS _libraries)
+                get_filename_component(_library_name "${_library}" NAME)
+                string(REGEX REPLACE "\\\\.lib$" "" _stem "${_library_name}")
+                string(TOLOWER "${_stem}" _candidate)
+
+                foreach(_suffix IN LISTS _suffixes)
+                    string(LENGTH "${_candidate}" _candidate_len)
+                    string(LENGTH "${_suffix}" _suffix_len)
+                    if(_candidate_len GREATER _suffix_len)
+                        math(EXPR _tail_pos "${_candidate_len} - ${_suffix_len}")
+                        string(SUBSTRING "${_candidate}" ${_tail_pos} ${_suffix_len} _tail)
+                        if(_tail STREQUAL _suffix)
+                            string(SUBSTRING "${_candidate}" 0 ${_tail_pos} _candidate)
+                            break()
+                        endif()
+                    endif()
+                endforeach()
+
+                string(MAKE_C_IDENTIFIER "${_candidate}" _lookup_key)
+                string(TOLOWER "${_lookup_key}" _lookup_key)
+                get_property(_dependency GLOBAL PROPERTY "GZH_DSP_MAP_${prefix}_${_lookup_key}")
+
+                if(_dependency AND NOT _dependency STREQUAL "AMBIGUOUS" AND NOT _dependency STREQUAL _target)
+                    target_link_libraries(${_target} ${_scope}
+                        "$<$<CONFIG:${_config}>:${_dependency}>")
+                elseif(GZH_LINK_EXTERNAL_LIBRARIES)
+                    target_link_libraries(${_target} ${_scope}
+                        "$<$<CONFIG:${_config}>:${_library}>")
+                endif()
+            endforeach()
+        endforeach()
+    endforeach()
+endfunction()
+
+function(gzh_finalize_legacy_targets)
+    get_property(_targets GLOBAL PROPERTY GZH_ALL_LEGACY_TARGETS)
+    foreach(_target IN LISTS _targets)
+        get_target_property(_type ${_target} TYPE)
+        if(NOT MSVC OR _type STREQUAL "INTERFACE_LIBRARY")
+            continue()
+        endif()
+
+        get_target_property(_configs ${_target} GZH_LEGACY_CONFIGS)
+        list(REMOVE_DUPLICATES _configs)
+        set(_runtime_expression "")
+        foreach(_config IN LISTS _configs)
+            get_target_property(_runtime ${_target} "GZH_RUNTIME_${_config}")
+            string(TOUPPER "${_runtime}" _runtime)
+            string(REPLACE "/" "" _runtime "${_runtime}")
+            if(_runtime STREQUAL "MT")
+                set(_crt "MultiThreaded")
+            elseif(_runtime STREQUAL "MTD")
+                set(_crt "MultiThreadedDebug")
+            elseif(_runtime STREQUAL "MD")
+                set(_crt "MultiThreadedDLL")
+            elseif(_runtime STREQUAL "MDD")
+                set(_crt "MultiThreadedDebugDLL")
+            elseif(_config MATCHES "^Debug")
+                set(_crt "MultiThreadedDebugDLL")
+            else()
+                set(_crt "MultiThreadedDLL")
+            endif()
+            string(APPEND _runtime_expression "$<$<CONFIG:${_config}>:${_crt}>")
+        endforeach()
+        if(_runtime_expression)
+            set_property(TARGET ${_target} PROPERTY MSVC_RUNTIME_LIBRARY "${_runtime_expression}")
+        endif()
+    endforeach()
+endfunction()
