@@ -1,4 +1,4 @@
-name: CMake configure check
+name: CMake manifest configure check
 
 on:
   push:
@@ -20,15 +20,24 @@ jobs:
         with:
           arch: x86
 
-      - name: Configure CMake project
+      - name: Configure native CMake graph
         shell: pwsh
         run: >
           cmake -S . -B build -G Ninja
-          -DGENERALS_BUILD_ZERO_HOUR=ON
-          -DGENERALS_BUILD_GENERALS=OFF
-          -DGENERALS_INCLUDE_LEGACY_TOOLS=OFF
-          -DGENERALS_LINK_EXTERNAL_LIBRARIES=OFF
+          -DGZH_BUILD_ZERO_HOUR=ON
+          -DGZH_BUILD_GENERALS=OFF
+          -DGZH_BUILD_TOOLS=OFF
+          -DGZH_LINK_EXTERNAL_LIBRARIES=ON
+          -DGZH_ENABLE_LEGACY_PCH=ON
 
-      - name: Verify generated targets
+      - name: Verify primary and library targets are generated
         shell: pwsh
-        run: cmake --build build --target help
+        run: |
+          cmake --build build --target help
+          if (-not (Select-String -Path build/build.ninja -Pattern 'gzh_zh_rts' -Quiet)) {
+            throw "Primary Zero Hour target was not generated."
+          }
+
+      - name: Report configure graph
+        shell: pwsh
+        run: cmake -LAH -N build
