@@ -420,7 +420,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_guiedit_guiedit CONFIG "Release"
     "wsock32.lib"
     "imm32.lib"
     "wininet.lib"
-    "libc.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
@@ -476,7 +475,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_guiedit_guiedit CONFIG "Debug"
     "wsock32.lib"
     "imm32.lib"
     "wininet.lib"
-    "libcd.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
@@ -530,7 +528,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_guiedit_guiedit CONFIG "Internal"
     "comctl32.lib"
     "imm32.lib"
     "wininet.lib"
-    "libc.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
@@ -627,7 +624,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_imagepacker_imagepacker CONFIG "Rele
     "dsound.lib"
     "comctl32.lib"
     "imm32.lib"
-    "libc.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
@@ -683,7 +679,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_imagepacker_imagepacker CONFIG "Debu
     "dsound.lib"
     "comctl32.lib"
     "imm32.lib"
-    "libcd.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
@@ -737,7 +732,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_imagepacker_imagepacker CONFIG "Inte
     "dsound.lib"
     "comctl32.lib"
     "imm32.lib"
-    "libc.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
@@ -1017,7 +1011,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_mapcachebuilder_mapcachebuilder CONF
     "comctl32.lib"
     "imm32.lib"
     "mss32.lib"
-    "libc.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
@@ -1073,7 +1066,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_mapcachebuilder_mapcachebuilder CONF
     "dsound.lib"
     "comctl32.lib"
     "imm32.lib"
-    "libcd.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
@@ -1127,7 +1119,6 @@ gzh_apply_legacy_config(TARGET gzh_zh_tools_mapcachebuilder_mapcachebuilder CONF
     "comctl32.lib"
     "imm32.lib"
     "mss32.lib"
-    "libc.lib"
   LINK_DIRS
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Lib"
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Lib"
