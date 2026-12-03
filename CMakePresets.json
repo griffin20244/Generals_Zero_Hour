@@ -1,0 +1,46 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 4,
+    "minor": 2,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "vs2026-win32",
+      "displayName": "Visual Studio 2026 - Win32 / Zero Hour",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "Win32",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "GENERALS_BUILD_ZERO_HOUR": "ON",
+        "GENERALS_BUILD_GENERALS": "OFF",
+        "GENERALS_INCLUDE_LEGACY_TOOLS": "OFF",
+        "GENERALS_LINK_EXTERNAL_LIBRARIES": "ON",
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
+      }
+    },
+    {
+      "name": "vs2026-win32-both-games",
+      "displayName": "Visual Studio 2026 - Win32 / Generals + Zero Hour",
+      "inherits": "vs2026-win32",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "GENERALS_BUILD_ZERO_HOUR": "ON",
+        "GENERALS_BUILD_GENERALS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "vs2026-win32-debug",
+      "configurePreset": "vs2026-win32",
+      "configuration": "Debug"
+    },
+    {
+      "name": "vs2026-win32-release",
+      "configurePreset": "vs2026-win32",
+      "configuration": "Release"
+    }
+  ]
+}
