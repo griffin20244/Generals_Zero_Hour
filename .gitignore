@@ -1,0 +1,17 @@
+# CMake generated files
+/out/
+/build/
+/cmake-build-*/
+
+# IDE-local CMake settings
+/CMakeUserPresets.json
+
+# Compiler outputs
+*.obj
+*.o
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.suo
+*.user
