@@ -386,6 +386,7 @@ gzh_add_legacy_project(
   PREFIX zh
   ORIGINAL_NAME "textureCompress"
   KIND EXECUTABLE
+  MFC_FLAG "2"
   TOOL
   GUI
   SOURCE_FILES
