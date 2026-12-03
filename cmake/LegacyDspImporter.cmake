@@ -10,7 +10,6 @@ function(gzh_register_legacy_dsp dsp_file code_root prefix is_primary)
     endif()
 
     get_filename_component(_dsp_dir "${dsp_file}" DIRECTORY)
-    get_filename_component(_dsp_stem "${dsp_file}" NAME_WE)
     file(READ "${dsp_file}" _content)
 
     string(REGEX MATCH "# TARGTYPE[ ]+\"([^\"]+)\"" _type_match "${_content}")
@@ -153,7 +152,6 @@ function(gzh_register_legacy_dsp dsp_file code_root prefix is_primary)
         if(NOT _actual_type STREQUAL "INTERFACE_LIBRARY")
             target_compile_definitions(${_target} PRIVATE
                 "$<$<CONFIG:Debug>:_DEBUG>"
-                "$<$<CONFIG:Debug>:BROWSER_DEBUG>"
                 "$<$<CONFIG:Release>:NDEBUG>"
                 "$<$<CONFIG:Release>:_RELEASE>"
             )
