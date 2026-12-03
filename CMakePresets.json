@@ -13,11 +13,27 @@
       "architecture": "Win32",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
-        "GENERALS_BUILD_ZERO_HOUR": "ON",
-        "GENERALS_BUILD_GENERALS": "OFF",
-        "GENERALS_INCLUDE_LEGACY_TOOLS": "OFF",
-        "GENERALS_LINK_EXTERNAL_LIBRARIES": "ON",
-        "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
+        "GZH_BUILD_ZERO_HOUR": "ON",
+        "GZH_BUILD_GENERALS": "OFF",
+        "GZH_BUILD_TOOLS": "OFF",
+        "GZH_LINK_EXTERNAL_LIBRARIES": "ON",
+        "GZH_ENABLE_LEGACY_PCH": "ON",
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Internal;Profile;DebugW3D;ProfileE;DebugE;Hybrid;Max4Hybrid;Max4Release;German;French;Spanish;English"
+      }
+    },
+    {
+      "name": "vs2026-win32-generals",
+      "displayName": "Visual Studio 2026 - Win32 / Generals",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "Win32",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "GZH_BUILD_ZERO_HOUR": "OFF",
+        "GZH_BUILD_GENERALS": "ON",
+        "GZH_BUILD_TOOLS": "OFF",
+        "GZH_LINK_EXTERNAL_LIBRARIES": "ON",
+        "GZH_ENABLE_LEGACY_PCH": "ON",
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Internal;Profile;DebugW3D;ProfileE;DebugE;Hybrid;Max4Hybrid;Max4Release;German;French;Spanish;English"
       }
     },
     {
@@ -26,8 +42,8 @@
       "inherits": "vs2026-win32",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
-        "GENERALS_BUILD_ZERO_HOUR": "ON",
-        "GENERALS_BUILD_GENERALS": "ON"
+        "GZH_BUILD_ZERO_HOUR": "ON",
+        "GZH_BUILD_GENERALS": "ON"
       }
     }
   ],
@@ -41,6 +57,16 @@
       "name": "vs2026-win32-release",
       "configurePreset": "vs2026-win32",
       "configuration": "Release"
+    },
+    {
+      "name": "vs2026-win32-internal",
+      "configurePreset": "vs2026-win32",
+      "configuration": "Internal"
+    },
+    {
+      "name": "vs2026-win32-debugw3d",
+      "configurePreset": "vs2026-win32",
+      "configuration": "DebugW3D"
     }
   ]
 }
