@@ -1,63 +1,27 @@
-# CMake Migration: Baseline and Status
+# CMake migration status
 
-## Goal
+## Result of the migration pass
 
-Replace the Visual Studio 6 workspace/project build description with a generator-independent CMake build while preserving the original game source and project boundaries.
+The build description has been converted from Visual Studio 6 project/workspace files to a native CMake target graph.
 
-The first pass focuses on **Zero Hour**. The base Generals source tree is available as an optional second import. No gameplay, renderer, networking, AI, INI, or asset code is intentionally modified by this migration.
+- 50 Zero Hour .dsp projects are represented by generated CMake target definitions.
+- 36 original Generals .dsp projects are represented by generated CMake target definitions.
+- Source files, headers, include directories, configuration-specific definitions/options, library references, and a supported subset of linker options are captured in the generated manifests.
+- The root CMake project no longer reads .dsp or .dsw files during configure.
+- The old .dsp and .dsw files remain in the repository as archival/reference material.
+- Optional editors, asset tools, converters, and debug programs are excluded from the default build unless GZH_BUILD_TOOLS=ON.
+- The source code itself has not been intentionally changed as part of this build-system conversion.
 
-## Repository inventory
+Generated target data lives under cmake/generated/. cmake/LegacyProject.cmake provides the small CMake layer that declares targets and resolves internal project-library references.
 
-The fork was inspected on 2026-12-03.
+## Configure
 
-- Repository: griffin20244/Generals_Zero_Hour
-- Default branch baseline: main
-- Source trees: Generals and GeneralsMD (Zero Hour)
-- Tracked tree entries at inspection: 6,461
-- Visual Studio project files across the two source trees: 86 .dsp
-- Visual Studio workspace files: 20 .dsw
-- Zero Hour project files: 50 .dsp
-- Existing CMakeLists.txt before migration: none
+Requirements for the Visual Studio 2026 preset:
 
-The main executable projects are Code/RTS.dsp and Code/RTS.dsw in their respective game folders. The engine is split across GameEngine, GameEngineDevice, and the WWVegas / supporting library projects.
-
-## What this first CMake pass does
-
-- Adds a root CMake project and Visual Studio 2026 Win32 preset.
-- Imports legacy .dsp projects as native CMake targets.
-- Reads the source-file and include-directory entries from each .dsp file.
-- Keeps non-code assets and headers visible in the IDE without compiling them as translation units.
-- Resolves references to internal .lib projects where the project name is unambiguous.
-- Keeps optional tools and debug/profile utilities out of the default import.
-- Preserves the old source folders and .dsp/.dsw files for comparison during the transition.
-- Provides separate options for Generals and Zero Hour.
-
-## Important limits of this first pass
-
-This is a **build-system migration foundation**, not yet a claim that the full game builds or runs with a modern compiler.
-
-The old .dsp files contain configuration-dependent flags, precompiled-header settings, resource rules, old compiler switches, and configuration-specific library variants. This first importer extracts source files, include paths, common definitions, and the project/link relationships, but it does not yet reproduce every legacy compiler option or precompiled-header rule.
-
-The upstream README identifies dependencies that are not supplied as ready-to-use modern packages in the source tree, including:
-
-- STLport 4.5.3
-- DirectX SDK components (the old projects reference D3D8/D3DX8)
-- 3DS Max 4 SDK and NVASM
-- RAD Miles Sound System and Bink SDKs
-- SafeDisk API
-- GameSpy SDK
-- ZLib 1.1.4 and LZH-Light
-
-Those dependencies must be audited individually. Do not replace unavailable libraries with empty stubs or silently omit functionality.
-
-The original projects target Win32/x86. This first pass does not port the code to x64 or Linux. The initial preset uses the Win32 platform. Linux and x64 should be separate later milestones after the Windows build graph and compatibility baseline are verified.
-
-## Configure and build
-
-Requirements for the supplied preset:
-
-- CMake 4.2 or newer (the Visual Studio 18 2026 generator was added in CMake 4.2)
-- Visual Studio 2026 with the Desktop development with C++ workload and Win32 toolchain installed
+- CMake 4.2 or newer (required for the Visual Studio 18 2026 generator)
+- Visual Studio 2026 with the Desktop development with C++ workload
+- The Win32/x86 C++ toolchain and Windows SDK
+- A Windows environment
 
 Configure Zero Hour:
 
@@ -65,20 +29,48 @@ Configure Zero Hour:
 
 Build the main target:
 
-    cmake --build --preset vs2026-win32-debug --target zh_rts
+    cmake --build --preset vs2026-win32-debug --target gzh_zh_rts
 
-Configure both games:
+Configure the original Generals tree:
+
+    cmake --preset vs2026-win32-generals
+
+Configure both game trees:
 
     cmake --preset vs2026-win32-both-games
 
-The configure step creates the CMake build graph. A complete compile/link still depends on the legacy SDKs and on the subsequent compiler-compatibility work.
+To include optional tools in the default build, set GZH_BUILD_TOOLS=ON.
 
-## Planned next stages
+The original source projects target Win32/x86. The CMake project deliberately rejects x64 configurations rather than pretending that the code has already been ported.
 
-1. Validate the imported source lists against the .dsp project definitions and identify missing source entries.
-2. Freeze the validated project graph into explicit native CMake target definitions, eliminating configure-time parsing of .dsp files.
-3. Port per-configuration compiler definitions/options, resource rules, and precompiled-header behavior.
-4. Build the internal libraries in dependency order.
-5. Resolve or replace each unavailable third-party SDK with a documented, behavior-preserving implementation.
-6. Produce a repeatable Windows x86 build and compare it with the original game behavior.
-7. Only after that baseline, plan x64/Linux and the separate Vulkan renderer modernization.
+## What this migration does and does not guarantee
+
+This is a full conversion of the project/workspace build metadata into CMake-owned target definitions. It is not yet proof that the complete game compiles, links, or runs with a modern toolchain. A build-system migration does not automatically modernize old C++ source code or recreate third-party SDKs that are absent from the repository.
+
+Some .dsp entries refer to files that are not tracked in this fork. Many are non-code assets that were historically shown in the Visual Studio project tree; others are missing third-party or generated inputs. Missing entries are not replaced with dummy files. The Benchmark project, for example, has no tracked implementation sources in this fork and is retained as a placeholder rather than presented as a successfully built library.
+
+The original build also references legacy or external components that need separate, behavior-preserving treatment:
+
+- STLport 4.5.3
+- DirectX 8 / D3DX8 and related legacy SDK components
+- 3DS Max 4 SDK and NVASM (for the old model-export tools)
+- RAD Miles Sound System and Bink SDKs
+- SafeDisk API
+- GameSpy SDK
+- Older ZLib and LZH-Light source components
+
+The converter preserves external .lib references when GZH_LINK_EXTERNAL_LIBRARIES=ON. Those libraries must be supplied through the original or replacement SDKs and the configured library search paths. Disabling that option is useful for configure-only checks, but it does not produce a fully linked game.
+
+## Compatibility decisions
+
+- The initial supported target is Windows Win32/x86, matching the original project metadata.
+- C and C++ language levels are set to C99 and C++14 to avoid prematurely requiring newer language features from legacy source.
+- Common MSVC warning, optimization, exception, RTTI, and debug-information switches are translated where there is a direct modern equivalent.
+- Obsolete compiler switches and Visual Studio 6-specific IDE settings are not blindly passed to MSVC 2026.
+- Existing precompiled-header declarations are represented by CMake precompiled-header settings where a header was identified.
+- Per-project Debug, Release, Internal, Profile, and tool-specific configurations are represented in the CMake configuration list.
+- The rendering backend is unchanged. The Vulkan renderer modernization is a separate stage after a repeatable legacy baseline exists.
+
+## Next engineering gate
+
+The next gate is a real Windows x86 configure and compile test on a machine with the required legacy SDKs. The first successful dependency-complete build should be followed by source-compatibility fixes and regression comparisons against the original executable. Only after that baseline should the project move to x64/Linux and the Vulkan renderer.
