@@ -20,6 +20,11 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Inspect legacy AI identifier collisions
+        shell: pwsh
+        run: |
+          git grep -n -w -E 'AI_PASSIVE|AI_SLEEP|AI_NORMAL|AI_ALERT|AI_AGGRESSIVE|AI_INVALID' -- GeneralsMD/Code
+
       - name: Set up MSVC x86 environment
         uses: ilammy/msvc-dev-cmd@v1
         with:
