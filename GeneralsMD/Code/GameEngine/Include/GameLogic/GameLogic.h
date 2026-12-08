@@ -417,8 +417,9 @@ inline Object* GameLogic::findObjectByID( ObjectID id )
 //		return NULL;
 //	
 //	return (*it).second;
-	if( (Int)id < m_objVector.size() )
-		return m_objVector[(Int)id];
+	const auto index = static_cast<decltype(m_objVector.size())>(id);
+	if( index < m_objVector.size() )
+		return m_objVector[index];
 
 	return NULL;
 }
