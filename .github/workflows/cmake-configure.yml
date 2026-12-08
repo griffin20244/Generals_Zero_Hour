@@ -20,10 +20,11 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Inspect legacy AI identifier collisions
+      - name: Inspect legacy macro and optional browser references
         shell: pwsh
         run: |
-          git grep -n -w -E 'AI_PASSIVE|AI_SLEEP|AI_NORMAL|AI_ALERT|AI_AGGRESSIVE|AI_INVALID' -- GeneralsMD/Code
+          git grep -n -w -E 'AI_PASSIVE|AI_SLEEP|AI_NORMAL|AI_ALERT|AI_AGGRESSIVE|AI_INVALID' -- .
+          git grep -n -E 'WebBrowser|TheWebBrowser|IBrowserDispatch|BrowserDispatch' -- GeneralsMD/Code/GameEngine
 
       - name: Set up MSVC x86 environment
         uses: ilammy/msvc-dev-cmd@v1
