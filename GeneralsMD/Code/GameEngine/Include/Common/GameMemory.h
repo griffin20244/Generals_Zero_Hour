@@ -878,8 +878,12 @@ extern void userMemoryAdjustPoolSize(const char *poolName, Int& initialAllocatio
 	// additional overloads for 'placement new'
 	//inline void* __cdecl operator new							(size_t s, void *p) { return p; }
 	//inline void __cdecl operator delete						(void *, void *p)		{ }
+	// Modern MSVC already declares the standard placement array new/delete
+	// overloads in <new>. Keep these definitions only for pre-VC7 compilers.
+#if !defined(_MSC_VER) || _MSC_VER < 1300
 	inline void* __cdecl operator new[]						(size_t s, void *p) { return p; }
 	inline void __cdecl operator delete[]					(void *, void *p)		{ }
+#endif
 
 #endif
 
