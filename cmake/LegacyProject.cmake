@@ -198,6 +198,12 @@ function(gzh_apply_legacy_config)
     endforeach()
     foreach(_option IN LISTS ARG_OPTIONS)
         if(MSVC)
+            # Original Visual Studio projects enable /WX broadly. The 2003-era
+            # code produces modern MSVC diagnostics that are not build blockers
+            # during the initial port, so make warning-as-error opt-in.
+            if(_option STREQUAL "/WX" AND NOT GZH_WARNINGS_AS_ERRORS)
+                continue()
+            endif()
             target_compile_options(${ARG_TARGET} ${_scope}
                 "$<$<CONFIG:${ARG_CONFIG}>:${_option}>")
         endif()
