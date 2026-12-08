@@ -51,6 +51,13 @@ jobs:
           --target gzh_zh_tools_mangler_mangler
           --parallel 2
 
+      - name: Compile the core Zero Hour GameEngine library
+        shell: pwsh
+        run: >
+          cmake --build build-zero-hour
+          --target gzh_zh_gameengine_gameengine
+          --parallel 2
+
       - name: Configure original Generals graph
         shell: pwsh
         run: >
