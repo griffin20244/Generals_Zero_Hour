@@ -54,14 +54,14 @@ class Streamer : public streambuf
 
  protected:
     // Virtual methods from streambuf
-    int       xsputn(const char* s, int n); // buffer some characters
-    int       overflow(int = EOF);          // flush buffer and make more room
-    int       underflow(void);              // Does nothing
-    int       sync();
+    std::streamsize xsputn(const char* s, std::streamsize n) override; // buffer some characters
+    int_type       overflow(int_type = traits_type::eof()) override;   // flush buffer and make more room
+    int_type       underflow() override;                               // write-only stream
+    int            sync() override;
 
-    int       doallocate();                 // allocate a buffer
+    int            doallocate();                                      // allocate a buffer
 
-
+    char          *m_buffer;
     OutputDevice  *Output_Device;
 };
 
