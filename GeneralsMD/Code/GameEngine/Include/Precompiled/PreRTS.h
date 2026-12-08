@@ -49,7 +49,14 @@ class STLSpecialAlloc;
 #include <direct.h>
 #include <EXCPT.H>
 #include <float.h>
-#include <fstream.h>
+#include <fstream>
+
+// Keep the legacy global stream names available while the engine is
+// incrementally migrated from the pre-standard headers.
+using std::filebuf;
+using std::fstream;
+using std::ifstream;
+using std::ofstream;
 #include <imagehlp.h>
 #include <io.h>
 #include <limits.h>
