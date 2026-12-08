@@ -1,4 +1,4 @@
-name: CMake manifest configure check
+name: CMake configure and compile smoke test
 
 on:
   push:
@@ -7,10 +7,15 @@ on:
   pull_request:
     branches:
       - build/cmake-migration
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   configure-native-graphs:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -24,6 +29,7 @@ jobs:
         shell: pwsh
         run: >
           cmake -S . -B build-zero-hour -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
           -DGZH_BUILD_ZERO_HOUR=ON
           -DGZH_BUILD_GENERALS=OFF
           -DGZH_BUILD_TOOLS=OFF
@@ -38,10 +44,18 @@ jobs:
             throw "Primary Zero Hour target was not generated."
           }
 
+      - name: Compile a self-contained legacy utility
+        shell: pwsh
+        run: >
+          cmake --build build-zero-hour
+          --target gzh_zh_tools_mangler_mangler
+          --parallel 2
+
       - name: Configure original Generals graph
         shell: pwsh
         run: >
           cmake -S . -B build-generals -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
           -DGZH_BUILD_ZERO_HOUR=OFF
           -DGZH_BUILD_GENERALS=ON
           -DGZH_BUILD_TOOLS=OFF
@@ -60,6 +74,7 @@ jobs:
         shell: pwsh
         run: >
           cmake -S . -B build-both -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
           -DGZH_BUILD_ZERO_HOUR=ON
           -DGZH_BUILD_GENERALS=ON
           -DGZH_BUILD_TOOLS=OFF
