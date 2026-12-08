@@ -16,126 +16,113 @@
 **	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-
 #include "streamer.h"
+
 #ifdef _WIN32
-  #include <windows.h>
+#include <windows.h>
 #endif
 
-
-Streamer::Streamer() : streambuf()
+Streamer::Streamer()
+    : std::streambuf(),
+      m_buffer(nullptr),
+      Output_Device(nullptr)
 {
-  int state=unbuffered();
-  unbuffered(0);  // 0 = buffered, 1 = unbuffered
 }
- 
+
 Streamer::~Streamer()
 {
-  ///////// calling sync seems to cause crashes here on Win32
-  //sync();
-  /////////
-  delete[](base());
+    // Do not call sync here: the original Win32 implementation documented
+    // crashes during destruction when flushing the output device.
+    delete[] m_buffer;
 }
 
 int Streamer::setOutputDevice(OutputDevice *device)
 {
-  Output_Device=device;
-  return(0);
+    Output_Device = device;
+    return 0;
 }
 
-
-// put n chars from string into buffer
-int Streamer::xsputn(const char* buf, int size) //implementation of sputn
+// Put n characters from the string into the output buffer.
+std::streamsize Streamer::xsputn(const char *buf, std::streamsize size)
 {
-  if (size<=0)  // Nothing to do
-    return(0);
-
-  const unsigned char *ptr=(const unsigned char *)buf;
-  for (int i=0; i<size; i++, ptr++)
-  {
-    if(*ptr=='\n')
-    {
-      if (overflow(*ptr)==EOF)
-        return(i);
+    if (size <= 0) {
+        return 0;
     }
-    else if (sputc(*ptr)==EOF)
-      return(i);
-  }
-  return(size);
-}
 
-// Flush the buffer and make more room if needed
-int Streamer::overflow(int c)
-{
-  if (c==EOF)
-    return(sync());
-  if ((pbase()==0) && (doallocate()==0))
-    return(EOF);
-  if((pptr() >= epptr()) && (sync()==EOF))
-    return(EOF);
-  else {
-    sputc(c);
-    if ((unbuffered() && c=='\n' || pptr() >= epptr())
-        && sync()==EOF) {
-      return(EOF);
+    for (std::streamsize i = 0; i < size; ++i) {
+        const int_type ch = traits_type::to_int_type(buf[i]);
+        if (buf[i] == '\n') {
+            if (traits_type::eq_int_type(overflow(ch), traits_type::eof())) {
+                return i;
+            }
+        } else if (traits_type::eq_int_type(sputc(buf[i]), traits_type::eof())) {
+            return i;
+        }
     }
-    return(c);
-  }
+
+    return size;
 }
 
-// This is a write only stream, this should never happen
-int Streamer::underflow(void)
+// Flush the buffer and make more room if needed.
+Streamer::int_type Streamer::overflow(int_type ch)
 {
-  return(EOF);
+    if (traits_type::eq_int_type(ch, traits_type::eof())) {
+        return sync() == 0 ? traits_type::not_eof(ch) : traits_type::eof();
+    }
+
+    if (pbase() == nullptr && doallocate() == 0) {
+        return traits_type::eof();
+    }
+
+    if (pptr() >= epptr() && sync() != 0) {
+        return traits_type::eof();
+    }
+
+    const char value = traits_type::to_char_type(ch);
+    if (traits_type::eq_int_type(sputc(value), traits_type::eof())) {
+        return traits_type::eof();
+    }
+
+    if (value == '\n' || pptr() >= epptr()) {
+        if (sync() != 0) {
+            return traits_type::eof();
+        }
+    }
+
+    return ch;
+}
+
+// This is a write-only stream; reads are not supported.
+Streamer::int_type Streamer::underflow()
+{
+    return traits_type::eof();
 }
 
 int Streamer::doallocate()
 {
-  if (base()==NULL)
-  {
-    char *buf=new char[(2*STREAMER_BUFSIZ)];   // deleted by destructor
-    memset(buf,0,2*STREAMER_BUFSIZ);
+    if (m_buffer != nullptr) {
+        return 0;
+    }
 
-    // Buffer
-    setb(
-       buf,         // base pointer
-       buf+STREAMER_BUFSIZ,  // ebuf pointer (end of buffer);
-       0);          // 0 = manual deletion of buff 
-
-    // Get area
-    setg(
-        buf,   // eback 
-        buf,   // gptr
-        buf);  // egptr
-
-    buf+=STREAMER_BUFSIZ;
-    // Put area
-    setp(buf,buf+STREAMER_BUFSIZ);
-    return(1);
-  }
-  else
-    return(0);
+    // Keep the legacy two-region allocation layout. Only the put area is
+    // used by this write-only stream.
+    m_buffer = new char[2 * STREAMER_BUFSIZ];
+    memset(m_buffer, 0, 2 * STREAMER_BUFSIZ);
+    setp(m_buffer + STREAMER_BUFSIZ, m_buffer + 2 * STREAMER_BUFSIZ);
+    return 1;
 }
-
 
 int Streamer::sync()
 {
-  if (pptr()<=pbase()) {
-    return(0);
-  }
+    if (pbase() == nullptr || pptr() <= pbase()) {
+        return 0;
+    }
 
-  int wlen=pptr()-pbase();
+    const int written = static_cast<int>(pptr() - pbase());
+    if (Output_Device != nullptr) {
+        Output_Device->print(pbase(), written);
+    }
 
-  if (Output_Device)
-  {
-    Output_Device->print(pbase(),wlen);
-  }
-
-  if (unbuffered()) {
-    setp(pbase(),pbase());
-  }
-  else {
-    setp(pbase(),pbase()+STREAMER_BUFSIZ);
-  }
-  return(0);
+    setp(pbase(), pbase() + STREAMER_BUFSIZ);
+    return 0;
 }
