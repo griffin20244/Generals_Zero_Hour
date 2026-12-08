@@ -61,7 +61,6 @@ using std::ofstream;
 #include <io.h>
 #include <limits.h>
 #include <lmcons.h>
-#include <mapicode.h>
 #include <math.h>
 #include <memory.h>
 #include <mmsystem.h>
