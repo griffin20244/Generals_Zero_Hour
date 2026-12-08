@@ -13,6 +13,7 @@ option(GZH_BUILD_GENERALS "Define the original Generals game and its libraries" 
 option(GZH_BUILD_TOOLS "Include optional editors, converters, and debug utilities in the default build" OFF)
 option(GZH_LINK_EXTERNAL_LIBRARIES "Preserve external and system .lib dependencies from the original projects" ON)
 option(GZH_ENABLE_LEGACY_PCH "Use precompiled headers where the old projects specified them" ON)
+option(GZH_WARNINGS_AS_ERRORS "Treat warnings from imported legacy project settings as errors" OFF)
 
 if(NOT GZH_BUILD_ZERO_HOUR AND NOT GZH_BUILD_GENERALS)
     message(FATAL_ERROR "Enable at least one of GZH_BUILD_ZERO_HOUR or GZH_BUILD_GENERALS.")
