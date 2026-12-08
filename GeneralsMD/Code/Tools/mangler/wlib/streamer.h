@@ -22,7 +22,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
-#include <iostream.h>
+#include <iostream>
+
+using std::streambuf;
 #include <string.h>
 
 // Windows headers have a tendency to redefine IN
