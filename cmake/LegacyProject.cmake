@@ -111,7 +111,39 @@ function(gzh_add_legacy_project)
             FOLDER "${ARG_PREFIX}/${ARG_ORIGINAL_NAME}"
         )
         if(ARG_PCH_HEADER AND GZH_ENABLE_LEGACY_PCH)
-            target_precompile_headers(${ARG_TARGET} PRIVATE "${ARG_PCH_HEADER}")
+            # Legacy project files store PCH names relative to the project,
+            # while CMake resolves target_precompile_headers relative to the
+            # build directory. Resolve the real header through the project's
+            # include directories first, then its source directories.
+            set(_gzh_pch_path "")
+            if(IS_ABSOLUTE "${ARG_PCH_HEADER}" AND EXISTS "${ARG_PCH_HEADER}")
+                set(_gzh_pch_path "${ARG_PCH_HEADER}")
+            else()
+                foreach(_include_dir IN LISTS ARG_INCLUDE_DIRS)
+                    if(EXISTS "${_include_dir}/${ARG_PCH_HEADER}")
+                        set(_gzh_pch_path "${_include_dir}/${ARG_PCH_HEADER}")
+                        break()
+                    endif()
+                endforeach()
+
+                if(NOT _gzh_pch_path)
+                    foreach(_source_file IN LISTS ARG_SOURCE_FILES)
+                        get_filename_component(_source_dir "${_source_file}" DIRECTORY)
+                        if(EXISTS "${_source_dir}/${ARG_PCH_HEADER}")
+                            set(_gzh_pch_path "${_source_dir}/${ARG_PCH_HEADER}")
+                            break()
+                        endif()
+                    endforeach()
+                endif()
+            endif()
+
+            if(_gzh_pch_path)
+                target_precompile_headers(${ARG_TARGET} PRIVATE "${_gzh_pch_path}")
+            else()
+                message(WARNING
+                    "[${ARG_TARGET}] PCH header '${ARG_PCH_HEADER}' was not found "
+                    "in project include/source directories; precompiled header disabled.")
+            endif()
         endif()
         if(ARG_MFC_FLAG)
             set_property(TARGET ${ARG_TARGET} PROPERTY MFC_FLAG "${ARG_MFC_FLAG}")
