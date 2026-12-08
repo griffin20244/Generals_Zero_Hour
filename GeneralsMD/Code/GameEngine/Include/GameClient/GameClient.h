@@ -249,8 +249,9 @@ inline Drawable* GameClient::findDrawableByID( const DrawableID id )
 //
 //	return (*it).second;
 
-	if( (Int)id < m_drawableVector.size() )
-		return m_drawableVector[(Int)id];
+	const auto index = static_cast<decltype(m_drawableVector.size())>(id);
+	if( index < m_drawableVector.size() )
+		return m_drawableVector[index];
 
 	return NULL;
 }
