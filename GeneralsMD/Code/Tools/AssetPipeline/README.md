@@ -28,23 +28,23 @@ W3D file before the game loads the model.
 
 The conversion script accepts:
 
-- \`.blend\`
-- \`.fbx\`
-- \`.obj\`
-- \`.gltf\` / \`.glb\`
-- \`.stl\` and \`.ply\` when the installed Blender version exposes the matching
+- `.blend`
+- `.fbx`
+- `.obj`
+- `.gltf` / `.glb`
+- `.stl` and `.ply` when the installed Blender version exposes the matching
   import operator
-- \`.3ds\` and \`.dae\` when the corresponding importer is installed
+- `.3ds` and `.dae` when the corresponding importer is installed
 
-Install Blender and the OpenSAGE \`OpenSAGE.BlenderPlugin\` add-on (the add-on
+Install Blender and the OpenSAGE `OpenSAGE.BlenderPlugin` add-on (the add-on
 provides W3D/W3X import/export). Then run from a command prompt:
 
-\`\`\`text
+```text
 blender --background --python GeneralsMD/Code/Tools/AssetPipeline/convert_to_w3d.py -- input.fbx output.w3d
-\`\`\`
+```
 
-The same command works with \`.blend\`, \`.obj\`, \`.gltf\`, and \`.glb\` inputs. Use
-\`--mode M\` for a single mesh or \`--mode HM\` for a hierarchical model. The
+The same command works with `.blend`, `.obj`, `.gltf`, and `.glb` inputs. Use
+`--mode M` for a single mesh or `--mode HM` for a hierarchical model. The
 output is W3D, so the existing runtime W3D loader remains the model-loading
 path.
 
@@ -57,4 +57,4 @@ its license and compatibility notes before installing it.
 - DDS decoding and compressed-texture handling are unchanged.
 - The original TGA decoder remains the fallback for TGA files.
 - W3D model loading and chunk interpretation are unchanged.
-- New image decoding is isolated in \`imageassetdecoder.cpp\`.
+- New image decoding is isolated in `imageassetdecoder.cpp`.
