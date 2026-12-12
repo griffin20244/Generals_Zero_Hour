@@ -61,6 +61,7 @@
 #include "texturethumbnail.h"
 #include "ddsfile.h"
 #include "bitmaphandler.h"
+#include "imageassetdecoder.h"
 #include "wwprofile.h"
 
 //#pragma optimize("", off)
@@ -540,6 +541,47 @@ IDirect3DSurface8* TextureLoader::Load_Surface_Immediate(
 			comp_tex->Release();
 			return d3d_surface;
 		}
+	}
+
+	// Additional raster images are decoded to the same BGRA8 representation
+	// used by the legacy TGA path. The TGA and DDS paths below remain unchanged.
+	if (Is_Supported_Raster_Image_Format(filename)) {
+		unsigned src_width = 0;
+		unsigned src_height = 0;
+		unsigned char* src_surface = Load_Raster_Image(filename, src_width, src_height);
+		if (!src_surface) {
+			return MissingTexture::_Create_Missing_Surface();
+		}
+
+		WW3DFormat dest_format = texture_format == WW3D_FORMAT_UNKNOWN
+			? Get_Valid_Texture_Format(WW3D_FORMAT_A8R8G8B8, false)
+			: Get_Valid_Texture_Format(texture_format, false);
+		IDirect3DSurface8* d3d_surface =
+			DX8Wrapper::_Create_DX8_Surface(src_width, src_height, dest_format);
+		if (!d3d_surface) {
+			Free_Raster_Image(src_surface);
+			return MissingTexture::_Create_Missing_Surface();
+		}
+
+		D3DLOCKED_RECT locked_rect;
+		DX8_ErrorCode(d3d_surface->LockRect(&locked_rect, NULL, 0));
+		BitmapHandlerClass::Copy_Image(
+			(unsigned char*)locked_rect.pBits,
+			src_width,
+			src_height,
+			locked_rect.Pitch,
+			dest_format,
+			src_surface,
+			src_width,
+			src_height,
+			src_width * 4,
+			WW3D_FORMAT_A8R8G8B8,
+			NULL,
+			0,
+			false);
+		DX8_ErrorCode(d3d_surface->UnlockRect());
+		Free_Raster_Image(src_surface);
+		return d3d_surface;
 	}
 
 	// Make sure the file can be opened. If not, return missing texture.
@@ -1347,6 +1389,39 @@ static bool	Get_Texture_Information
 			return true;
 		}
 
+		if (Is_Supported_Raster_Image_Format(filename)) {
+			if (!Get_Raster_Image_Info(filename, w, h)) {
+				return false;
+			}
+
+			d = 1;
+			format = WW3D_FORMAT_A8R8G8B8;
+			mip_count = 0;
+			for (int image_width = (int)w, image_height = (int)h;
+				image_width > 0 && image_height > 0;
+				image_width >>= 1, image_height >>= 1) {
+				mip_count++;
+			}
+
+			int reqReduction = WW3D::Get_Texture_Reduction();
+			if (reqReduction >= (int)mip_count) {
+				reqReduction = (int)mip_count - 1;
+			}
+
+			int curReduction = 0;
+			int curWidth = (int)w;
+			int curHeight = (int)h;
+			int minDim = WW3D::Get_Texture_Min_Dimension();
+			while (curReduction < reqReduction &&
+				curWidth > minDim && curHeight > minDim) {
+				curWidth >>= 1;
+				curHeight >>= 1;
+				curReduction++;
+			}
+			reduction = (unsigned)curReduction;
+			return true;
+		}
+
 		Targa targa;
 		if (TARGA_ERROR_HANDLER(targa.Open(filename, TGA_READMODE), filename)) 
 		{
@@ -1873,36 +1948,59 @@ bool TextureLoadTaskClass::Load_Uncompressed_Mipmap(void)
 	}
 
 	Targa targa;
-	if (TARGA_ERROR_HANDLER(targa.Open(Texture->Get_Full_Path(), TGA_READMODE), Texture->Get_Full_Path())) {
-		return false;
-	}
-
-	// DX8 uses image upside down compared to TGA
-	targa.Header.ImageDescriptor ^= TGAIDF_YORIGIN;
-
-	WW3DFormat src_format;
+	char palette[256*4];
+	unsigned char* raster_surface = NULL;
+	unsigned char* src_surface = NULL;
+	unsigned char* src_palette = NULL;
+	unsigned int src_palette_bpp = 0;
+	WW3DFormat src_format = WW3D_FORMAT_UNKNOWN;
 	WW3DFormat dest_format;
 	unsigned int src_bpp = 0;
-	Get_WW3D_Format(dest_format,src_format,src_bpp,targa);
-	if (src_format==WW3D_FORMAT_UNKNOWN) return false;
+	unsigned int src_width = 0;
+	unsigned int src_height = 0;
+	unsigned int width = Get_Width();
+	unsigned int height = Get_Height();
 
-	dest_format = Get_Format();	// Texture can be requested in different format than the most obvious from the TGA
+	if (Is_Supported_Raster_Image_Format(Texture->Get_Full_Path())) {
+		raster_surface = Load_Raster_Image(
+			Texture->Get_Full_Path(), src_width, src_height);
+		if (!raster_surface) {
+			return false;
+		}
+		src_surface = raster_surface;
+		src_format = WW3D_FORMAT_A8R8G8B8;
+		src_bpp = 4;
+	}
+	else {
+		if (TARGA_ERROR_HANDLER(
+			targa.Open(Texture->Get_Full_Path(), TGA_READMODE),
+			Texture->Get_Full_Path())) {
+			return false;
+		}
 
-	char palette[256*4];
-	targa.SetPalette(palette);
+		// DX8 uses image upside down compared to TGA.
+		targa.Header.ImageDescriptor ^= TGAIDF_YORIGIN;
+		Get_WW3D_Format(dest_format, src_format, src_bpp, targa);
+		if (src_format == WW3D_FORMAT_UNKNOWN) {
+			return false;
+		}
 
-	unsigned int src_width	= targa.Header.Width;
-	unsigned int src_height	= targa.Header.Height;
-	unsigned int width		= Get_Width();
-	unsigned int height		= Get_Height();
+		src_width = targa.Header.Width;
+		src_height = targa.Header.Height;
+		targa.SetPalette(palette);
+		if (TARGA_ERROR_HANDLER(
+			targa.Load(Texture->Get_Full_Path(), TGAF_IMAGE, false),
+			Texture->Get_Full_Path())) {
+			return false;
+		}
 
-	// NOTE: We load the palette but we do not yet support paletted textures!
-	if (TARGA_ERROR_HANDLER(targa.Load(Texture->Get_Full_Path(), TGAF_IMAGE, false), Texture->Get_Full_Path())) {
-		return false;
+		src_surface = (unsigned char*)targa.GetImage();
+		src_palette = (unsigned char*)targa.GetPalette();
+		src_palette_bpp = targa.Header.CMapDepth >> 3;
 	}
 
-	unsigned char * src_surface			= (unsigned char*)targa.GetImage();
-	unsigned char * converted_surface	= NULL;
+	dest_format = Get_Format();	// Texture can be requested in a different format than its source.
+	unsigned char * converted_surface = NULL;
 
 	// No paletted format allowed when generating mipmaps
 	Vector3 hsv_shift=HSVShift;
@@ -1928,8 +2026,8 @@ bool TextureLoadTaskClass::Load_Uncompressed_Mipmap(void)
 			src_height,
 			src_width*src_bpp,
 			src_format,
-			(unsigned char*)targa.GetPalette(),
-			targa.Header.CMapDepth>>3,
+			src_palette,
+			src_palette_bpp,
 			false,
 			hsv_shift);
 		hsv_shift=Vector3(0.0f,0.0f,0.0f);
@@ -2003,6 +2101,9 @@ bool TextureLoadTaskClass::Load_Uncompressed_Mipmap(void)
 
 	if (converted_surface) {
 		delete[] converted_surface;
+	}
+	if (raster_surface) {
+		Free_Raster_Image(raster_surface);
 	}
 
 	return true;
