@@ -285,6 +285,10 @@ SOURCE=.\ddsfile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\imageassetdecoder.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\decalmsh.cpp
 # End Source File
 # Begin Source File
@@ -731,6 +735,14 @@ SOURCE=.\dazzle.h
 # Begin Source File
 
 SOURCE=.\ddsfile.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\imageassetdecoder.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\stb_image.h
 # End Source File
 # Begin Source File
 
