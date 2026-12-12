@@ -36,8 +36,8 @@ The conversion script accepts:
   import operator
 - `.3ds` and `.dae` when the corresponding importer is installed
 
-Install Blender and the OpenSAGE `OpenSAGE.BlenderPlugin` add-on (the add-on
-provides W3D/W3X import/export). Then run from a command prompt:
+Install Blender and the [OpenSAGE Blender W3D add-on](https://github.com/OpenSAGE/OpenSAGE.BlenderPlugin)
+(the add-on provides W3D/W3X import/export). Then run from a command prompt:
 
 ```text
 blender --background --python GeneralsMD/Code/Tools/AssetPipeline/convert_to_w3d.py -- input.fbx output.w3d
