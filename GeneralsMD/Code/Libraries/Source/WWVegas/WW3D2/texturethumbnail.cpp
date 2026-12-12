@@ -24,6 +24,7 @@
 #include "ddsfile.h"
 #include "textureloader.h"
 #include "bitmaphandler.h"
+#include "imageassetdecoder.h"
 #include "ffactory.h"
 #include "rawfile.h"
 #include "mixfile.h"
@@ -39,10 +40,21 @@ const char* ThumbFileHeader="THU6";
 
 static void Create_Hash_Name(StringClass& name, const StringClass& thumb_name)
 {
-	name=thumb_name;
-	int len=name.Get_Length();
-	WWASSERT(!stricmp(&name[len-4],".tga") || !stricmp(&name[len-4],".dds"));
-	name[len-4]='\0';
+	name = thumb_name;
+	char* name_buffer = name.Peek_Buffer();
+	char* extension = strrchr(name_buffer, '.');
+	bool supported = false;
+
+	if (extension) {
+		supported = !stricmp(extension, ".tga") ||
+			!stricmp(extension, ".dds") ||
+			Is_Supported_Raster_Image_Format(name_buffer);
+	}
+
+	WWASSERT(supported);
+	if (!extension || !supported) return;
+
+	name[(int)(extension - name_buffer)] = '\0';
 	_strlwr(name.Peek_Buffer());
 }
 
@@ -154,7 +166,71 @@ ThumbnailClass::ThumbnailClass(ThumbnailManagerClass* manager, const StringClass
 			Width*2,
 			Vector3(0.0f,0.0f,0.0f));// We don't want to HSV-shift here
 	}
-	// If DDS file can't be used try loading from TGA
+	// Decode the additional raster formats to thumbnails in the same format
+	// used by the existing TGA and DDS thumbnail cache.
+	else if (Is_Supported_Raster_Image_Format(filename)) {
+		unsigned source_width = 0;
+		unsigned source_height = 0;
+		unsigned char* source_pixels =
+			Load_Raster_Image(filename, source_width, source_height);
+		if (!source_pixels) return;
+
+		OriginalTextureWidth = source_width;
+		OriginalTextureHeight = source_height;
+		OriginalTextureFormat = WW3D_FORMAT_A8R8G8B8;
+		OriginalTextureMipLevelCount = 1;
+
+		unsigned mip_width = source_width;
+		unsigned mip_height = source_height;
+		while (mip_width > 1 || mip_height > 1) {
+			if (mip_width > 1) mip_width >>= 1;
+			if (mip_height > 1) mip_height >>= 1;
+			OriginalTextureMipLevelCount++;
+		}
+
+		Width = source_width >> reduction_factor;
+		Height = source_height >> reduction_factor;
+		if (!Width) Width = 1;
+		if (!Height) Height = 1;
+		while (Width > 32 || Height > 32) {
+			if (Width > 1) Width >>= 1;
+			if (Height > 1) Height >>= 1;
+		}
+
+		unsigned poweroftwowidth = 1;
+		while (poweroftwowidth < Width) poweroftwowidth <<= 1;
+		unsigned poweroftwoheight = 1;
+		while (poweroftwoheight < Height) poweroftwoheight <<= 1;
+		Width = poweroftwowidth;
+		Height = poweroftwoheight;
+
+		file_auto_ptr image_file(_TheFileFactory, filename);
+		if (image_file->Is_Available()) {
+			image_file->Open();
+			DateTime = image_file->Get_Date_Time();
+			image_file->Close();
+		}
+
+		Bitmap = W3DNEWARRAY unsigned char[Width * Height * 2];
+		Allocated = true;
+		BitmapHandlerClass::Copy_Image(
+			Bitmap,
+			Width,
+			Height,
+			Width * 2,
+			WW3D_FORMAT_A4R4G4B4,
+			source_pixels,
+			source_width,
+			source_height,
+			source_width * 4,
+			WW3D_FORMAT_A8R8G8B8,
+			NULL,
+			0,
+			false);
+		Free_Raster_Image(source_pixels);
+	}
+	// If DDS and the additional raster decoders cannot load the file, try the
+	// original Westwood TGA implementation.
 	else {
 		// Make sure the file can be opened. If not, return missing texture.
 		Targa targa;
