@@ -1,0 +1,17 @@
+{
+  "name": "generals-zero-hour-modernization",
+  "version-string": "0.2.0",
+  "dependencies": [
+    "miniaudio",
+    {
+      "name": "ffmpeg",
+      "default-features": false,
+      "features": [
+        "avcodec",
+        "avformat",
+        "swresample",
+        "swscale"
+      ]
+    }
+  ]
+}
