@@ -25,7 +25,7 @@ namespace ModernMedia
     {
         using Clock = std::chrono::steady_clock;
 
-        AVPixelFormat GetDestinationFormat(VideoBuffer::Type format, int& bytesPerPixel)
+        AVPixelFormat GetDestinationFormat(int format, int& bytesPerPixel)
         {
             switch (format) {
                 case VideoBuffer::TYPE_X8R8G8B8:
@@ -276,7 +276,7 @@ namespace ModernMedia
 
             int bytesPerPixel = 0;
             const AVPixelFormat destinationFormat =
-                GetDestinationFormat(buffer->format(), bytesPerPixel);
+                GetDestinationFormat(static_cast<int>(buffer->format()), bytesPerPixel);
             if (destinationFormat == AV_PIX_FMT_NONE || bytesPerPixel == 0) {
                 return;
             }
