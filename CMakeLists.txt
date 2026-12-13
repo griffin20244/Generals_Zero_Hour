@@ -154,6 +154,33 @@ if(MSVC)
     endif()
 endif()
 
+# Modern media dependencies are kept behind one interface target. The game-facing
+# audio/video interfaces remain unchanged while their implementation is migrated.
+find_package(FFMPEG REQUIRED)
+find_path(GZH_MINIAUDIO_INCLUDE_DIR NAMES miniaudio.h REQUIRED)
+
+add_library(gzh_modern_media INTERFACE)
+target_include_directories(gzh_modern_media SYSTEM INTERFACE
+    ${FFMPEG_INCLUDE_DIRS}
+    "${GZH_MINIAUDIO_INCLUDE_DIR}"
+)
+target_link_directories(gzh_modern_media INTERFACE ${FFMPEG_LIBRARY_DIRS})
+target_link_libraries(gzh_modern_media INTERFACE ${FFMPEG_LIBRARIES})
+
+foreach(_media_target IN ITEMS
+    gzh_zh_gameenginedevice_gameenginedevice
+    gzh_gen_gameenginedevice_gameenginedevice
+)
+    if(TARGET ${_media_target})
+        target_link_libraries(${_media_target} PUBLIC gzh_modern_media)
+    endif()
+endforeach()
+
+add_executable(gzh_modern_media_codec_probe
+    tests/modern_media/codec_probe.cpp
+)
+target_link_libraries(gzh_modern_media_codec_probe PRIVATE gzh_modern_media)
+
 gzh_finalize_legacy_targets()
 
 if(GZH_BUILD_ZERO_HOUR)
