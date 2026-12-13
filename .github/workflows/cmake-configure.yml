@@ -1,110 +1,112 @@
-name: CMake configure and compile smoke test
+name: Visual Studio 2022 CMake migration
 
 on:
   push:
     branches:
-      - build/cmake-migration
+      - supporter
   pull_request:
     branches:
-      - build/cmake-migration
+      - supporter
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  configure-native-graphs:
-    runs-on: windows-latest
-    timeout-minutes: 30
+  configure-and-build:
+    runs-on: windows-2022
+    timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
-      - name: Inspect legacy macro and optional browser references
-        shell: pwsh
-        run: |
-          git grep -n -w -E 'AI_PASSIVE|AI_SLEEP|AI_NORMAL|AI_ALERT|AI_AGGRESSIVE|AI_INVALID' -- .
-          git grep -n -E 'WebBrowser|TheWebBrowser|IBrowserDispatch|BrowserDispatch' -- GeneralsMD/Code/GameEngine
 
       - name: Set up MSVC x86 environment
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x86
 
-      - name: Configure Zero Hour graph
-        shell: pwsh
-        run: >
-          cmake -S . -B build-zero-hour -G Ninja
-          -DCMAKE_BUILD_TYPE=Debug
-          -DGZH_BUILD_ZERO_HOUR=ON
-          -DGZH_BUILD_GENERALS=OFF
-          -DGZH_BUILD_TOOLS=OFF
-          -DGZH_LINK_EXTERNAL_LIBRARIES=ON
-          -DGZH_ENABLE_LEGACY_PCH=ON
-
-      - name: Verify Zero Hour primary target
+      - name: Verify the Visual Studio 2022 CMake generator
         shell: pwsh
         run: |
-          cmake --build build-zero-hour --target help
-          if (-not (Select-String -Path build-zero-hour/build.ninja -Pattern 'gzh_zh_rts' -Quiet)) {
-            throw "Primary Zero Hour target was not generated."
+          cmake --version
+          $generators = cmake --help
+          if (-not ($generators | Select-String -SimpleMatch "Visual Studio 17 2022")) {
+            throw "The Visual Studio 17 2022 CMake generator is not available on this runner."
           }
 
-      - name: Compile a self-contained legacy utility
+      - name: Configure Zero Hour with the Visual Studio 2022 generator
         shell: pwsh
-        run: >
-          cmake --build build-zero-hour
-          --target gzh_zh_tools_mangler_mangler
-          --parallel 2
+        run: cmake --preset vs2022-win32
 
-      - name: Compile the core Zero Hour GameEngine library
+      - name: Configure original Generals with the Visual Studio 2022 generator
         shell: pwsh
-        run: >
-          cmake --build build-zero-hour
-          --target gzh_zh_gameengine_gameengine
-          --parallel 2
-
-      - name: Configure original Generals graph
-        shell: pwsh
-        run: >
-          cmake -S . -B build-generals -G Ninja
-          -DCMAKE_BUILD_TYPE=Debug
-          -DGZH_BUILD_ZERO_HOUR=OFF
-          -DGZH_BUILD_GENERALS=ON
-          -DGZH_BUILD_TOOLS=OFF
-          -DGZH_LINK_EXTERNAL_LIBRARIES=ON
-          -DGZH_ENABLE_LEGACY_PCH=ON
-
-      - name: Verify Generals primary target
-        shell: pwsh
-        run: |
-          cmake --build build-generals --target help
-          if (-not (Select-String -Path build-generals/build.ninja -Pattern 'gzh_gen_rts' -Quiet)) {
-            throw "Primary Generals target was not generated."
-          }
+        run: cmake --preset vs2022-win32-generals
 
       - name: Configure both game graphs together
         shell: pwsh
-        run: >
-          cmake -S . -B build-both -G Ninja
-          -DCMAKE_BUILD_TYPE=Debug
-          -DGZH_BUILD_ZERO_HOUR=ON
-          -DGZH_BUILD_GENERALS=ON
-          -DGZH_BUILD_TOOLS=OFF
-          -DGZH_LINK_EXTERNAL_LIBRARIES=ON
-          -DGZH_ENABLE_LEGACY_PCH=ON
+        run: cmake --preset vs2022-win32-both-games
 
-      - name: Verify both primary targets
+      - name: Verify generated Visual Studio projects
         shell: pwsh
         run: |
-          cmake --build build-both --target help
-          if (-not (Select-String -Path build-both/build.ninja -Pattern 'gzh_zh_rts' -Quiet)) {
-            throw "Zero Hour target was not generated in the combined graph."
-          }
-          if (-not (Select-String -Path build-both/build.ninja -Pattern 'gzh_gen_rts' -Quiet)) {
-            throw "Generals target was not generated in the combined graph."
+          $projects = @(
+            "out/build/vs2022-win32/gzh_zh_rts.vcxproj",
+            "out/build/vs2022-win32-generals/gzh_gen_rts.vcxproj",
+            "out/build/vs2022-win32-both-games/gzh_zh_rts.vcxproj",
+            "out/build/vs2022-win32-both-games/gzh_gen_rts.vcxproj",
+            "out/build/vs2022-win32-both-games/gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2.vcxproj"
+          )
+          foreach ($project in $projects) {
+            if (-not (Test-Path $project)) {
+              throw "Expected CMake-generated Visual Studio project is missing: $project"
+            }
+            Write-Host "PASS: $project"
           }
 
-      - name: Report configure graph
+      - name: Compile targets with MSVC and record every result
         shell: pwsh
-        run: cmake -LAH -N build-zero-hour
+        run: |
+          New-Item -ItemType Directory -Force -Path "cmake-build-diagnostics" | Out-Null
+          $targets = @(
+            "gzh_zh_tools_mangler_mangler",
+            "gzh_zh_gameengine_gameengine",
+            "gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2",
+            "gzh_zh_rts",
+            "gzh_gen_rts"
+          )
+          $failures = 0
+          $results = @()
+
+          foreach ($target in $targets) {
+            $log = "cmake-build-diagnostics/$target.log"
+            Write-Host "Building $target ..."
+            & cmake --build "out/build/vs2022-win32-both-games" --config Debug --target $target --parallel 2 *> $log
+            $exitCode = $LASTEXITCODE
+            if ($exitCode -eq 0) {
+              $results += "PASS: $target"
+              Write-Host "PASS: $target"
+            } else {
+              $failures++
+              $results += "FAIL (exit $exitCode): $target"
+              Write-Warning "FAIL (exit $exitCode): $target. See $log"
+            }
+          }
+
+          $results | Set-Content "cmake-build-diagnostics/results.txt"
+          Add-Content $env:GITHUB_STEP_SUMMARY "## Visual Studio 2022 / MSVC x86 build results"
+          foreach ($result in $results) {
+            Add-Content $env:GITHUB_STEP_SUMMARY "- $result"
+          }
+
+          if ($failures -gt 0) {
+            throw "$failures target(s) failed to compile or link. Full logs are attached as a workflow artifact."
+          }
+
+      - name: Upload MSVC build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vs2022-msvc-x86-build-diagnostics
+          path: cmake-build-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
