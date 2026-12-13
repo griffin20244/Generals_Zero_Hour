@@ -621,6 +621,8 @@ cleanup:
         info->block_size = blockAlign;
         info->data = data;
         info->data_size = dataSize;
+        info->file_data = fileBuffer;
+        info->file_size = static_cast<U32>(length);
         return true;
     }
 
@@ -1026,11 +1028,16 @@ S32 AIL_WAV_info(const void* fileBuffer, AILSOUNDINFO* soundInfo)
 }
 S32 AIL_decompress_ADPCM(AILSOUNDINFO* soundInfo, void** output, U32* outputSize)
 {
-    if (!soundInfo || !output || !outputSize || !soundInfo->data) return 0;
-    const auto* bytes = static_cast<const std::uint8_t*>(soundInfo->data);
-    const std::size_t size = soundInfo->data_size;
+    if (!soundInfo || !output || !outputSize ||
+        soundInfo->format != WAVE_FORMAT_IMA_ADPCM ||
+        !soundInfo->file_data || soundInfo->file_size == 0) {
+        return 0;
+    }
+
+    // Decode the complete original RIFF/WAVE container. The data member alone
+    // is only the compressed sample chunk and is not a standalone input file.
     AudioPcm pcm;
-    if (!DecodeAudioMemory(bytes, size, pcm)) return 0;
+    if (!DecodeAudioMemory(soundInfo->file_data, soundInfo->file_size, pcm)) return 0;
 
     const std::size_t dataBytes = pcm.samples.size() * sizeof(float);
     const std::size_t totalBytes = 44 + dataBytes;
