@@ -176,6 +176,23 @@ foreach(_media_target IN ITEMS
     endif()
 endforeach()
 
+# Compile the replacement backend into the device library for each game tree.
+# Generals and Zero Hour intentionally keep separate source roots so their
+# headers and game-specific build settings remain isolated.
+if(TARGET gzh_zh_gameenginedevice_gameenginedevice)
+    target_sources(gzh_zh_gameenginedevice_gameenginedevice PRIVATE
+        "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Source/ModernMedia/ModernAudioCompat.cpp"
+        "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Source/ModernMedia/ModernVideoDecoder.cpp"
+    )
+endif()
+
+if(TARGET gzh_gen_gameenginedevice_gameenginedevice)
+    target_sources(gzh_gen_gameenginedevice_gameenginedevice PRIVATE
+        "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Source/ModernMedia/ModernAudioCompat.cpp"
+        "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Source/ModernMedia/ModernVideoDecoder.cpp"
+    )
+endif()
+
 add_executable(gzh_modern_media_codec_probe
     tests/modern_media/codec_probe.cpp
 )
