@@ -19,6 +19,8 @@ extern "C" {
 #include <fstream>
 #include <limits>
 #include <memory>
+#include <new>
+#include <cerrno>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -158,9 +160,11 @@ namespace
         }
 
         auto it = std::find(g_voices.begin(), g_voices.end(), voice);
-        if (it != g_voices.end()) {
-            g_voices.erase(it);
+        if (it == g_voices.end()) {
+            // The audio engine may already have shut down and released this handle.
+            return;
         }
+        g_voices.erase(it);
 
         if (voice->soundInitialized) {
             ma_sound_stop(&voice->sound);
@@ -1075,7 +1079,16 @@ void AIL_mem_free_lock(void* memory)
 
 void AIL_update()
 {
-    for (ModernAudioVoice* voice : g_voices) {
+    struct Completion {
+        ModernAudioVoice* voice;
+        AILSAMPLECB sample;
+        AIL3DSAMPLECB sample3D;
+        AILSTREAMCB stream;
+    };
+    std::vector<Completion> completions;
+    const std::vector<ModernAudioVoice*> voices = g_voices;
+
+    for (ModernAudioVoice* voice : voices) {
         if (!voice || !voice->soundInitialized || !voice->started ||
             voice->completed || voice->paused || !ma_sound_at_end(&voice->sound)) {
             continue;
@@ -1090,8 +1103,16 @@ void AIL_update()
 
         voice->completed = true;
         voice->started = false;
-        if (voice->sampleCallback) voice->sampleCallback(voice);
-        if (voice->sample3DCallback) voice->sample3DCallback(voice);
-        if (voice->streamCallback) voice->streamCallback(voice);
+        completions.push_back({voice, voice->sampleCallback, voice->sample3DCallback, voice->streamCallback});
+    }
+
+    // Completion handlers can release voices. Dispatch only after iteration.
+    for (const Completion& completion : completions) {
+        if (std::find(g_voices.begin(), g_voices.end(), completion.voice) == g_voices.end()) {
+            continue;
+        }
+        if (completion.sample) completion.sample(completion.voice);
+        if (completion.sample3D) completion.sample3D(completion.voice);
+        if (completion.stream) completion.stream(completion.voice);
     }
 }
