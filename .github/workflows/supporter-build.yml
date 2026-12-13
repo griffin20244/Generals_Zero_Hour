@@ -1,0 +1,149 @@
+name: Supporter Windows build checks
+
+on:
+  push:
+    branches:
+      - supporter
+    paths:
+      - ".github/workflows/supporter-build.yml"
+      - "GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/**"
+      - "GeneralsMD/Code/Tools/AssetPipeline/tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supporter-windows-build
+  cancel-in-progress: true
+
+jobs:
+  raster-decoder-msvc:
+    name: Compile and test raster decoder (MSVC x86)
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Check out supporter branch
+        uses: actions/checkout@v4
+        with:
+          ref: supporter
+      - name: Set up MSVC x86 compiler
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image fixture generator
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Generate PNG, JPEG and BMP test images
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\asset-tests" | Out-Null
+          @'
+          from PIL import Image
+          from pathlib import Path
+          import os
+
+          out = Path(os.environ["RUNNER_TEMP"]) / "asset-tests"
+          out.mkdir(parents=True, exist_ok=True)
+          image = Image.new("RGBA", (2, 2))
+          image.putpixel((0, 0), (255, 0, 0, 255))
+          image.putpixel((1, 0), (0, 255, 0, 255))
+          image.putpixel((0, 1), (0, 0, 255, 255))
+          image.putpixel((1, 1), (255, 255, 255, 255))
+          image.save(out / "decoder-test.png")
+          image.convert("RGB").save(out / "decoder-test.jpg", quality=100, subsampling=0)
+          image.convert("RGB").save(out / "decoder-test.bmp")
+          print("Created PNG, JPEG and BMP fixtures.")
+          '@ | Set-Content -Encoding utf8 "$env:RUNNER_TEMP\make_fixtures.py"
+          python "$env:RUNNER_TEMP\make_fixtures.py"
+      - name: Compile the actual decoder source with MSVC
+        shell: pwsh
+        run: |
+          $source = "GeneralsMD\Code\Libraries\Source\WWVegas\WW3D2"
+          $tests = "GeneralsMD\Code\Tools\AssetPipeline\tests"
+          $arguments = @(
+            "/nologo",
+            "/EHsc",
+            "/W3",
+            "/D_CRT_SECURE_NO_WARNINGS",
+            "/I$tests\test_stubs",
+            "/I$source",
+            "$source\imageassetdecoder.cpp",
+            "$tests\imageassetdecoder_smoke.cpp",
+            "/Fo$env:RUNNER_TEMP\",
+            "/Fd$env:RUNNER_TEMP\raster-decoder-smoke.pdb",
+            "/Feraster-decoder-smoke.exe"
+          )
+          & cl.exe @arguments
+          if ($LASTEXITCODE -ne 0) {
+            throw "MSVC compilation failed with exit code $LASTEXITCODE"
+          }
+      - name: Run raster decoder smoke tests
+        shell: pwsh
+        run: |
+          $testImages = @(
+            "$env:RUNNER_TEMP\asset-tests\decoder-test.png",
+            "$env:RUNNER_TEMP\asset-tests\decoder-test.jpg",
+            "$env:RUNNER_TEMP\asset-tests\decoder-test.bmp"
+          )
+          & ".\raster-decoder-smoke.exe" @testImages
+          if ($LASTEXITCODE -ne 0) {
+            throw "Raster decoder smoke tests failed with exit code $LASTEXITCODE"
+          }
+      - name: Upload compiled smoke-test executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: supporter-raster-decoder-msvc-x86
+          path: raster-decoder-smoke.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  legacy-game-build-readiness:
+    name: Report legacy full-game build prerequisites
+    runs-on: windows-2022
+    steps:
+      - name: Check out supporter branch
+        uses: actions/checkout@v4
+        with:
+          ref: supporter
+      - name: Record project format and external SDK availability
+        shell: pwsh
+        run: |
+          $legacyProjects = @(Get-ChildItem -Path "GeneralsMD\Code" -Recurse -Include *.dsp,*.dsw -ErrorAction SilentlyContinue)
+          $missing = @(
+            "GeneralsMD\Code\Libraries\DirectX",
+            "GeneralsMD\Code\Libraries\STLport-4.5.3",
+            "GeneralsMD\Code\Libraries\Max4SDK",
+            "GeneralsMD\Code\Libraries\Source\WWVegas\Miles6",
+            "GeneralsMD\Code\GameEngineDevice\Include\VideoDevice\Bink"
+          )
+          $lines = @(
+            "# Legacy game build readiness",
+            "",
+            "- Runner: windows-2022 (Visual Studio 2022 toolchain)",
+            "- Legacy Visual Studio 6 project files found: $($legacyProjects.Count)",
+            "- A full-game build is not attempted by this workflow because the repository targets Visual Studio 6 and depends on external legacy SDKs.",
+            "",
+            "## External dependency paths"
+          )
+          foreach ($path in $missing) {
+            if (Test-Path $path) {
+              $lines += "- Present: $path"
+            } else {
+              $lines += "- Missing: $path"
+            }
+          }
+          $lines += ""
+          $lines += "The separate MSVC x86 job compiles and runs the new raster decoder source against generated PNG/JPEG/BMP fixtures. This is not a full RTS.exe build."
+          $lines | Set-Content -Encoding utf8 "legacy-build-readiness.md"
+          Get-Content "legacy-build-readiness.md"
+      - name: Upload legacy build readiness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: supporter-legacy-build-readiness
+          path: legacy-build-readiness.md
+          if-no-files-found: error
+          retention-days: 7
