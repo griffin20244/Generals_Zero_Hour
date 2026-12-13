@@ -30,6 +30,19 @@ jobs:
         with:
           arch: x86
 
+      - name: Set up vcpkg and modern media dependencies
+        shell: pwsh
+        run: |
+          $vcpkgRoot = Join-Path $env:RUNNER_TEMP "vcpkg"
+          git clone --filter=blob:none https://github.com/microsoft/vcpkg.git $vcpkgRoot
+          if ($LASTEXITCODE -ne 0) { throw "Could not clone vcpkg." }
+          git -C $vcpkgRoot checkout d07e37a8b507a250a09696253b41e1a82df0240e
+          if ($LASTEXITCODE -ne 0) { throw "Could not check out the pinned vcpkg baseline." }
+          & "$vcpkgRoot/bootstrap-vcpkg.bat" -disableMetrics
+          if ($LASTEXITCODE -ne 0) { throw "Could not bootstrap vcpkg." }
+          "VCPKG_ROOT=$vcpkgRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "VCPKG_DEFAULT_TRIPLET=x86-windows" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Verify the Visual Studio 2022 CMake generator
         shell: pwsh
         run: |
@@ -41,15 +54,15 @@ jobs:
 
       - name: Configure Zero Hour with the Visual Studio 2022 generator
         shell: pwsh
-        run: cmake --preset vs2022-win32
+        run: cmake --preset vs2022-win32 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Configure original Generals with the Visual Studio 2022 generator
         shell: pwsh
-        run: cmake --preset vs2022-win32-generals
+        run: cmake --preset vs2022-win32-generals -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Configure both game graphs together
         shell: pwsh
-        run: cmake --preset vs2022-win32-both-games
+        run: cmake --preset vs2022-win32-both-games -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Verify generated Visual Studio projects
         shell: pwsh
@@ -66,6 +79,14 @@ jobs:
               throw "Expected CMake-generated Visual Studio project is missing: $project"
             }
             Write-Host "PASS: $project"
+          }
+
+      - name: Verify modern media decoders
+        shell: pwsh
+        run: |
+          cmake --build "out/build/vs2022-win32-both-games" --config Debug --target gzh_modern_media_codec_probe --parallel 2
+          if ($LASTEXITCODE -ne 0) {
+            throw "Modern media decoder probe failed. Bink 1 and/or WAV IMA-ADPCM decoding is unavailable."
           }
 
       - name: Compile targets with MSVC and record every result
