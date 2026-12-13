@@ -170,6 +170,9 @@ inline Real deg2rad(Real rad) { return rad * (PI/180); }
 #undef BitTest
 #endif
 #define BitTest( x, i ) ( ( (x) & (i) ) != 0 )
+#ifndef GZH_BIT_TEST
+#define GZH_BIT_TEST( x, i ) ( ( (x) & (i) ) != 0 )
+#endif
 #define BitSet( x, i ) ( (x) |= (i) )
 #define BitClear( x, i ) ( (x ) &= ~(i) )
 #define BitToggle( x, i ) ( (x) ^= (i) )
