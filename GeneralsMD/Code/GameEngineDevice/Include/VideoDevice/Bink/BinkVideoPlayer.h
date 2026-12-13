@@ -1,5 +1,5 @@
 /*
-**	Command & Conquer Generals Zero Hour(tm)
+**	Command & Conquer Generals(tm)
 **	Copyright 2025 Electronic Arts Inc.
 **
 **	This program is free software: you can redistribute it and/or modify
@@ -50,7 +50,7 @@
 //----------------------------------------------------------------------------
 
 #include "GameClient/VideoPlayer.h"
-#include "bink.h"
+#include "ModernMedia/ModernVideoDecoder.h"
 
 //----------------------------------------------------------------------------
 //           Forward References
@@ -72,8 +72,7 @@ class BinkVideoStream : public VideoStream
 
 	protected:
 
-		HBINK					m_handle;														///< Bink streaming handle;
-		Char					*m_memFile;													///< Pointer to memory resident file
+		ModernMedia::VideoDecoder *m_decoder;							///< FFmpeg-backed decoder for the original .bik asset
 																											
 		BinkVideoStream();																///< only BinkVideoPlayer can create these
 		virtual ~BinkVideoStream();												
@@ -108,7 +107,7 @@ class BinkVideoPlayer : public VideoPlayer
 
 	protected:
 
-		VideoStreamInterface* createStream( HBINK handle );
+		VideoStreamInterface* createStream( ModernMedia::VideoDecoder *decoder );
 
 	public:
 
@@ -131,7 +130,6 @@ class BinkVideoPlayer : public VideoPlayer
 		virtual VideoStreamInterface*	load( AsciiString movieTitle );	///< Load video file in to memory for playback
 
 		virtual void notifyVideoPlayerOfNewProvider( Bool nowHasValid );
-		virtual void initializeBinkWithMiles( void );
 };
 
 
