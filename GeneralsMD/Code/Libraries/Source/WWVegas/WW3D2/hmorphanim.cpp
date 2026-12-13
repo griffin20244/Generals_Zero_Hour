@@ -489,7 +489,7 @@ void HMorphAnimClass::Set_Name(const char * name)
 	// Try to find the separator (a period)
 	//
 	StringClass full_name	= name;
-	char *separator			= ::strchr (full_name.Get_Buffer(full_name.Get_Length()), '.');
+	char *separator			= ::strchr (full_name.Peek_Buffer(), '.');
 	if (separator != NULL) {
 		
 		//
