@@ -60,7 +60,8 @@ using std::ofstream;
 #include <io.h>
 #include <limits.h>
 #include <lmcons.h>
-#include <mapicode.h>
+// MAPI error-code declarations are not used by the game engine.
+// Avoid depending on the legacy mapicode.h SDK header.
 #include <math.h>
 #include <memory.h>
 #include <mmsystem.h>
