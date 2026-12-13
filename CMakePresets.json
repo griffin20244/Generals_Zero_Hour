@@ -1,15 +1,15 @@
 {
   "version": 6,
   "cmakeMinimumRequired": {
-    "major": 4,
-    "minor": 2,
+    "major": 3,
+    "minor": 25,
     "patch": 0
   },
   "configurePresets": [
     {
-      "name": "vs2026-win32",
-      "displayName": "Visual Studio 2026 - Win32 / Zero Hour",
-      "generator": "Visual Studio 18 2026",
+      "name": "vs2022-win32",
+      "displayName": "Visual Studio 2022 - Win32 / Zero Hour",
+      "generator": "Visual Studio 17 2022",
       "architecture": "Win32",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
@@ -22,9 +22,9 @@
       }
     },
     {
-      "name": "vs2026-win32-generals",
-      "displayName": "Visual Studio 2026 - Win32 / Generals",
-      "generator": "Visual Studio 18 2026",
+      "name": "vs2022-win32-generals",
+      "displayName": "Visual Studio 2022 - Win32 / Generals",
+      "generator": "Visual Studio 17 2022",
       "architecture": "Win32",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
@@ -37,35 +37,45 @@
       }
     },
     {
-      "name": "vs2026-win32-both-games",
-      "displayName": "Visual Studio 2026 - Win32 / Generals + Zero Hour",
-      "inherits": "vs2026-win32",
+      "name": "vs2022-win32-both-games",
+      "displayName": "Visual Studio 2022 - Win32 / Generals + Zero Hour",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "Win32",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
         "GZH_BUILD_ZERO_HOUR": "ON",
-        "GZH_BUILD_GENERALS": "ON"
+        "GZH_BUILD_GENERALS": "ON",
+        "GZH_BUILD_TOOLS": "OFF",
+        "GZH_LINK_EXTERNAL_LIBRARIES": "ON",
+        "GZH_ENABLE_LEGACY_PCH": "ON",
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Internal;Profile;DebugW3D;ProfileE;DebugE;Hybrid;Max4Hybrid;Max4Release;German;French;Spanish;English"
       }
     }
   ],
   "buildPresets": [
     {
-      "name": "vs2026-win32-debug",
-      "configurePreset": "vs2026-win32",
+      "name": "vs2022-win32-debug",
+      "configurePreset": "vs2022-win32",
       "configuration": "Debug"
     },
     {
-      "name": "vs2026-win32-release",
-      "configurePreset": "vs2026-win32",
+      "name": "vs2022-win32-release",
+      "configurePreset": "vs2022-win32",
       "configuration": "Release"
     },
     {
-      "name": "vs2026-win32-internal",
-      "configurePreset": "vs2026-win32",
+      "name": "vs2022-win32-internal",
+      "configurePreset": "vs2022-win32",
       "configuration": "Internal"
     },
     {
-      "name": "vs2026-win32-debugw3d",
-      "configurePreset": "vs2026-win32",
+      "name": "vs2022-win32-profile",
+      "configurePreset": "vs2022-win32",
+      "configuration": "Profile"
+    },
+    {
+      "name": "vs2022-win32-debugw3d",
+      "configurePreset": "vs2022-win32",
       "configuration": "DebugW3D"
     }
   ]
