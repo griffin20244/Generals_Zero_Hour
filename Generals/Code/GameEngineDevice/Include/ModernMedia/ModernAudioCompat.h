@@ -57,10 +57,12 @@ struct AILSOUNDINFO
     U32 block_size;
     const void* data;
     U32 data_size;
+    const void* file_data;
+    U32 file_size;
 
     AILSOUNDINFO()
         : format(0), channels(0), rate(0), bits(0), block_size(0),
-          data(nullptr), data_size(0)
+          data(nullptr), data_size(0), file_data(nullptr), file_size(0)
     {
     }
 };
