@@ -24,12 +24,13 @@ if(NOT WIN32)
         "The current source baseline still depends on Win32 and legacy DirectX 8 APIs. "
         "CMake metadata is portable, but Linux support is a later engine-port milestone."
     )
+ 
 endif()
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR
         "The original projects target Win32/x86. Configure with the Win32 platform "
-        "(for example: cmake --preset vs2026-win32). x64 has not been ported."
+        "(for example: cmake --preset vs2022-win32). x64 has not been ported."
     )
 endif()
 
@@ -69,6 +70,63 @@ if(GZH_BUILD_GENERALS)
     include(cmake/generated/generals_02.cmake)
     include(cmake/generated/generals_03.cmake)
     gzh_resolve_legacy_dependencies(gen)
+endif()
+
+# The old .dsp projects ran MIDL as a custom build step. CMake's generated
+# static-library targets need that step recreated explicitly so the game
+# headers and IID implementation are available to MSVC builds.
+function(gzh_add_browser_dispatch_midl prefix code_root)
+    set(_target "gzh_${prefix}_libraries_source_eabrowserdispatch_eabrowserdispatch")
+    if(NOT TARGET ${_target})
+        return()
+    endif()
+
+    find_program(GZH_MIDL_EXECUTABLE NAMES midl.exe midl)
+    if(NOT GZH_MIDL_EXECUTABLE)
+        message(FATAL_ERROR "MIDL was not found. Install the Windows SDK MIDL tools to build EABrowserDispatch.")
+    endif()
+
+    set(_idl "${CMAKE_SOURCE_DIR}/${code_root}/Code/Libraries/Source/EABrowserDispatch/BrowserDispatch.idl")
+    set(_generated_root "${CMAKE_BINARY_DIR}/generated/${prefix}")
+    set(_output_dir "${_generated_root}/EABrowserDispatch")
+    set(_header "${_output_dir}/BrowserDispatch.h")
+    set(_iid_source "${_output_dir}/BrowserDispatch_i.c")
+    set(_type_library "${_output_dir}/BrowserDispatch.tlb")
+
+    if(NOT EXISTS "${_idl}")
+        message(FATAL_ERROR "Required browser-dispatch IDL source is missing: ${_idl}")
+    endif()
+
+    set_source_files_properties("${_idl}" PROPERTIES HEADER_FILE_ONLY TRUE)
+    add_custom_command(
+        OUTPUT "${_header}" "${_iid_source}" "${_type_library}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${_output_dir}"
+        COMMAND "${GZH_MIDL_EXECUTABLE}"
+            /nologo
+            /out "${_output_dir}"
+            /tlb "BrowserDispatch.tlb"
+            /h "BrowserDispatch.h"
+            /iid "BrowserDispatch_i.c"
+            /mktyplib203
+            /win32
+            "${_idl}"
+        DEPENDS "${_idl}"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/${code_root}/Code/Libraries/Source/EABrowserDispatch"
+        COMMENT "Generating EABrowserDispatch COM declarations with MIDL"
+        VERBATIM
+    )
+
+    target_sources(${_target} PRIVATE "${_iid_source}")
+    target_include_directories(${_target} PUBLIC "${_generated_root}")
+endfunction()
+
+if(MSVC)
+    if(GZH_BUILD_ZERO_HOUR)
+        gzh_add_browser_dispatch_midl(zh GeneralsMD)
+    endif()
+    if(GZH_BUILD_GENERALS)
+        gzh_add_browser_dispatch_midl(gen Generals)
+    endif()
 endif()
 
 gzh_finalize_legacy_targets()
