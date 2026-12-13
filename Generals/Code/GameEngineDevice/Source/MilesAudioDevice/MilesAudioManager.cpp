@@ -3063,6 +3063,7 @@ void *AudioFileCache::openFile( AudioEventRTS *eventToOpenFrom )
 	AILSOUNDINFO soundInfo;
 	if (!AIL_WAV_info(buffer, &soundInfo)) {
 		DEBUG_CRASH(("Unsupported or malformed WAV audio file '%s'\\n", strToFind.str()));
+		ModernAudio_UnregisterMemoryFile(buffer);
 		delete [] buffer;
 		return NULL;
 	}
@@ -3079,6 +3080,7 @@ void *AudioFileCache::openFile( AudioEventRTS *eventToOpenFrom )
 	// No shipped sound asset is rewritten or transcoded on disk.
 	if (soundInfo.format != WAVE_FORMAT_PCM && soundInfo.format != WAVE_FORMAT_IMA_ADPCM) {
 		DEBUG_CRASH(("Unsupported WAV encoding in '%s'\\n", strToFind.str()));
+		ModernAudio_UnregisterMemoryFile(buffer);
 		delete [] buffer;
 		return NULL;
 	}
