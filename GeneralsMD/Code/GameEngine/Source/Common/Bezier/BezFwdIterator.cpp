@@ -61,42 +61,40 @@ void BezFwdIterator::start(void)
 	float d2 = d * d;
 	float d3 = d * d2;
 
-	D3DXVECTOR4 px(mBezSeg.m_controlPoints[0].x, mBezSeg.m_controlPoints[1].x, mBezSeg.m_controlPoints[2].x, mBezSeg.m_controlPoints[3].x);
-	D3DXVECTOR4 py(mBezSeg.m_controlPoints[0].y, mBezSeg.m_controlPoints[1].y, mBezSeg.m_controlPoints[2].y, mBezSeg.m_controlPoints[3].y);
-	D3DXVECTOR4 pz(mBezSeg.m_controlPoints[0].z, mBezSeg.m_controlPoints[1].z, mBezSeg.m_controlPoints[2].z, mBezSeg.m_controlPoints[3].z);
+	const Coord3D& p0 = mBezSeg.m_controlPoints[0];
+	const Coord3D& p1 = mBezSeg.m_controlPoints[1];
+	const Coord3D& p2 = mBezSeg.m_controlPoints[2];
+	const Coord3D& p3 = mBezSeg.m_controlPoints[3];
 
-	D3DXVECTOR4 cVec[3];
-	D3DXVec4Transform(&cVec[0], &px, &BezierSegment::s_bezBasisMatrix);
-	D3DXVec4Transform(&cVec[1], &py, &BezierSegment::s_bezBasisMatrix);
-	D3DXVec4Transform(&cVec[2], &pz, &BezierSegment::s_bezBasisMatrix);
+	// Coefficients of P(t) = a*t^3 + b*t^2 + c*t + p0.
+	// These are the same coefficients produced by the legacy Bezier basis
+	// matrix, expressed directly to avoid the DirectX 8 math dependency.
+	const float a[3] = {
+		-p0.x + 3.0f * p1.x - 3.0f * p2.x + p3.x,
+		-p0.y + 3.0f * p1.y - 3.0f * p2.y + p3.y,
+		-p0.z + 3.0f * p1.z - 3.0f * p2.z + p3.z
+	};
+	const float b[3] = {
+		 3.0f * p0.x - 6.0f * p1.x + 3.0f * p2.x,
+		 3.0f * p0.y - 6.0f * p1.y + 3.0f * p2.y,
+		 3.0f * p0.z - 6.0f * p1.z + 3.0f * p2.z
+	};
+	const float c[3] = {
+		-3.0f * p0.x + 3.0f * p1.x,
+		-3.0f * p0.y + 3.0f * p1.y,
+		-3.0f * p0.z + 3.0f * p1.z
+	};
 
-	mCurrPoint = mBezSeg.m_controlPoints[0];
+	mCurrPoint = p0;
 
-	int i = 3;
-	while (i--) {
-		float a = cVec[i].x;
-		float b = cVec[i].y;
-		float c = cVec[i].z;
+	float* firstDifference[3] = { &mDq.x, &mDq.y, &mDq.z };
+	float* secondDifference[3] = { &mDDq.x, &mDDq.y, &mDDq.z };
+	float* thirdDifference[3] = { &mDDDq.x, &mDDDq.y, &mDDDq.z };
 
-		float *pD, *pDD, *pDDD;
-
-		if (i == 2) {
-			pD = &mDq.z;
-			pDD = &mDDq.z;
-			pDDD = &mDDDq.z;
-		} else if (i == 1) {
-			pD = &mDq.y;
-			pDD = &mDDq.y;
-			pDDD = &mDDDq.y;
-		} else if (i == 0) {
-			pD = &mDq.x;
-			pDD = &mDDq.x;
-			pDDD = &mDDDq.x;
-		}
-
-		(*pD) = a * d3 + b * d2 + c * d;
-		(*pDD) = 6 * a * d3 + 2 * b * d2;
-		(*pDDD) = 6 * a * d3;
+	for (Int axis = 0; axis < 3; ++axis) {
+		(*firstDifference[axis]) = a[axis] * d3 + b[axis] * d2 + c[axis] * d;
+		(*secondDifference[axis]) = 6.0f * a[axis] * d3 + 2.0f * b[axis] * d2;
+		(*thirdDifference[axis]) = 6.0f * a[axis] * d3;
 	}
 }
 

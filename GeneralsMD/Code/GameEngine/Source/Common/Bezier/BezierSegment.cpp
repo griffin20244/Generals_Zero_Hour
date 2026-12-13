@@ -27,8 +27,6 @@
 #include "Common/BezierSegment.h"
 #include "Common/BezFwdIterator.h"
 
-#include <D3DX8Math.h>
-
 //-------------------------------------------------------------------------------------------------
 BezierSegment::BezierSegment()
 { 
@@ -102,18 +100,22 @@ void BezierSegment::evaluateBezSegmentAtT(Real tValue, Coord3D *outResult) const
 	if (!outResult)
 		return;
 
-	D3DXVECTOR4	tVec(tValue * tValue * tValue, tValue * tValue, tValue, 1);
+	// Evaluate the cubic Bernstein polynomial directly. This is equivalent
+	// to multiplying (t^3, t^2, t, 1) by the legacy Bezier basis matrix,
+	// without depending on the removed DirectX 8 math helper library.
+	const Real t2 = tValue * tValue;
+	const Real t3 = t2 * tValue;
+	const Real b0 = 1.0f - 3.0f * tValue + 3.0f * t2 - t3;
+	const Real b1 = 3.0f * tValue - 6.0f * t2 + 3.0f * t3;
+	const Real b2 = 3.0f * t2 - 3.0f * t3;
+	const Real b3 = t3;
 
-	D3DXVECTOR4 xCoords(m_controlPoints[0].x, m_controlPoints[1].x, m_controlPoints[2].x, m_controlPoints[3].x);
-	D3DXVECTOR4 yCoords(m_controlPoints[0].y, m_controlPoints[1].y, m_controlPoints[2].y, m_controlPoints[3].y);
-	D3DXVECTOR4 zCoords(m_controlPoints[0].z, m_controlPoints[1].z, m_controlPoints[2].z, m_controlPoints[3].z);
-
-	D3DXVECTOR4 tResult;
-	D3DXVec4Transform(&tResult, &tVec, &BezierSegment::s_bezBasisMatrix);
-	
-	outResult->x = D3DXVec4Dot(&xCoords, &tResult);
-	outResult->y = D3DXVec4Dot(&yCoords, &tResult);
-	outResult->z = D3DXVec4Dot(&zCoords, &tResult);
+	outResult->x = b0 * m_controlPoints[0].x + b1 * m_controlPoints[1].x
+		+ b2 * m_controlPoints[2].x + b3 * m_controlPoints[3].x;
+	outResult->y = b0 * m_controlPoints[0].y + b1 * m_controlPoints[1].y
+		+ b2 * m_controlPoints[2].y + b3 * m_controlPoints[3].y;
+	outResult->z = b0 * m_controlPoints[0].z + b1 * m_controlPoints[1].z
+		+ b2 * m_controlPoints[2].z + b3 * m_controlPoints[3].z;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -236,11 +238,3 @@ void BezierSegment::splitSegmentAtT(Real tValue, BezierSegment &outSeg1, BezierS
 	outSeg2.m_controlPoints[3] = m_controlPoints[3];	
 }
 
-//-------------------------------------------------------------------------------------------------
-// The Basis Matrix for a bezier segment
-const D3DXMATRIX BezierSegment::s_bezBasisMatrix(
-	-1.0f,  3.0f, -3.0f,  1.0f,
-	 3.0f, -6.0f,  3.0f,  0.0f,
-	-3.0f,  3.0f,  0.0f,  0.0f,
-	 1.0f,  0.0f,  0.0f,  0.0f
-);

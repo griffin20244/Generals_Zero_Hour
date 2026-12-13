@@ -17,7 +17,10 @@
 */
 
 
-#include <iostream.h>
+#include <iostream>
+
+using std::cout;
+using std::endl;
 #include <signal.h>
 #ifdef _WINDOWS
 #include <process.h> // *MUST* be included before ANY Wnet/Wlib headers if _REENTRANT is defined

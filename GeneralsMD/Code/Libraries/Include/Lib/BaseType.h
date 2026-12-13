@@ -169,6 +169,11 @@ inline Real deg2rad(Real rad) { return rad * (PI/180); }
 //-----------------------------------------------------------------------------
 // For twiddling bits
 //-----------------------------------------------------------------------------
+// Win32 SDK headers define BitTest with different semantics. The engine's
+// legacy macro accepts a bit mask, so explicitly replace the SDK definition.
+#ifdef BitTest
+#undef BitTest
+#endif
 #define BitTest( x, i ) ( ( (x) & (i) ) != 0 )
 #define BitSet( x, i ) ( (x) |= (i) )
 #define BitClear( x, i ) ( (x ) &= ~(i) )

@@ -58,8 +58,12 @@ will you be ready to leave grasshopper.
 #include "wstypes.h"
 
 #ifdef _WINDOWS
-#include <iostream.h>
-#include <strstrea.h>
+#include <iostream>
+#include <strstream>
+
+using std::endl;
+using std::ostream;
+using std::strstream;
 #else
 #include <iostream>
 

@@ -70,7 +70,16 @@ enum DrawableID;
 
 #include <algorithm>
 #include <bitset>
+#if defined(_MSC_VER)
+// STLport's non-standard hash_map header is unavailable in modern MSVC.
+// Keep legacy call sites source-compatible on the standard unordered_map.
+#include <unordered_map>
+#ifndef hash_map
+#define hash_map unordered_map
+#endif
+#else
 #include <hash_map>
+#endif
 #include <list>
 #include <map>
 #include <queue>
