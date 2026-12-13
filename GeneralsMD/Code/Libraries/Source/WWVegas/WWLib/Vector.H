@@ -89,7 +89,7 @@ class VectorClass
 {
 	public:
 		WWINLINE VectorClass(NoInitClass const &) {};
-		VectorClass(int size=0, T const * array=0);
+		VectorClass(int size=0, T * array=0);
 		VectorClass(VectorClass<T> const &);		// Copy constructor.
 		virtual ~VectorClass(void);
 
@@ -100,7 +100,7 @@ class VectorClass
 
 		virtual bool operator == (VectorClass<T> const &) const;	// Equality operator.
 
-		virtual bool Resize(int newsize, T const * array=0);
+		virtual bool Resize(int newsize, T * array=0);
 		virtual void Clear(void);
 		WWINLINE int Length(void) const {return VectorMax;};
 		virtual int ID(T const * ptr);	// Pointer based identification.
@@ -157,7 +157,7 @@ class VectorClass
  *   03/10/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 template<class T>
-VectorClass<T>::VectorClass(int size, T const * array) :
+VectorClass<T>::VectorClass(int size, T * array) :
 	Vector(0),
 	VectorMax(size),
 	IsValid(true),
@@ -399,7 +399,7 @@ void VectorClass<T>::Clear(void)
  *   03/10/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 template<class T>
-bool VectorClass<T>::Resize(int newsize, T const * array)
+bool VectorClass<T>::Resize(int newsize, T * array)
 {
 	if (newsize) {
 
@@ -487,14 +487,14 @@ template<class T>
 class DynamicVectorClass : public VectorClass<T>
 {
 	public:
-		DynamicVectorClass(unsigned size=0, T const * array=0);
+		DynamicVectorClass(unsigned size=0, T * array=0);
 
 		// Stubbed equality operators so you can have dynamic vectors of dynamic vectors
 		bool operator== (const DynamicVectorClass &src)	{ return false; }
 		bool operator!= (const DynamicVectorClass &src)	{ return true; }
 
 		// Change maximum size of vector.
-		virtual bool Resize(int newsize, T const * array=0);
+		virtual bool Resize(int newsize, T * array=0);
 
 		// Resets and frees the vector array.
 		virtual void Clear(void) {ActiveCount = 0;VectorClass<T>::Clear();};
@@ -584,7 +584,7 @@ class DynamicVectorClass : public VectorClass<T>
  *   03/10/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 template<class T>
-DynamicVectorClass<T>::DynamicVectorClass(unsigned size, T const * array)
+DynamicVectorClass<T>::DynamicVectorClass(unsigned size, T * array)
 	: VectorClass<T>(size, array)
 {
 	GrowthStep = 10;
@@ -612,7 +612,7 @@ DynamicVectorClass<T>::DynamicVectorClass(unsigned size, T const * array)
  *   03/10/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 template<class T>
-bool DynamicVectorClass<T>::Resize(int newsize, T const * array)
+bool DynamicVectorClass<T>::Resize(int newsize, T * array)
 {
 	if (VectorClass<T>::Resize(newsize, array)) {
 		if (Length() < ActiveCount) ActiveCount = Length();
