@@ -1,5 +1,10 @@
 #pragma once
 
+#ifndef NOMINMAX
+# define NOMINMAX
+#endif
+
+#include "Lib/BaseType.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -26,8 +31,12 @@ using HPROENUM = std::uint32_t;
 static constexpr HPROENUM HPROENUM_FIRST = 0;
 static constexpr int DP_FILTER = 1;
 
-static constexpr U32 WAVE_FORMAT_PCM = 0x0001;
-static constexpr U32 WAVE_FORMAT_IMA_ADPCM = 0x0011;
+#ifndef WAVE_FORMAT_PCM
+# define WAVE_FORMAT_PCM 0x0001
+#endif
+#ifndef WAVE_FORMAT_IMA_ADPCM
+# define WAVE_FORMAT_IMA_ADPCM 0x0011
+#endif
 
 enum ModernAILSpeakerType
 {
