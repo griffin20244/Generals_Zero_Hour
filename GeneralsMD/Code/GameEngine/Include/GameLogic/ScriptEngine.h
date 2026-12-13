@@ -132,6 +132,7 @@ class AttackPriorityInfo : public MemoryPoolObject, public Snapshot
 public:
 
 	AttackPriorityInfo();
+	~AttackPriorityInfo() {}
 	//~AttackPriorityInfo();
 
 public:
