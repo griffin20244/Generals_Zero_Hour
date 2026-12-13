@@ -1,84 +1,103 @@
-# CMake migration status
+# Visual Studio 2022 / CMake migration
 
-## Result of the migration pass
+## Goal and scope
 
-The build description has been converted from Visual Studio 6 project/workspace files to a native CMake target graph.
+The legacy Visual Studio 6 workspace/project format has been replaced as the active build description by a native CMake target graph. Visual Studio 2022 opens the repository as a CMake project and generates its own solution and project files in the build directory.
 
-- 50 Zero Hour .dsp projects are represented by generated CMake target definitions.
-- 36 original Generals .dsp projects are represented by generated CMake target definitions.
-- Source files, headers, include directories, configuration-specific definitions/options, library references, and a supported subset of linker options are captured in the generated manifests.
-- The root CMake project no longer reads .dsp or .dsw files during configure.
-- The old .dsp and .dsw files remain in the repository as archival/reference material.
-- Optional editors, asset tools, converters, and debug programs are excluded from the default build unless GZH_BUILD_TOOLS=ON.
-- The source code itself has not been intentionally changed as part of this build-system conversion.
+The original .dsp and .dsw files remain in the repository as historical references. Normal CMake configuration does not parse them.
 
-Generated target data lives under cmake/generated/. cmake/LegacyProject.cmake provides the small CMake layer that declares targets and resolves internal project-library references.
+The migration inventory represents:
+- 50 Zero Hour .dsp projects.
+- 36 original Generals .dsp projects.
+- Source files, headers, include directories, configuration-specific definitions/options, library references, and a supported subset of linker settings.
 
-## Configure validation
+Generated target data is under cmake/generated/. cmake/LegacyProject.cmake declares native targets and resolves internal project-library references.
 
-The GitHub Actions configure check passed on the migration branch. It configured the Zero Hour graph (50 targets), the original Generals graph (36 targets), and both graphs together (86 targets), then verified that each primary RTS target was generated.
+This converts the build metadata. It does not by itself modernize every legacy C++ source file or prove that either game has compiled, linked, or launched successfully.
 
-This validates CMake configuration and target-graph generation. It does not claim that the game has compiled, linked, or launched; the missing SDKs and generated source inputs listed below still block a dependency-complete build.
+## Requirements
 
-Validation run: https://github.com/griffin20244/Generals_Zero_Hour/actions/runs/47189791582
+- Windows 10 or Windows 11.
+- Visual Studio 2022 with the **Desktop development with C++** workload.
+- MSVC v143 (x86/Win32) and a Windows SDK.
+- CMake 3.25 or newer.
 
-## Configure
+The project currently targets **Win32/x86**, matching the original project metadata. The top-level CMake configuration intentionally rejects x64 rather than implying that a 64-bit port has already been completed.
 
-Requirements for the Visual Studio 2026 preset:
+## Open in Visual Studio
 
-- CMake 4.2 or newer (required for the Visual Studio 18 2026 generator)
-- Visual Studio 2026 with the Desktop development with C++ workload
-- The Win32/x86 C++ toolchain and Windows SDK
-- A Windows environment
+1. Install the requirements above.
+2. In Visual Studio 2022, choose **File → Open → Folder**.
+3. Select the repository root containing CMakeLists.txt and CMakePresets.json.
+4. Select the vs2022-win32 configure preset.
+5. Choose the desired configuration, such as Debug or Release, and build the gzh_zh_rts target.
+
+Visual Studio generates its solution and project files under out/build/; generated IDE files are not checked into source control.
+
+## Configure and build from a terminal
 
 Configure Zero Hour:
 
-    cmake --preset vs2026-win32
+~~~powershell
+cmake --preset vs2022-win32
+~~~
 
-Build the main target:
+Build Zero Hour:
 
-    cmake --build --preset vs2026-win32-debug --target gzh_zh_rts
+~~~powershell
+cmake --build --preset vs2022-win32-debug --target gzh_zh_rts --parallel 2
+~~~
 
-Configure the original Generals tree:
+Configure original Generals:
 
-    cmake --preset vs2026-win32-generals
+~~~powershell
+cmake --preset vs2022-win32-generals
+~~~
 
-Configure both game trees:
+Configure both game target graphs together:
 
-    cmake --preset vs2026-win32-both-games
+~~~powershell
+cmake --preset vs2022-win32-both-games
+~~~
 
-To include optional tools in the default build, set GZH_BUILD_TOOLS=ON.
+Build configurations currently represented by presets include Debug, Release, Internal, Profile, and DebugW3D. The CMake configuration list also retains the additional legacy configurations defined by the old projects.
 
-The original source projects target Win32/x86. The CMake project deliberately rejects x64 configurations rather than pretending that the code has already been ported.
+Optional editors, asset tools, converters, and debug utilities are excluded from the default build. Set GZH_BUILD_TOOLS=ON to include them in the default build, or build a named tool target explicitly.
 
-## What this migration does and does not guarantee
+## External and missing dependencies
 
-This is a full conversion of the project/workspace build metadata into CMake-owned target definitions. It is not yet proof that the complete game compiles, links, or runs with a modern toolchain. A build-system migration does not automatically modernize old C++ source code or recreate third-party SDKs that are absent from the repository.
+Several original project dependencies are not included in this repository or require separately supplied SDKs/libraries. Examples include:
 
-Some .dsp entries refer to files that are not tracked in this fork. Many are non-code assets that were historically shown in the Visual Studio project tree; others are missing third-party or generated inputs. Missing entries are not replaced with dummy files. The Benchmark project, for example, has no tracked implementation sources in this fork and is retained as a placeholder rather than presented as a successfully built library.
+- STLport 4.5.3.
+- DirectX 8 / D3DX8 and related legacy SDK components.
+- 3DS Max 4 SDK and NVASM for the old model-export tools.
+- RAD Miles Sound System and Bink SDKs.
+- SafeDisk API and GameSpy SDK.
+- Older ZLib and LZH-Light components.
 
-The original build also references legacy or external components that need separate, behavior-preserving treatment:
+The CMake conversion preserves external .lib references when GZH_LINK_EXTERNAL_LIBRARIES=ON. Those dependencies must exist in the expected include/library locations before a dependency-complete link can succeed. Do not replace missing licensed SDKs with unverified binaries.
 
-- STLport 4.5.3
-- DirectX 8 / D3DX8 and related legacy SDK components
-- 3DS Max 4 SDK and NVASM (for the old model-export tools)
-- RAD Miles Sound System and Bink SDKs
-- SafeDisk API
-- GameSpy SDK
-- Older ZLib and LZH-Light source components
-
-The converter preserves external .lib references when GZH_LINK_EXTERNAL_LIBRARIES=ON. Those libraries must be supplied through the original or replacement SDKs and the configured library search paths. Disabling that option is useful for configure-only checks, but it does not produce a fully linked game.
+Some legacy project entries reference files not tracked in this fork. A static-library project with no tracked C/C++ implementation is represented as an interface placeholder so that the graph records the missing component instead of fabricating a library. The placeholder is not a built implementation.
 
 ## Compatibility decisions
 
-- The initial supported target is Windows Win32/x86, matching the original project metadata.
-- C and C++ language levels are set to C99 and C++14 to avoid prematurely requiring newer language features from legacy source.
+- Windows Win32/x86 is the initial supported build target.
+- C and C++ language levels are C99 and C++14 to avoid prematurely imposing newer language requirements on the legacy source.
 - Common MSVC warning, optimization, exception, RTTI, and debug-information switches are translated where there is a direct modern equivalent.
-- Obsolete compiler switches and Visual Studio 6-specific IDE settings are not blindly passed to MSVC 2026.
-- Existing precompiled-header declarations are represented by CMake precompiled-header settings where a header was identified.
-- Per-project Debug, Release, Internal, Profile, and tool-specific configurations are represented in the CMake configuration list.
-- The rendering backend is unchanged. The Vulkan renderer modernization is a separate stage after a repeatable legacy baseline exists.
+- Obsolete Visual Studio 6 compiler switches and IDE-only settings are not blindly passed to MSVC v143.
+- Legacy precompiled-header declarations are represented by CMake PCH settings where the referenced header can be found.
+- Per-project legacy configurations are mapped into CMake configuration-specific settings.
+- Rendering/gameplay behavior is not intentionally redesigned by this build-system migration. Source-level compatibility edits already present on this branch still require compiler validation and regression testing.
 
-## Next engineering gate
+## Validation status and merge gate
 
-The next gate is a real Windows x86 configure and compile test on a machine with the required legacy SDKs. The first successful dependency-complete build should be followed by source-compatibility fixes and regression comparisons against the original executable. Only after that baseline should the project move to x64/Linux and the Vulkan renderer.
+The earlier Ninja-based CI run validated generation of the Zero Hour graph (50 projects), Generals graph (36 projects), and combined graph (86 projects). That run did not establish a complete game build.
+
+The .github/workflows/cmake-configure.yml workflow is the authoritative Visual Studio 2022 / MSVC x86 validation path for the supporter branch. Its results must be checked before declaring the migration buildable.
+
+The migration should not be considered fully build-verified until:
+1. Visual Studio 2022 configures all intended target graphs.
+2. The actual Zero Hour executable target compiles and links with the required dependencies.
+3. The resulting executable launches and passes gameplay, asset-loading, audio, and multiplayer regression tests.
+
+The CMake migration deliberately keeps x64, Linux, and the Vulkan renderer as later, separate engineering stages. The first goal is a repeatable modern Win32 baseline without mixing build-system conversion with renderer or gameplay changes.
