@@ -26,7 +26,7 @@
 #include <cstdio>
 
 #define VIDEO_LANG_PATH_FORMAT "Data/%s/Movies/%s.%s"
-#define VIDEO_PATH "Data\\\\Movies"
+#define VIDEO_PATH "Data\\Movies"
 #define VIDEO_EXT "bik"
 
 BinkVideoPlayer::BinkVideoPlayer()
@@ -104,7 +104,7 @@ VideoStreamInterface* BinkVideoPlayer::open(AsciiString movieTitle)
         std::snprintf(
             filePath,
             sizeof(filePath),
-            "%s%s\\\\%s.%s",
+            "%s%s\\%s.%s",
             TheGlobalData->m_modDir.str(),
             VIDEO_PATH,
             video->m_filename.str(),
@@ -134,7 +134,7 @@ VideoStreamInterface* BinkVideoPlayer::open(AsciiString movieTitle)
     std::snprintf(
         filePath,
         sizeof(filePath),
-        "%s\\\\%s.%s",
+        "%s\\%s.%s",
         VIDEO_PATH,
         video->m_filename.str(),
         VIDEO_EXT);
