@@ -126,13 +126,12 @@ class AttackPriorityInfo : public MemoryPoolObject, public Snapshot
 {
 	MEMORY_POOL_GLUE_WITH_USERLOOKUP_CREATE(AttackPriorityInfo, "AttackPriorityInfo")		
 
-// friend bad for MPOs. (srj)
-//friend class ScriptEngine;
+// ScriptEngine owns this type in an in-place array; allow its array cleanup.
+friend class ScriptEngine;
 
 public:
 
 	AttackPriorityInfo();
-	~AttackPriorityInfo() {}
 	//~AttackPriorityInfo();
 
 public:
