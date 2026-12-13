@@ -49,7 +49,13 @@ class STLSpecialAlloc;
 #include <direct.h>
 #include <EXCPT.H>
 #include <float.h>
-#include <fstream.h>
+#include <fstream>
+
+// Preserve the global stream names expected by the legacy game sources.
+using std::filebuf;
+using std::fstream;
+using std::ifstream;
+using std::ofstream;
 #include <imagehlp.h>
 #include <io.h>
 #include <limits.h>

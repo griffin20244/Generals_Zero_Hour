@@ -164,6 +164,11 @@ inline Real deg2rad(Real rad) { return rad * (PI/180); }
 //-----------------------------------------------------------------------------
 // For twiddling bits
 //-----------------------------------------------------------------------------
+// Windows SDK headers define BitTest with intrinsic semantics.
+// The engine macro accepts a bit mask, so replace the SDK definition.
+#ifdef BitTest
+#undef BitTest
+#endif
 #define BitTest( x, i ) ( ( (x) & (i) ) != 0 )
 #define BitSet( x, i ) ( (x) |= (i) )
 #define BitClear( x, i ) ( (x ) &= ~(i) )

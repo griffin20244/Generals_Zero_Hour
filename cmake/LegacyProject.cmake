@@ -110,6 +110,13 @@ function(gzh_add_legacy_project)
             ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib/${ARG_PREFIX}/${ARG_TARGET}"
             FOLDER "${ARG_PREFIX}/${ARG_ORIGINAL_NAME}"
         )
+        if(MSVC)
+            # Transitional compatibility for VC6-era for-loop scoping.
+            # Remove after legacy loops have been rewritten with standard scope.
+            target_compile_options(${ARG_TARGET} PRIVATE /Zc:forScope-)
+            target_compile_definitions(${ARG_TARGET} PRIVATE
+                _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS)
+        endif()
         if(ARG_PCH_HEADER AND GZH_ENABLE_LEGACY_PCH)
             # Legacy project files store PCH names relative to the project,
             # while CMake resolves target_precompile_headers relative to the
@@ -201,6 +208,10 @@ function(gzh_apply_legacy_config)
             # Original Visual Studio projects enable /WX broadly. The 2003-era
             # code produces modern MSVC diagnostics that are not build blockers
             # during the initial port, so make warning-as-error opt-in.
+            # Do not combine old optimized Debug flags with /RTC1.
+            if(ARG_CONFIG STREQUAL "Debug" AND _option MATCHES "^/O")
+                continue()
+            endif()
             if(_option STREQUAL "/WX" AND NOT GZH_WARNINGS_AS_ERRORS)
                 continue()
             endif()
