@@ -61,6 +61,7 @@
 #include	<assert.h>
 #include	<stdlib.h>
 #include <string.h>
+#include <new>
 
 #ifdef _MSC_VER
 #pragma warning (disable : 4702) // unreachable code, happens with some uses of these templates
@@ -168,7 +169,7 @@ VectorClass<T>::VectorClass(int size, T const * array) :
 	*/
 	if (size) {
 		if (array) {
-			Vector = new((void*)array) T[size];
+			Vector = ::new (static_cast<void *>(array)) T[size];
 		} else {
 			Vector = W3DNEWARRAY T[size];
 			IsAllocated = true;
@@ -419,7 +420,7 @@ bool VectorClass<T>::Resize(int newsize, T const * array)
 		if (!array) {
 			newptr = W3DNEWARRAY T[newsize];
 		} else {
-			newptr = new((void*)array) T[newsize];
+			newptr = ::new (static_cast<void *>(array)) T[newsize];
 		}
 		IsValid = true;
 		if (!newptr) {
