@@ -16,6 +16,7 @@ extern "C" {
 #include <climits>
 #include <cstdio>
 #include <cstring>
+#include <new>
 #include <string>
 
 namespace ModernMedia
