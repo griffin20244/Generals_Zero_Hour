@@ -64,7 +64,7 @@
 //-----------------------------------------------------------------------------
 // AnimateWindow PUBLIC FUNCTIONS /////////////////////////////////////////////
 //-----------------------------------------------------------------------------
-GameWindowAnimation::AnimateWindow( void )
+GameWindowAnimation::GameWindowAnimation( void )
 {
 	m_delay = 0;
 	m_startPos.x = m_startPos.y = 0;
@@ -80,7 +80,7 @@ GameWindowAnimation::AnimateWindow( void )
 	m_endTime = 0;
 	m_startTime = 0;
 }
-GameWindowAnimation::~AnimateWindow( void )
+GameWindowAnimation::~GameWindowAnimation( void )
 {
 	m_win = NULL;
 }
@@ -180,7 +180,7 @@ void AnimateWindowManager::reset( void )
 void AnimateWindowManager::update( void )
 {
 	
-	ProcessGameWindowAnimation *processAnim = NULL;
+	ProcessAnimateWindow *processAnim = NULL;
 
 	// if we need to update the windows that need to finish, update that list
 	if(m_needsUpdate)
@@ -262,7 +262,7 @@ void AnimateWindowManager::registerGameWindow(GameWindow *win, AnimTypes animTyp
 	animWin->setDelay(delayMs);
 
 	// Run the window through the processAnim's init function.
-	ProcessGameWindowAnimation *processAnim = getProcessAnimate( animType );
+	ProcessAnimateWindow *processAnim = getProcessAnimate( animType );
 	if(processAnim)
 	{
 		processAnim->setMaxDuration(ms);
@@ -279,7 +279,7 @@ void AnimateWindowManager::registerGameWindow(GameWindow *win, AnimTypes animTyp
 		m_winList.push_back(animWin);
 }
 
-ProcessGameWindowAnimation *AnimateWindowManager::getProcessAnimate( AnimTypes animType )
+ProcessAnimateWindow *AnimateWindowManager::getProcessAnimate( AnimTypes animType )
 {
 	switch (animType) {
 	case WIN_ANIMATION_SLIDE_RIGHT:
@@ -324,7 +324,7 @@ void AnimateWindowManager::reverseAnimateWindow( void )
 	
 	m_reverse = TRUE;
 	m_needsUpdate = TRUE;
-	ProcessGameWindowAnimation *processAnim = NULL;
+	ProcessAnimateWindow *processAnim = NULL;
 	
 	UnsignedInt maxDelay = 0;
 	AnimateWindowList::iterator it = m_winMustFinishList.begin();
