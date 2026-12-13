@@ -138,3 +138,4 @@ void AIL_quick_set_volume(HAUDIO audio, float volume, float pan);
 S32 AIL_WAV_info(const void* fileBuffer, AILSOUNDINFO* soundInfo);
 S32 AIL_decompress_ADPCM(AILSOUNDINFO* soundInfo, void** output, U32* outputSize);
 void AIL_mem_free_lock(void* memory);
+void AIL_update();
