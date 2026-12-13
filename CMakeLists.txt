@@ -123,6 +123,8 @@ function(gzh_add_browser_dispatch_midl prefix code_root)
     add_library(${_implementation_target} STATIC "${_iid_source}")
     target_include_directories(${_implementation_target} PUBLIC "${_generated_root}")
     target_link_libraries(${_target} INTERFACE ${_implementation_target})
+    # Ensure MIDL has generated BrowserDispatch.h before dependent targets compile.
+    add_dependencies(${_target} ${_implementation_target})
     target_include_directories(${_target} INTERFACE "${_generated_root}")
 endfunction()
 
