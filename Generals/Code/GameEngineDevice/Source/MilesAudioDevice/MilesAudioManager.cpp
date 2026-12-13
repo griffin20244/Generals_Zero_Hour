@@ -3055,6 +3055,8 @@ void *AudioFileCache::openFile( AudioEventRTS *eventToOpenFrom )
 		return NULL;
 	}
 
+	ModernAudio_RegisterMemoryFile(buffer, fileSize);
+
 	OpenAudioFile openedAudioFile;
 	openedAudioFile.m_eventInfo = eventToOpenFrom->getAudioEventInfo();
 
@@ -3067,6 +3069,7 @@ void *AudioFileCache::openFile( AudioEventRTS *eventToOpenFrom )
 
 	if (eventToOpenFrom->isPositionalAudio() && soundInfo.channels > 1) {
 		DEBUG_CRASH(("Requested Positional Play of audio '%s', but it is in stereo.", strToFind.str()));
+		ModernAudio_UnregisterMemoryFile(buffer);
 		delete [] buffer;
 		return NULL;
 	}
@@ -3085,7 +3088,6 @@ void *AudioFileCache::openFile( AudioEventRTS *eventToOpenFrom )
 	openedAudioFile.m_soundInfo = soundInfo;
 	openedAudioFile.m_openCount = 1;
 	openedAudioFile.m_fileSize = fileSize;
-	ModernAudio_RegisterMemoryFile(buffer, fileSize);
 	m_currentlyUsedSize += openedAudioFile.m_fileSize;
 	if (m_currentlyUsedSize > m_maxSize) {
 		// We need to free some samples, or we're not going to be able to play this sound.
