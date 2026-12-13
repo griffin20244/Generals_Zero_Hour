@@ -116,8 +116,14 @@ function(gzh_add_browser_dispatch_midl prefix code_root)
         VERBATIM
     )
 
-    target_sources(${_target} PRIVATE "${_iid_source}")
-    target_include_directories(${_target} PUBLIC "${_generated_root}")
+    # The legacy IDL-only project is represented as an INTERFACE target.
+    # Compile the generated IID implementation once in a concrete static
+    # library, then propagate its include path and link dependency.
+    set(_implementation_target "${_target}_generated")
+    add_library(${_implementation_target} STATIC "${_iid_source}")
+    target_include_directories(${_implementation_target} PUBLIC "${_generated_root}")
+    target_link_libraries(${_target} INTERFACE ${_implementation_target})
+    target_include_directories(${_target} INTERFACE "${_generated_root}")
 endfunction()
 
 if(MSVC)
