@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest supporter build running; older commits are superseded.
+concurrency:
+  group: supporter-cmake-configure
+  cancel-in-progress: true
+
 jobs:
   configure-and-build:
     runs-on: windows-2022
