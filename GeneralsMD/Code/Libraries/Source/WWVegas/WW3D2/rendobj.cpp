@@ -119,7 +119,7 @@ Filename_From_Asset_Name (const char *asset_name)
 		//
 		// Do we need to strip off the model's suffix?
 		//
-		char *suffix = ::strchr (filename.Get_Buffer(), '.');
+		char *suffix = ::strchr (filename.Get_Buffer(filename.Get_Length()), '.');
 		if (suffix != NULL) {
 			suffix[0] = 0;
 		}
