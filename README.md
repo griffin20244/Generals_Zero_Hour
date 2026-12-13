@@ -1,34 +1,35 @@
-
 # Command & Conquer Generals (including Zero Hour) Source Code
 
 This repository includes source code for Command & Conquer Generals and its expansion pack Zero Hour. The upstream source release supports the Steam Workshop for both games ([Generals](https://steamcommunity.com/workshop/browse/?appid=2229870) and [Zero Hour](https://steamcommunity.com/workshop/browse/?appid=2732960)).
 
 ## Native CMake build
 
-The build/cmake-migration branch contains a native CMake build graph for the original Generals and Zero Hour source trees. All 86 Visual Studio 6 project definitions have been translated into CMake-owned target manifests. CMake configuration no longer reads the legacy .dsp/.dsw files.
+The supporter branch contains a native CMake build graph for the original Generals and Zero Hour source trees. All 86 Visual Studio 6 project definitions have been translated into CMake-owned target manifests. CMake configuration no longer reads the legacy .dsp/.dsw files.
 
-The starting build target is Windows Win32/x86, matching the original source projects. The CMake migration does not yet mean the complete game compiles or links: a number of original SDKs and generated source files are not included in this repository. See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for the exact scope and known blockers.
+The supported build-system baseline is **Visual Studio 2022 + CMake + MSVC v143**, targeting **Windows Win32/x86** to match the original source projects. This migration converts the build description; it does not yet guarantee that the complete game compiles or links. Several original SDKs and generated source files are not included in this repository. See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for the scope, prerequisites, and validation status.
 
 Requirements:
-- CMake 4.2 or newer for the Visual Studio 18 2026 generator
-- Visual Studio 2026 with the Desktop development with C++ workload
-- Win32/x86 C++ toolchain and Windows SDK
+- CMake 3.25 or newer
+- Visual Studio 2022 with the Desktop development with C++ workload
+- MSVC v143 Win32/x86 toolchain and a Windows SDK
+
+Open the repository root in Visual Studio 2022 with **File → Open → Folder**, then select the vs2022-win32 CMake configure preset.
 
 Configure Zero Hour:
 
-    cmake --preset vs2026-win32
+    cmake --preset vs2022-win32
 
 Build the main Zero Hour target:
 
-    cmake --build --preset vs2026-win32-debug --target gzh_zh_rts
+    cmake --build --preset vs2022-win32-debug --target gzh_zh_rts
 
 Configure the original Generals source tree:
 
-    cmake --preset vs2026-win32-generals
+    cmake --preset vs2022-win32-generals
 
 Configure both games:
 
-    cmake --preset vs2026-win32-both-games
+    cmake --preset vs2022-win32-both-games
 
 Optional editors, asset tools, converters, and debug utilities are excluded from the default build. Set GZH_BUILD_TOOLS=ON to include them.
 
@@ -42,11 +43,11 @@ The original source release references third-party components that are not suppl
 
 External .lib dependencies are preserved by default. They must be supplied through the original or replacement SDKs and the configured library search paths. No dummy implementations are used to hide missing dependencies.
 
-The current CMake stage preserves the original renderer and gameplay code. Vulkan renderer work, x64, and Linux support are separate future milestones after a repeatable Windows x86 build baseline is established.
+The current CMake stage preserves the original renderer and gameplay design. Vulkan renderer work, x64, and Linux support are separate future milestones after a repeatable Windows x86 build baseline is established.
 
 ## Compiling with the original toolchain
 
-The upstream Visual Studio 6 workspace is preserved for historical reference, but new work on this branch should use the CMake presets above. The original source may require substantial source-compatibility changes before it can build with a modern compiler.
+The upstream Visual Studio 6 workspace is preserved for historical reference only. New work on this branch should use the CMake presets above. Legacy source compatibility with MSVC v143 and dependency-complete linking still require validation; see the Visual Studio 2022 GitHub Actions workflow and BUILD_MIGRATION.md.
 
 ## License
 
