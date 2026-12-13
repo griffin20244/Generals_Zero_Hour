@@ -38,7 +38,6 @@
 /*		7/18/2002 : Initial creation                                           */
 /*---------------------------------------------------------------------------*/
 
-#include <dsound.h>
 #include "Lib/Basetype.h"
 #include "MilesAudioDevice/MilesAudioManager.h"
 
@@ -484,6 +483,7 @@ void MilesAudioManager::reset()
 void MilesAudioManager::update()
 {
 	AudioManager::update();
+	AIL_update(); // Dispatch modern audio completion callbacks on the game thread.
 	setDeviceListenerPosition();
 	processRequestList();
 	processPlayingList();
@@ -1660,101 +1660,49 @@ UnsignedInt MilesAudioManager::getProviderIndex( AsciiString providerName ) cons
 //-------------------------------------------------------------------------------------------------
 void MilesAudioManager::selectProvider( UnsignedInt providerNdx )
 {
-	if (!isOn(AudioAffect_Sound3D)) 
+	if (!isOn(AudioAffect_Sound3D) || m_providerCount == 0)
 	{
 		return;
 	}
 
-	if (providerNdx == m_selectedProvider) 
+	// Normalize saved Miles/Dolby provider indexes to the modern provider.
+	if (providerNdx >= m_providerCount)
+	{
+		providerNdx = 0;
+	}
+	if (providerNdx == m_selectedProvider)
 	{
 		return;
 	}
 
-	if (isValidProvider()) 
+	if (isValidProvider())
 	{
 		freeAllMilesHandles();
 		unselectProvider();
 	}
 
-	LPDIRECTSOUND lpDirectSoundInfo;
-	AIL_get_DirectSound_info( NULL, (void**)&lpDirectSoundInfo, NULL );
-	Bool useDolby = FALSE;
-	if( lpDirectSoundInfo )
+	m_selectedSpeakerType = AIL_3D_2_SPEAKER;
+	Bool success = AIL_open_3D_provider(m_provider3D[providerNdx].id) == 0;
+	if (!success && providerNdx != 0)
 	{
-		DWORD speakerConfig;
-		lpDirectSoundInfo->GetSpeakerConfig( &speakerConfig );
-		switch( DSSPEAKER_CONFIG( speakerConfig ) )
-		{
-			case DSSPEAKER_DIRECTOUT:
-				m_selectedSpeakerType = AIL_3D_2_SPEAKER;
-				break;
-			case DSSPEAKER_MONO:     
-				m_selectedSpeakerType = AIL_3D_2_SPEAKER;
-				break;
-			case DSSPEAKER_STEREO:   
-				m_selectedSpeakerType = AIL_3D_2_SPEAKER;
-				break;
-			case DSSPEAKER_HEADPHONE:
-				m_selectedSpeakerType = AIL_3D_HEADPHONE;
-				useDolby = TRUE;
-				break;
-			case DSSPEAKER_QUAD:     
-				m_selectedSpeakerType = AIL_3D_4_SPEAKER;
-				useDolby = TRUE;
-				break;
-			case DSSPEAKER_SURROUND:
-				m_selectedSpeakerType = AIL_3D_SURROUND;
-				useDolby = TRUE;
-				break;
-			case DSSPEAKER_5POINT1:  
-				m_selectedSpeakerType = AIL_3D_51_SPEAKER;
-				useDolby = TRUE;
-				break;
-			case DSSPEAKER_7POINT1:  
-				m_selectedSpeakerType = AIL_3D_71_SPEAKER;
-				useDolby = TRUE;
-				break;
-		}
+		providerNdx = 0;
+		success = AIL_open_3D_provider(m_provider3D[providerNdx].id) == 0;
 	}
 
-	Bool success = FALSE;
-	if( useDolby )
-	{
-		providerNdx = getProviderIndex( "Dolby Surround" );
-	}
-	else
-	{
-		providerNdx = getProviderIndex( "Miles Fast 2D Positional Audio" );
-	}
-	success = AIL_open_3D_provider( m_provider3D[providerNdx].id ) == 0;
-
-	//if (providerNdx < m_providerCount) 
-	//{
-	//	failed = AIL_open_3D_provider(m_provider3D[providerNdx].id);
-	//}
-
-
-
-	if( !success ) 
-	{
-		m_selectedProvider = PROVIDER_ERROR;
-		// try to select a failsafe
-		providerNdx = getProviderIndex( "Miles Fast 2D Positional Audio" );
-		success = AIL_open_3D_provider( m_provider3D[providerNdx].id ) == 0;
-	} 
-
-	if ( success )
+	if (success)
 	{
 		m_selectedProvider = providerNdx;
-	
 		initSamplePools();
-		
 		createListener();
 		setSpeakerType(m_selectedSpeakerType);
-		if (TheVideoPlayer) 
+		if (TheVideoPlayer)
 		{
 			TheVideoPlayer->notifyVideoPlayerOfNewProvider(TRUE);
 		}
+	}
+	else
+	{
+		m_selectedProvider = PROVIDER_ERROR;
 	}
 }
 
@@ -2962,24 +2910,9 @@ void MilesAudioManager::processRequest( AudioRequest *req )
 //-------------------------------------------------------------------------------------------------
 void *MilesAudioManager::getHandleForBink( void )
 {
-	if (m_binkHandle == NULL) {
-		PlayingAudio *aud = allocatePlayingAudio();
-		aud->m_audioEventRTS = NEW AudioEventRTS("BinkHandle");	// poolify
-		getInfoForAudioEvent(aud->m_audioEventRTS);
-		aud->m_sample = getFirst2DSample(aud->m_audioEventRTS);
-		aud->m_type = PAT_Sample;
-
-		if (!aud->m_sample) {
-			releasePlayingAudio(aud);
-			return NULL;
-		}
-
-		m_binkHandle = aud;
-	}
-	
-	AILLPDIRECTSOUND lpDS;
-	AIL_get_DirectSound_info(m_binkHandle->m_sample, &lpDS, NULL);
-	return lpDS;
+	// FFmpeg decodes the movie soundtrack and miniaudio owns output; no
+	// DirectSound device is exported from the audio manager anymore.
+	return NULL;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -3161,43 +3094,43 @@ void *AudioFileCache::openFile( AudioEventRTS *eventToOpenFrom )
 
 	UnsignedInt fileSize = file->size();
 	char* buffer = file->readEntireAndClose();
+	if (!buffer || fileSize == 0) {
+		delete [] buffer;
+		return NULL;
+	}
+	ModernAudio_RegisterMemoryFile(buffer, fileSize);
 
 	OpenAudioFile openedAudioFile;
 	openedAudioFile.m_eventInfo = eventToOpenFrom->getAudioEventInfo();
 
 	AILSOUNDINFO soundInfo;
-	AIL_WAV_info(buffer, &soundInfo);
-
-	if (eventToOpenFrom->isPositionalAudio()) {
-		if (soundInfo.channels > 1) {
-			DEBUG_CRASH(("Requested Positional Play of audio '%s', but it is in stereo.", strToFind.str()));
-			delete [] buffer;
-			return NULL;
-		}
-	}
-	
-	if (soundInfo.format == WAVE_FORMAT_IMA_ADPCM) {
-		void *decompressFileBuffer;
-		U32 newFileSize;
-		AIL_decompress_ADPCM(&soundInfo, &decompressFileBuffer, &newFileSize);
-		fileSize = newFileSize;
-		openedAudioFile.m_compressed = TRUE;
-		delete [] buffer;
-		openedAudioFile.m_file = decompressFileBuffer;
-		openedAudioFile.m_soundInfo = soundInfo;
-		openedAudioFile.m_openCount = 1;
-	} else if (soundInfo.format == WAVE_FORMAT_PCM) {
-		openedAudioFile.m_compressed = FALSE;
-		openedAudioFile.m_file = buffer;
-		openedAudioFile.m_soundInfo = soundInfo;
-		openedAudioFile.m_openCount = 1;
-	} else {
-		DEBUG_CRASH(("Unexpected compression type in '%s'\n", strToFind.str()));
-		// prevent leaks
+	if (!AIL_WAV_info(buffer, &soundInfo)) {
+		DEBUG_CRASH(("Unsupported or malformed WAV audio file '%s'\\n", strToFind.str()));
+		ModernAudio_UnregisterMemoryFile(buffer);
 		delete [] buffer;
 		return NULL;
 	}
 
+	if (eventToOpenFrom->isPositionalAudio() && soundInfo.channels > 1) {
+		DEBUG_CRASH(("Requested Positional Play of audio '%s', but it is in stereo.", strToFind.str()));
+		ModernAudio_UnregisterMemoryFile(buffer);
+		delete [] buffer;
+		return NULL;
+	}
+
+	// Retain the original WAV bytes, including IMA-ADPCM. FFmpeg decodes the
+	// data in memory on demand; game assets are never converted on disk.
+	if (soundInfo.format != WAVE_FORMAT_PCM && soundInfo.format != WAVE_FORMAT_IMA_ADPCM) {
+		DEBUG_CRASH(("Unsupported WAV encoding in '%s'\\n", strToFind.str()));
+		ModernAudio_UnregisterMemoryFile(buffer);
+		delete [] buffer;
+		return NULL;
+	}
+
+	openedAudioFile.m_compressed = FALSE;
+	openedAudioFile.m_file = buffer;
+	openedAudioFile.m_soundInfo = soundInfo;
+	openedAudioFile.m_openCount = 1;
 	openedAudioFile.m_fileSize = fileSize;
 	m_currentlyUsedSize += openedAudioFile.m_fileSize;
 	if (m_currentlyUsedSize > m_maxSize) {
@@ -3251,10 +3184,9 @@ void AudioFileCache::releaseOpenAudioFile( OpenAudioFile *fileToRelease )
 
 	if (fileToRelease->m_file) {
 		if (fileToRelease->m_compressed) {
-			// Files read in via AIL_decompress_ADPCM must be freed with AIL_mem_free_lock. 
 			AIL_mem_free_lock(fileToRelease->m_file);
-		} else { 
-			// Otherwise, we read it, we own it, blow it away.
+		} else {
+			ModernAudio_UnregisterMemoryFile(fileToRelease->m_file);
 			delete [] fileToRelease->m_file;
 		}
 		fileToRelease->m_file = NULL;
