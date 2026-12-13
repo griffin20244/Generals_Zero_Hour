@@ -117,7 +117,7 @@ UnicodeString QuotedPrintableToUnicodeString(AsciiString original)
 	static unsigned short dest[1024];
 	int i=0;
 
-	unsigned char *c = (unsigned char *)dest;
+	unsigned char *c = reinterpret_cast<unsigned char *>(dest);
 	const unsigned char *src = (const unsigned char *)original.str();
 
 	while (*src && i<1023)
@@ -166,7 +166,7 @@ UnicodeString QuotedPrintableToUnicodeString(AsciiString original)
 // Convert ascii quoted-printable strings into ascii strings
 AsciiString QuotedPrintableToAsciiString(AsciiString original)
 {
-	static unsigned char dest[1024];
+	static WideChar dest[512];
 	int i=0;
 
 	unsigned char *c = (unsigned char *)dest;

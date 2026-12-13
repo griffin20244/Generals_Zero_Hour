@@ -39,7 +39,10 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include	"sha.h"
-#include	<iostream.h>
+#include <iostream>
+using std::cerr;
+using std::cout;
+using std::endl;
 #include	<stdlib.h>
 
 
