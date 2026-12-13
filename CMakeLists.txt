@@ -166,6 +166,10 @@ target_include_directories(gzh_modern_media SYSTEM INTERFACE
 )
 target_link_directories(gzh_modern_media INTERFACE ${FFMPEG_LIBRARY_DIRS})
 target_link_libraries(gzh_modern_media INTERFACE ${FFMPEG_LIBRARIES})
+if(WIN32)
+    # miniaudio's WASAPI backend uses Windows multimedia/COM runtime APIs.
+    target_link_libraries(gzh_modern_media INTERFACE ole32 winmm avrt uuid)
+endif()
 
 foreach(_media_target IN ITEMS
     gzh_zh_gameenginedevice_gameenginedevice
