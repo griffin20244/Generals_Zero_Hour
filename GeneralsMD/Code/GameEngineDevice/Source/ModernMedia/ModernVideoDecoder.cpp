@@ -4,13 +4,6 @@
 #include "GameClient/VideoPlayer.h"
 #include "ModernMedia/ModernAudioCompat.h"
 
-extern "C" {
-#include <libavcodec/avcodec.h>
-#include <libavformat/avformat.h>
-#include <libavutil/avutil.h>
-#include <libswscale/swscale.h>
-}
-
 // The legacy BaseType.h defines function-like min/max macros. They break
 // std::min/std::max in this translation unit, so remove them before STL use.
 #ifdef min
@@ -19,6 +12,13 @@ extern "C" {
 #ifdef max
 # undef max
 #endif
+
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libavutil/avutil.h>
+#include <libswscale/swscale.h>
+}
 
 #include <algorithm>
 #include <chrono>
