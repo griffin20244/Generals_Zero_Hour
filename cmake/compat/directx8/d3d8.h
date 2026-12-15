@@ -8,6 +8,12 @@
 #define D3D_SDK_VERSION 120
 #endif
 
+// d3d8to9 includes the Windows 9 SDK and suffixes the D3D8 structures to
+// avoid colliding with D3D9. The original game code uses the D3D8 spellings.
+#define D3DSURFACE_DESC D3DSURFACE_DESC8
+#define D3DVOLUME_DESC D3DVOLUME_DESC8
+#define D3DPRESENT_PARAMETERS D3DPRESENT_PARAMETERS8
+
 typedef IDirect3D8 *LPDIRECT3D8;
 typedef IDirect3DDevice8 *LPDIRECT3DDEVICE8;
 typedef IDirect3DSwapChain8 *LPDIRECT3DSWAPCHAIN8;
