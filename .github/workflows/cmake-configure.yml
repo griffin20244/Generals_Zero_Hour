@@ -1,4 +1,4 @@
-name: Visual Studio 2022 CMake migration
+name: Zero Hour - Visual Studio 2022 CMake migration
 
 on:
   push:
@@ -60,23 +60,12 @@ jobs:
         shell: pwsh
         run: cmake --preset vs2022-x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_OVERLAY_PORTS="$env:GITHUB_WORKSPACE/vcpkg-overlays" -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
-      - name: Configure original Generals with the Visual Studio 2022 generator
-        shell: pwsh
-        run: cmake --preset vs2022-x64-generals -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_OVERLAY_PORTS="$env:GITHUB_WORKSPACE/vcpkg-overlays" -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
-
-      - name: Configure both game graphs together
-        shell: pwsh
-        run: cmake --preset vs2022-x64-both-games -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_OVERLAY_PORTS="$env:GITHUB_WORKSPACE/vcpkg-overlays" -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
-
       - name: Verify generated Visual Studio projects
         shell: pwsh
         run: |
           $projects = @(
             "out/build/vs2022-x64/gzh_zh_rts.vcxproj",
-            "out/build/vs2022-x64-generals/gzh_gen_rts.vcxproj",
-            "out/build/vs2022-x64-both-games/gzh_zh_rts.vcxproj",
-            "out/build/vs2022-x64-both-games/gzh_gen_rts.vcxproj",
-            "out/build/vs2022-x64-both-games/gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2.vcxproj"
+            "out/build/vs2022-x64/gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2.vcxproj"
           )
           foreach ($project in $projects) {
             if (-not (Test-Path $project)) {
@@ -95,11 +84,11 @@ jobs:
       - name: Build WebView2 x64 SDK probe
         shell: pwsh
         run: |
-          cmake --build "out/build/vs2022-x64-both-games" --config Debug --target gzh_webview2_x64_sdk_probe --parallel 2
+          cmake --build "out/build/vs2022-x64" --config Debug --target gzh_webview2_x64_sdk_probe --parallel 2
           if ($LASTEXITCODE -ne 0) {
             throw "The WebView2 x64 SDK or static loader failed to compile/link."
           }
-          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-x64-both-games/Debug/gzh_webview2_x64_sdk_probe.exe"
+          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-x64/Debug/gzh_webview2_x64_sdk_probe.exe"
           if (-not (Test-Path $probe)) {
             throw "The WebView2 x64 SDK probe executable was not produced."
           }
@@ -111,7 +100,7 @@ jobs:
       - name: Build and run modern media decoder probe
         shell: pwsh
         run: |
-          cmake --build "out/build/vs2022-x64-both-games" --config Debug --target gzh_modern_media_codec_probe --parallel 2
+          cmake --build "out/build/vs2022-x64" --config Debug --target gzh_modern_media_codec_probe --parallel 2
           if ($LASTEXITCODE -ne 0) {
             throw "Modern media decoder probe failed to compile or link."
           }
@@ -119,7 +108,7 @@ jobs:
           $vcpkgBin = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed/x64-windows/bin"
           $vcpkgDebugBin = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed/x64-windows/debug/bin"
           $env:PATH = "$vcpkgBin;$vcpkgDebugBin;$env:PATH"
-          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-x64-both-games/Debug/gzh_modern_media_codec_probe.exe"
+          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-x64/Debug/gzh_modern_media_codec_probe.exe"
           if (-not (Test-Path $probe)) {
             throw "The modern media decoder probe executable was not produced."
           }
@@ -132,12 +121,11 @@ jobs:
         shell: pwsh
         run: |
           $targets = @(
-            "gzh_zh_modern_media_migration_check",
-            "gzh_gen_modern_media_migration_check"
+            "gzh_zh_modern_media_migration_check"
           )
           foreach ($target in $targets) {
             Write-Host "Compiling $target ..."
-            & cmake --build "out/build/vs2022-x64-both-games" --config Debug --target $target --parallel 2
+            & cmake --build "out/build/vs2022-x64" --config Debug --target $target --parallel 2
             if ($LASTEXITCODE -ne 0) {
               throw "Modern media migration compile check failed: $target"
             }
@@ -157,16 +145,7 @@ jobs:
             "gzh_zh_libraries_source_wwvegas_wwmath_wwmath",
             "gzh_zh_libraries_source_debug_debug",
             "gzh_zh_libraries_source_profile_profile",
-            "gzh_zh_rts",
-            "gzh_gen_tools_mangler_mangler",
-            "gzh_gen_gameengine_gameengine",
-            "gzh_gen_gameenginedevice_gameenginedevice",
-            "gzh_gen_libraries_source_wwvegas_ww3d2_ww3d2",
-            "gzh_gen_libraries_source_wwvegas_wwlib_wwlib",
-            "gzh_gen_libraries_source_wwvegas_wwdebug_wwdebug",
-            "gzh_gen_libraries_source_wwvegas_wwmath_wwmath",
-            "gzh_gen_libraries_source_debug_debug",
-            "gzh_gen_rts"
+            "gzh_zh_rts"
           )
           $failures = 0
           $results = @()
@@ -174,7 +153,7 @@ jobs:
           foreach ($target in $targets) {
             $log = "cmake-build-diagnostics/$target.log"
             Write-Host "Building $target ..."
-            & cmake --build "out/build/vs2022-x64-both-games" --config Debug --target $target --parallel 2 *> $log
+            & cmake --build "out/build/vs2022-x64" --config Debug --target $target --parallel 2 *> $log
             $exitCode = $LASTEXITCODE
             if ($exitCode -eq 0) {
               $results += "PASS: $target"
