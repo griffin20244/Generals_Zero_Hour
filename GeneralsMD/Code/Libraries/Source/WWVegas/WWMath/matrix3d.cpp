@@ -65,7 +65,6 @@
 #include "matrix3.h"
 #include "matrix4.h"
 #include "quat.h"
-#include "D3dx8math.h"
 
 // some static matrices which are sometimes useful
 const Matrix3D Matrix3D::Identity
@@ -516,26 +515,65 @@ void Matrix3D::Get_Inverse(Matrix3D & inv) const
 	// TODO: Implement the general purpose inverse function here (once we need it :-)
 	//Get_Orthogonal_Inverse(inv);
 
-	Matrix4x4	mat4(*this);
-	Matrix4x4	mat4Inv;
+	// Keep this operation independent of the legacy D3DX8 math DLL.
+	// Gauss-Jordan elimination with partial pivoting is used because this
+	// routine is also called for matrices that are not strictly orthogonal.
+	Matrix4x4 mat(*this);
+	double augmented[4][8] = {};
 
-	float det;
-	D3DXMatrixInverse((D3DXMATRIX *)&mat4Inv, &det, (D3DXMATRIX*)&mat4);
+	for (int row = 0; row < 4; ++row) {
+		for (int column = 0; column < 4; ++column) {
+			augmented[row][column] = mat[row][column];
+		}
+		augmented[row][row + 4] = 1.0;
+	}
 
-	inv.Row[0][0]=mat4Inv[0][0];
-	inv.Row[0][1]=mat4Inv[0][1];
-	inv.Row[0][2]=mat4Inv[0][2];
-	inv.Row[0][3]=mat4Inv[0][3];
+	for (int column = 0; column < 4; ++column) {
+		int pivot = column;
+		double pivotMagnitude = fabs(augmented[pivot][column]);
+		for (int row = column + 1; row < 4; ++row) {
+			double candidate = fabs(augmented[row][column]);
+			if (candidate > pivotMagnitude) {
+				pivot = row;
+				pivotMagnitude = candidate;
+			}
+		}
 
-	inv.Row[1][0]=mat4Inv[1][0];
-	inv.Row[1][1]=mat4Inv[1][1];
-	inv.Row[1][2]=mat4Inv[1][2];
-	inv.Row[1][3]=mat4Inv[1][3];
+		if (pivotMagnitude <= 1.0e-12) {
+			inv.Make_Identity();
+			WWASSERT_PRINT(false, "Matrix3D::Get_Inverse received a singular matrix");
+			return;
+		}
 
-	inv.Row[2][0]=mat4Inv[2][0];
-	inv.Row[2][1]=mat4Inv[2][1];
-	inv.Row[2][2]=mat4Inv[2][2];
-	inv.Row[2][3]=mat4Inv[2][3];
+		if (pivot != column) {
+			for (int entry = 0; entry < 8; ++entry) {
+				double temporary = augmented[column][entry];
+				augmented[column][entry] = augmented[pivot][entry];
+				augmented[pivot][entry] = temporary;
+			}
+		}
+
+		double divisor = augmented[column][column];
+		for (int entry = 0; entry < 8; ++entry) {
+			augmented[column][entry] /= divisor;
+		}
+
+		for (int row = 0; row < 4; ++row) {
+			if (row == column) {
+				continue;
+			}
+			double factor = augmented[row][column];
+			for (int entry = 0; entry < 8; ++entry) {
+				augmented[row][entry] -= factor * augmented[column][entry];
+			}
+		}
+	}
+
+	for (int row = 0; row < 3; ++row) {
+		for (int column = 0; column < 4; ++column) {
+			inv.Row[row][column] = static_cast<float>(augmented[row][column + 4]);
+		}
+	}
 }
 
 /*********************************************************************************************** 
