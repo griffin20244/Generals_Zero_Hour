@@ -138,72 +138,98 @@ const char *DebugExceptionhandler::GetExceptionType(struct _EXCEPTION_POINTERS *
 
 void DebugExceptionhandler::LogExceptionLocation(Debug &dbg, struct _EXCEPTION_POINTERS *exptr)
 {
-  struct _CONTEXT &ctx=*exptr->ContextRecord;
-
-  char buf[512];
-  DebugStackwalk::Signature::GetSymbol(ctx.Eip,buf,sizeof(buf));
-  dbg << "Exception occured at\n" << buf << ".";
+	struct _CONTEXT &ctx = *exptr->ContextRecord;
+	char buf[512];
+#if defined(_WIN64)
+	DebugStackwalk::Signature::GetSymbol(static_cast<unsigned>(ctx.Rip), buf, sizeof(buf));
+#else
+	DebugStackwalk::Signature::GetSymbol(ctx.Eip, buf, sizeof(buf));
+#endif
+	dbg << "Exception occured at\n" << buf << ".";
 }
 
 void DebugExceptionhandler::LogRegisters(Debug &dbg, struct _EXCEPTION_POINTERS *exptr)
 {
-  struct _CONTEXT &ctx=*exptr->ContextRecord;
-
-  dbg << Debug::FillChar('0')
-      << Debug::Hex()
-      <<  "EAX:" << Debug::Width(8) << ctx.Eax 
-      << " EBX:" << Debug::Width(8) << ctx.Ebx
-      << " ECX:" << Debug::Width(8) << ctx.Ecx << "\n"
-      <<  "EDX:" << Debug::Width(8) << ctx.Edx 
-      << " ESI:" << Debug::Width(8) << ctx.Esi
-      << " EDI:" << Debug::Width(8) << ctx.Edi << "\n"
-      <<  "EIP:" << Debug::Width(8) << ctx.Eip 
-      << " ESP:" << Debug::Width(8) << ctx.Esp
-      << " EBP:" << Debug::Width(8) << ctx.Ebp << "\n"
-      <<  "Flags:" << Debug::Bin() << Debug::Width(32) << ctx.EFlags << Debug::Hex() << "\n"
-      <<  "CS:" << Debug::Width(4) << ctx.SegCs
-      << " DS:" << Debug::Width(4) << ctx.SegDs
-      << " SS:" << Debug::Width(4) << ctx.SegSs
-      << "\nES:" << Debug::Width(4) << ctx.SegEs
-      << " FS:" << Debug::Width(4) << ctx.SegFs
-      << " GS:" << Debug::Width(4) << ctx.SegGs << "\n" << Debug::FillChar() << Debug::Dec();
+	struct _CONTEXT &ctx = *exptr->ContextRecord;
+	dbg << Debug::FillChar('0') << Debug::Hex();
+#if defined(_WIN64)
+	dbg << "RAX:" << Debug::Width(16) << ctx.Rax
+		<< " RBX:" << Debug::Width(16) << ctx.Rbx
+		<< " RCX:" << Debug::Width(16) << ctx.Rcx << "\n"
+		<< "RDX:" << Debug::Width(16) << ctx.Rdx
+		<< " RSI:" << Debug::Width(16) << ctx.Rsi
+		<< " RDI:" << Debug::Width(16) << ctx.Rdi << "\n"
+		<< "RIP:" << Debug::Width(16) << ctx.Rip
+		<< " RSP:" << Debug::Width(16) << ctx.Rsp
+		<< " RBP:" << Debug::Width(16) << ctx.Rbp << "\n"
+		<< "R8 :" << Debug::Width(16) << ctx.R8
+		<< " R9 :" << Debug::Width(16) << ctx.R9
+		<< " R10:" << Debug::Width(16) << ctx.R10
+		<< " R11:" << Debug::Width(16) << ctx.R11 << "\n"
+		<< "R12:" << Debug::Width(16) << ctx.R12
+		<< " R13:" << Debug::Width(16) << ctx.R13
+		<< " R14:" << Debug::Width(16) << ctx.R14
+		<< " R15:" << Debug::Width(16) << ctx.R15 << "\n"
+		<< "Flags:" << Debug::Bin() << Debug::Width(32) << ctx.EFlags
+		<< Debug::Hex() << "\n";
+#else
+	dbg << "EAX:" << Debug::Width(8) << ctx.Eax
+		<< " EBX:" << Debug::Width(8) << ctx.Ebx
+		<< " ECX:" << Debug::Width(8) << ctx.Ecx << "\n"
+		<< "EDX:" << Debug::Width(8) << ctx.Edx
+		<< " ESI:" << Debug::Width(8) << ctx.Esi
+		<< " EDI:" << Debug::Width(8) << ctx.Edi << "\n"
+		<< "EIP:" << Debug::Width(8) << ctx.Eip
+		<< " ESP:" << Debug::Width(8) << ctx.Esp
+		<< " EBP:" << Debug::Width(8) << ctx.Ebp << "\n"
+		<< "Flags:" << Debug::Bin() << Debug::Width(32) << ctx.EFlags
+		<< Debug::Hex() << "\n"
+		<< "CS:" << Debug::Width(4) << ctx.SegCs
+		<< " DS:" << Debug::Width(4) << ctx.SegDs
+		<< " SS:" << Debug::Width(4) << ctx.SegSs
+		<< "\nES:" << Debug::Width(4) << ctx.SegEs
+		<< " FS:" << Debug::Width(4) << ctx.SegFs
+		<< " GS:" << Debug::Width(4) << ctx.SegGs << "\n";
+#endif
+	dbg << Debug::FillChar() << Debug::Dec();
 }
 
 void DebugExceptionhandler::LogFPURegisters(Debug &dbg, struct _EXCEPTION_POINTERS *exptr)
 {
-  struct _CONTEXT &ctx=*exptr->ContextRecord;
+#if defined(_WIN64)
+	(void)exptr;
+	dbg << "Legacy x87 register dump is unavailable in the x64 context format.\n";
+#else
+	struct _CONTEXT &ctx = *exptr->ContextRecord;
+	if (!(ctx.ContextFlags & CONTEXT_FLOATING_POINT))
+	{
+		dbg << "FP registers not available\n";
+		return;
+	}
 
-  if (!(ctx.ContextFlags&CONTEXT_FLOATING_POINT))
-  {
-    dbg << "FP registers not available\n";
-    return;
-  }
+	FLOATING_SAVE_AREA &flt = ctx.FloatSave;
+	dbg << Debug::Bin() << Debug::FillChar('0')
+		<< "CW:" << Debug::Width(16) << (flt.ControlWord & 0xffff) << "\n"
+		<< "SW:" << Debug::Width(16) << (flt.StatusWord & 0xffff) << "\n"
+		<< "TW:" << Debug::Width(16) << (flt.TagWord & 0xffff) << "\n"
+		<< Debug::Hex()
+		<< "ErrOfs:      " << Debug::Width(8) << flt.ErrorOffset
+		<< " ErrSel:  " << Debug::Width(8) << flt.ErrorSelector << "\n"
+		<< "DataOfs:     " << Debug::Width(8) << flt.DataOffset
+		<< " DataSel: " << Debug::Width(8) << flt.DataSelector << "\n";
 
-  FLOATING_SAVE_AREA &flt=ctx.FloatSave;
-  dbg << Debug::Bin() << Debug::FillChar('0')
-      << "CW:" << Debug::Width(16) << (flt.ControlWord&0xffff) << "\n"
-      << "SW:" << Debug::Width(16) << (flt.StatusWord&0xffff) << "\n"
-      << "TW:" << Debug::Width(16) << (flt.TagWord&0xffff) << "\n"
-      << Debug::Hex() 
-      << "ErrOfs:      " << Debug::Width(8) << flt.ErrorOffset
-      << " ErrSel:  "    << Debug::Width(8) << flt.ErrorSelector << "\n"
-      << "DataOfs:     " << Debug::Width(8) << flt.DataOffset
-      << " DataSel: "    << Debug::Width(8) << flt.DataSelector << "\n";
-
-  for (unsigned k=0;k<SIZE_OF_80387_REGISTERS/10;++k)
-  {
-    dbg << Debug::Dec() << "ST(" << k << ") ";
-    dbg.SetPrefixAndRadix("",16);
-
-    BYTE *value=flt.RegisterArea+k*10;
-    for (unsigned i=0;i<10;i++)
-      dbg << Debug::Width(2) << value[i];
-
-    const double fpVal = ConvertExtended80ToDouble(value);
-
-    dbg << " " << fpVal << "\n";
-  }
-  dbg << Debug::FillChar() << Debug::Dec();
+	for (unsigned k = 0; k < SIZE_OF_80387_REGISTERS / 10; ++k)
+	{
+		dbg << Debug::Dec() << "ST(" << k << ") ";
+		dbg.SetPrefixAndRadix("", 16);
+		BYTE *value = flt.RegisterArea + k * 10;
+		for (unsigned i = 0; i < 10; ++i)
+			dbg << Debug::Width(2) << value[i];
+		const double fpVal = ConvertExtended80ToDouble(value);
+		dbg << " " << fpVal << "\n";
+	}
+	dbg << Debug::FillChar() << Debug::Dec();
+#endif
 }
 
 // include exception dialog box
@@ -263,7 +289,11 @@ static BOOL CALLBACK ExceptionDlgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
 
   // address
   struct _CONTEXT &ctx=*exPtrs->ContextRecord;
+  #if defined(_WIN64)
+  DebugStackwalk::Signature::GetSymbol(static_cast<unsigned>(ctx.Rip),regInfo,sizeof(regInfo));
+#else
   DebugStackwalk::Signature::GetSymbol(ctx.Eip,regInfo,sizeof(regInfo));
+#endif
   SendDlgItemMessage(hWnd,102,WM_SETTEXT,0,(LPARAM)regInfo);
 
   // stack 
@@ -413,7 +443,11 @@ LONG __stdcall DebugExceptionhandler::ExceptionFilter(struct _EXCEPTION_POINTERS
   dbg.m_stackWalk.StackWalk(sig,pExPtrs->ContextRecord);
   dbg << sig << "\n";
 
-  dbg << "Bytes around EIP:" << Debug::MemDump::Char(((char *)(pExPtrs->ContextRecord->Eip))-32,80);
+#if defined(_WIN64)
+  dbg << "Bytes around RIP:" << Debug::MemDump::Char(reinterpret_cast<char *>(pExPtrs->ContextRecord->Rip) - 32,80);
+#else
+  dbg << "Bytes around EIP:" << Debug::MemDump::Char(reinterpret_cast<char *>(pExPtrs->ContextRecord->Eip) - 32,80);
+#endif
 
   dbg.FlushOutput();
 
