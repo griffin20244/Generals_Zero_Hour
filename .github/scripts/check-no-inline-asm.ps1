@@ -33,10 +33,44 @@ foreach ($file in $files) {
 
     $scannedSourceFiles++
     $lineNumber = 0
+    $insideBlockComment = $false
     foreach ($line in [IO.File]::ReadLines($file.FullName)) {
         $lineNumber++
-        $codeLine = ($line -replace '//.*$', '').Trim()
-        if ($codeLine.Length -eq 0 -or $codeLine.StartsWith("*") -or $codeLine.StartsWith("/*")) {
+        $remaining = $line
+        $code = ""
+
+        while ($remaining.Length -gt 0) {
+            if ($insideBlockComment) {
+                $blockEnd = $remaining.IndexOf("*/")
+                if ($blockEnd -lt 0) {
+                    $remaining = ""
+                    break
+                }
+                $remaining = $remaining.Substring($blockEnd + 2)
+                $insideBlockComment = $false
+                continue
+            }
+
+            $blockStart = $remaining.IndexOf("/*")
+            $lineComment = $remaining.IndexOf("//")
+            if ($lineComment -ge 0 -and ($blockStart -lt 0 -or $lineComment -lt $blockStart)) {
+                $code += $remaining.Substring(0, $lineComment)
+                $remaining = ""
+                break
+            }
+            if ($blockStart -ge 0) {
+                $code += $remaining.Substring(0, $blockStart)
+                $remaining = $remaining.Substring($blockStart + 2)
+                $insideBlockComment = $true
+                continue
+            }
+
+            $code += $remaining
+            $remaining = ""
+        }
+
+        $codeLine = $code.Trim()
+        if ($codeLine.Length -eq 0) {
             continue
         }
 
