@@ -64,7 +64,36 @@
 #include	<conio.h>
 #include	<imagehlp.h>
 #include <crtdbg.h>
+#include <stdint.h>
+#include <cmath>
+#include <limits>
 #include	<stdio.h>
+
+static double ConvertLegacyExtended80ToDouble(const unsigned char *value)
+{
+	uint64_t significand = 0;
+	for (unsigned index = 0; index < 8; ++index)
+		significand |= static_cast<uint64_t>(value[index]) << (index * 8);
+
+	const unsigned short signAndExponent =
+		static_cast<unsigned short>(value[8]) |
+		(static_cast<unsigned short>(value[9]) << 8);
+	const bool negative = (signAndExponent & 0x8000u) != 0;
+	const unsigned exponent = signAndExponent & 0x7fffu;
+	if (exponent == 0x7fffu)
+	{
+		const double special = (significand & 0x7fffffffffffffffull)
+			? std::numeric_limits<double>::quiet_NaN()
+			: std::numeric_limits<double>::infinity();
+		return negative ? -special : special;
+	}
+	if (significand == 0)
+		return negative ? -0.0 : 0.0;
+
+	const int unbiasedExponent = (exponent == 0 ? 1 : static_cast<int>(exponent)) - 16383;
+	const double converted = std::ldexp(static_cast<double>(significand), unbiasedExponent - 63);
+	return negative ? -converted : converted;
+}
 
 #ifdef WWDEBUG
 #define DebugString 	WWDebug_Printf
@@ -177,7 +206,7 @@ int __cdecl _purecall(void)
 	** Use int3 to cause an exception.
 	*/
 	WWDEBUG_SAY(("Pure Virtual Function call. Oh No!\n"));
-	_asm int 0x03;
+	DebugBreak();
 #endif	//_DEBUG_ASSERT
 
 	return(return_code);
@@ -581,6 +610,36 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	/*
 	** Dump the registers.
 	*/
+#if defined(_WIN64)
+	sprintf(scrap, "RIP:%016llX\tRSP:%016llX\tRBP:%016llX\r\n",
+		static_cast<unsigned long long>(context->Rip),
+		static_cast<unsigned long long>(context->Rsp),
+		static_cast<unsigned long long>(context->Rbp));
+	Add_Txt(scrap);
+	sprintf(scrap, "RAX:%016llX\tRBX:%016llX\tRCX:%016llX\r\n",
+		static_cast<unsigned long long>(context->Rax),
+		static_cast<unsigned long long>(context->Rbx),
+		static_cast<unsigned long long>(context->Rcx));
+	Add_Txt(scrap);
+	sprintf(scrap, "RDX:%016llX\tRSI:%016llX\tRDI:%016llX\r\n",
+		static_cast<unsigned long long>(context->Rdx),
+		static_cast<unsigned long long>(context->Rsi),
+		static_cast<unsigned long long>(context->Rdi));
+	Add_Txt(scrap);
+	sprintf(scrap, "R8 :%016llX\tR9 :%016llX\tR10:%016llX\tR11:%016llX\r\n",
+		static_cast<unsigned long long>(context->R8),
+		static_cast<unsigned long long>(context->R9),
+		static_cast<unsigned long long>(context->R10),
+		static_cast<unsigned long long>(context->R11));
+	Add_Txt(scrap);
+	sprintf(scrap, "R12:%016llX\tR13:%016llX\tR14:%016llX\tR15:%016llX\r\nFlags:%08X\r\n",
+		static_cast<unsigned long long>(context->R12),
+		static_cast<unsigned long long>(context->R13),
+		static_cast<unsigned long long>(context->R14),
+		static_cast<unsigned long long>(context->R15),
+		context->EFlags);
+	Add_Txt(scrap);
+#else
 	sprintf(scrap, "Eip:%08X\tEsp:%08X\tEbp:%08X\r\n", context->Eip, context->Esp, context->Ebp);
 	Add_Txt(scrap);
 	sprintf(scrap, "Eax:%08X\tEbx:%08X\tEcx:%08X\r\n", context->Eax, context->Ebx, context->Ecx);
@@ -591,8 +650,12 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	Add_Txt(scrap);
 	sprintf(scrap, "CS:%04x  SS:%04x  DS:%04x  ES:%04x  FS:%04x  GS:%04x\r\n", context->SegCs, context->SegSs, context->SegDs, context->SegEs, context->SegFs, context->SegGs);
 	Add_Txt(scrap);
+#endif
 
 
+#if defined(_WIN64)
+	Add_Txt("\r\nFloating-point state: x64 uses the extended XMM save area; legacy x87 register dump skipped.\r\n");
+#else
 	/*
 	** Now the FP registers.
 	*/
@@ -621,30 +684,24 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 			Add_Txt(scrap);
 		}
 
-		void *fp_data_ptr = (void*)(&context->FloatSave.RegisterArea[fp*10]);
-		double fp_value;
-
-		/*
-		** Convert FP dump from temporary real value (10 bytes) to double (8 bytes).
-		*/
-		_asm {
-			push	eax
-			mov	eax,fp_data_ptr
-			fld   tbyte ptr [eax]
-			fstp	qword ptr [fp_value]
-			pop	eax
-		}
+		const double fp_value = ConvertLegacyExtended80ToDouble(context->FloatSave.RegisterArea + fp*10);
 		sprintf(scrap, "   %+#.17e\r\n", fp_value);
 		Add_Txt(scrap);
 	}
 
+#endif
 	/*
 	** Dump the bytes at EIP. This will make it easier to match the crash address with later versions of the game.
 	*/
+#if defined(_WIN64)
+	DebugString("RIP bytes dump...\n");
+	sprintf(scrap, "\r\nBytes at RIP (%016llX)  : ", static_cast<unsigned long long>(context->Rip));
+	unsigned char *eip_ptr = reinterpret_cast<unsigned char *>(context->Rip);
+#else
 	DebugString("EIP bytes dump...\n");
 	sprintf(scrap, "\r\nBytes at CS:EIP (%08X)  : ", context->Eip);
-
-	unsigned char *eip_ptr = (unsigned char *) (context->Eip);
+	unsigned char *eip_ptr = reinterpret_cast<unsigned char *>(context->Eip);
+#endif
 	char bytestr[32];
 
 	for (int c = 0 ; c < 32 ; c++) {
@@ -665,6 +722,20 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	*/
 	DebugString("Stack dump...\n");
 	Add_Txt("Stack dump (* indicates possible code address) :\r\n");
+#if defined(_WIN64)
+	ULONG_PTR *stackptr = reinterpret_cast<ULONG_PTR *>(context->Rsp);
+	for (int j = 0; j < 2048; ++j)
+	{
+		if (IsBadReadPtr(stackptr, sizeof(ULONG_PTR)))
+			sprintf(scrap, "%016llX: ????????????????\r\n", static_cast<unsigned long long>(reinterpret_cast<ULONG_PTR>(stackptr)));
+		else
+			sprintf(scrap, "%016llX: %016llX\r\n",
+				static_cast<unsigned long long>(reinterpret_cast<ULONG_PTR>(stackptr)),
+				static_cast<unsigned long long>(*stackptr));
+		Add_Txt(scrap);
+		++stackptr;
+	}
+#else
 	unsigned long *stackptr = (unsigned long*) context->Esp;
 
 	for (int j=0 ; j<2048 ; j++) {
@@ -704,6 +775,8 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 		Add_Txt(scrap);
 		stackptr++;
 	}
+
+#endif
 
 	/*
 	** Unload the symbols.
@@ -1204,6 +1277,14 @@ bool Lookup_Symbol(void *code_ptr, char *symbol, int &displacement)
  *=============================================================================================*/
 int Stack_Walk(unsigned long *return_addresses, int num_addresses, CONTEXT *context)
 {
+#if defined(_WIN64)
+	// This legacy helper dynamically binds the 32-bit StackWalk API. The x64
+	// debug stack walker returns no addresses rather than truncating pointers.
+	(void)return_addresses;
+	(void)num_addresses;
+	(void)context;
+	return 0;
+#else
 	static HINSTANCE _imagehelp = (HINSTANCE) -1;
 
 	/*
@@ -1227,15 +1308,12 @@ int Stack_Walk(unsigned long *return_addresses, int num_addresses, CONTEXT *cont
 	STACKFRAME stack_frame;
 	memset(&stack_frame, 0, sizeof(stack_frame));
 
-	unsigned long reg_eip, reg_ebp, reg_esp;
-
-	__asm {
-here:
-		lea	eax,here
-		mov	reg_eip,eax
-		mov	reg_ebp,ebp
-		mov	reg_esp,esp
-	}
+	CONTEXT current_context;
+	memset(&current_context, 0, sizeof(current_context));
+	RtlCaptureContext(&current_context);
+	unsigned long reg_eip = current_context.Eip;
+	unsigned long reg_ebp = current_context.Ebp;
+	unsigned long reg_esp = current_context.Esp;
 
 	stack_frame.AddrPC.Mode = AddrModeFlat;
 	stack_frame.AddrPC.Offset = reg_eip;
@@ -1275,6 +1353,7 @@ here:
 	}
 
 	return(pointer_index);
+#endif
 }
 
 
