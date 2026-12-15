@@ -21,7 +21,8 @@ This converts the build metadata. It does not by itself modernize every legacy C
 - Visual Studio 2022 with the **Desktop development with C++** workload.
 - MSVC v143 (x64 target) and a Windows SDK.
 - CMake 3.25 or newer.
-- vcpkg with the repository's pinned baseline; use the x64-windows triplet selected by the configure presets.
+- vcpkg with the repository's pinned baseline; set `VCPKG_ROOT`. The x64-windows triplet, WebView2 overlay port, and toolchain are selected by the configure presets.
+- Microsoft Edge WebView2 Evergreen Runtime on each target PC.
 
 The active CMake target has been switched to **Windows x64**. This is an architecture migration of the build configuration, not proof that every legacy source file or external dependency is already 64-bit compatible. The top-level CMake configuration now rejects 32-bit builds. Source-level x64 issues must be found and fixed by the x64 CI compile.
 
@@ -53,13 +54,13 @@ cmake --build --preset vs2022-x64-debug --target gzh_zh_rts --parallel 2
 Configure original Generals:
 
 ~~~powershell
-cmake --preset vs2022-x64-generals
+cmake --preset vs2022-x64-generals -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 ~~~
 
 Configure both game target graphs together:
 
 ~~~powershell
-cmake --preset vs2022-x64-both-games
+cmake --preset vs2022-x64-both-games -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 ~~~
 
 Build configurations currently represented by presets include Debug, Release, Internal, Profile, and DebugW3D. The CMake configuration list also retains the additional legacy configurations defined by the old projects.
@@ -74,6 +75,7 @@ Several original project dependencies are not included in this repository or req
 - DirectX 8 / D3DX8 and related legacy SDK components.
 - 3DS Max 4 SDK and NVASM for the old model-export tools.
 - RAD Miles Sound System and Bink SDKs.
+- Microsoft Edge WebView2 Evergreen Runtime on each target PC (the native x64 SDK/loader is installed by the checked-in vcpkg overlay).
 - SafeDisk API and GameSpy SDK.
 - Older ZLib and LZH-Light components.
 

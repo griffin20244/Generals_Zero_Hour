@@ -54,15 +54,15 @@ jobs:
 
       - name: Configure Zero Hour with the Visual Studio 2022 generator
         shell: pwsh
-        run: cmake --preset vs2022-x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
+        run: cmake --preset vs2022-x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_OVERLAY_PORTS="$env:GITHUB_WORKSPACE/vcpkg-overlays" -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Configure original Generals with the Visual Studio 2022 generator
         shell: pwsh
-        run: cmake --preset vs2022-x64-generals -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
+        run: cmake --preset vs2022-x64-generals -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_OVERLAY_PORTS="$env:GITHUB_WORKSPACE/vcpkg-overlays" -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Configure both game graphs together
         shell: pwsh
-        run: cmake --preset vs2022-x64-both-games -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
+        run: cmake --preset vs2022-x64-both-games -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_OVERLAY_PORTS="$env:GITHUB_WORKSPACE/vcpkg-overlays" -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Verify generated Visual Studio projects
         shell: pwsh
@@ -78,7 +78,30 @@ jobs:
             if (-not (Test-Path $project)) {
               throw "Expected CMake-generated Visual Studio project is missing: $project"
             }
-            Write-Host "PASS: $project"
+            $projectText = Get-Content -Raw -Path $project
+            if ($projectText -notmatch 'ProjectConfiguration Include="[^"]+\|x64"') {
+              throw "Generated Visual Studio project is not configured for x64: $project"
+            }
+            if ($projectText -match 'ProjectConfiguration Include="[^"]+\|Win32"') {
+              throw "Generated Visual Studio project unexpectedly contains a Win32 configuration: $project"
+            }
+            Write-Host "PASS: $project (x64)"
+          }
+
+      - name: Build WebView2 x64 SDK probe
+        shell: pwsh
+        run: |
+          cmake --build "out/build/vs2022-x64-both-games" --config Debug --target gzh_webview2_x64_sdk_probe --parallel 2
+          if ($LASTEXITCODE -ne 0) {
+            throw "The WebView2 x64 SDK or static loader failed to compile/link."
+          }
+          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-x64-both-games/Debug/gzh_webview2_x64_sdk_probe.exe"
+          if (-not (Test-Path $probe)) {
+            throw "The WebView2 x64 SDK probe executable was not produced."
+          }
+          & $probe
+          if ($LASTEXITCODE -ne 0) {
+            throw "The WebView2 x64 SDK probe failed."
           }
 
       - name: Build and run modern media decoder probe

@@ -19,7 +19,9 @@
         "GZH_LINK_EXTERNAL_LIBRARIES": "ON",
         "GZH_ENABLE_LEGACY_PCH": "ON",
         "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Internal;Profile;DebugW3D;ProfileE;DebugE;Hybrid;Max4Hybrid;Max4Release;German;French;Spanish;English",
-        "VCPKG_TARGET_TRIPLET": "x64-windows"
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vcpkg-overlays",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
       }
     },
     {
@@ -35,7 +37,9 @@
         "GZH_LINK_EXTERNAL_LIBRARIES": "ON",
         "GZH_ENABLE_LEGACY_PCH": "ON",
         "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Internal;Profile;DebugW3D;ProfileE;DebugE;Hybrid;Max4Hybrid;Max4Release;German;French;Spanish;English",
-        "VCPKG_TARGET_TRIPLET": "x64-windows"
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vcpkg-overlays",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
       }
     },
     {
@@ -51,7 +55,9 @@
         "GZH_LINK_EXTERNAL_LIBRARIES": "ON",
         "GZH_ENABLE_LEGACY_PCH": "ON",
         "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Internal;Profile;DebugW3D;ProfileE;DebugE;Hybrid;Max4Hybrid;Max4Release;German;French;Spanish;English",
-        "VCPKG_TARGET_TRIPLET": "x64-windows"
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/vcpkg-overlays",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
       }
     }
   ],

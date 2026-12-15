@@ -154,6 +154,44 @@ if(MSVC)
     endif()
 endif()
 
+# The x64 renderer hosts the embedded game browser with WebView2 instead
+# of loading the legacy x86 BrowserEngine COM server.
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    find_package(unofficial-webview2 CONFIG REQUIRED)
+    foreach(_browser_target IN ITEMS
+        gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2
+        gzh_gen_libraries_source_wwvegas_ww3d2_ww3d2
+    )
+        if(TARGET ${_browser_target})
+            target_compile_definitions(${_browser_target} PRIVATE GZH_USE_WEBVIEW2=1)
+            target_link_libraries(${_browser_target} PUBLIC
+                unofficial::webview2::webview2
+                ole32
+                user32
+                shlwapi
+                version
+            )
+        endif()
+    endforeach()
+endif()
+
+# Ensure the selected WebView2 SDK and static loader are independently
+# compile/link tested without requiring a browser runtime on the CI runner.
+add_executable(gzh_webview2_x64_sdk_probe EXCLUDE_FROM_ALL
+    "${CMAKE_SOURCE_DIR}/tests/webview2/sdk_probe.cpp"
+)
+target_link_libraries(gzh_webview2_x64_sdk_probe PRIVATE
+    unofficial::webview2::webview2
+    ole32
+    user32
+    shlwapi
+    version
+)
+set_target_properties(gzh_webview2_x64_sdk_probe PROPERTIES
+    CXX_STANDARD 14
+    CXX_STANDARD_REQUIRED ON
+)
+
 # Modern media dependencies are kept behind one interface target. The game-facing
 # audio/video interfaces remain unchanged while their implementation is migrated.
 find_package(FFMPEG REQUIRED)

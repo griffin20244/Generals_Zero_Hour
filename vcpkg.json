@@ -12,6 +12,7 @@
         "swresample",
         "swscale"
       ]
-    }
+    },
+    "webview2-sdk"
   ]
 }

@@ -34,12 +34,336 @@
 #include "ww3d.h"
 #include "dx8wrapper.h"
 
-#if ENABLE_EMBEDDED_BROWSER
+#if defined(_WIN64) && defined(GZH_USE_WEBVIEW2)
 
-// Import the Browser Type Library
-// BGC, the path for the dll file is pretty odd, no?
-//      I'll leave it like this till I can figure out a
-//      better way.
+#include "WebView2.h"
+#include <wrl.h>
+#include <map>
+#include <memory>
+#include <string>
+#include <stdio.h>
+
+using Microsoft::WRL::Callback;
+using Microsoft::WRL::ComPtr;
+
+namespace
+{
+    struct WebView2Browser
+    {
+        std::wstring url;
+        RECT bounds;
+        ComPtr<ICoreWebView2Controller> controller;
+        ComPtr<ICoreWebView2> webView;
+        bool controllerPending;
+
+        WebView2Browser()
+            : controllerPending(false)
+        {
+            SetRectEmpty(&bounds);
+        }
+    };
+
+    std::map<std::string, std::shared_ptr<WebView2Browser> > s_browsers;
+    ComPtr<ICoreWebView2Environment> s_environment;
+    bool s_environmentPending = false;
+    bool s_shuttingDown = false;
+    unsigned long s_generation = 0;
+    HWND s_parentWindow = NULL;
+
+    static std::wstring toWideString(const char* value)
+    {
+        if (value == NULL || *value == '\0')
+            return std::wstring();
+
+        UINT codePage = CP_UTF8;
+        int required = MultiByteToWideChar(codePage, 0, value, -1, NULL, 0);
+        if (required == 0)
+        {
+            codePage = CP_ACP;
+            required = MultiByteToWideChar(codePage, 0, value, -1, NULL, 0);
+        }
+        if (required == 0)
+            return std::wstring();
+
+        std::wstring converted(static_cast<size_t>(required), L'\0');
+        if (MultiByteToWideChar(codePage, 0, value, -1, &converted[0], required) == 0)
+            return std::wstring();
+
+        if (!converted.empty() && converted.back() == L'\0')
+            converted.pop_back();
+        return converted;
+    }
+
+    static std::wstring getWebView2UserDataFolder()
+    {
+        DWORD required = GetEnvironmentVariableW(L"LOCALAPPDATA", NULL, 0);
+        if (required == 0)
+            return std::wstring();
+
+        std::wstring localAppData(static_cast<size_t>(required), L'\0');
+        DWORD written = GetEnvironmentVariableW(L"LOCALAPPDATA", &localAppData[0], required);
+        if (written == 0 || written >= required)
+            return std::wstring();
+
+        localAppData.resize(static_cast<size_t>(written));
+        const std::wstring appFolder = localAppData + L"\\GeneralsZeroHour";
+        const std::wstring browserFolder = appFolder + L"\\WebView2";
+        CreateDirectoryW(appFolder.c_str(), NULL);
+        CreateDirectoryW(browserFolder.c_str(), NULL);
+        return browserFolder;
+    }
+
+    static void logWebView2Failure(const wchar_t* operation, HRESULT result)
+    {
+        wchar_t message[256] = {};
+        swprintf_s(message, L"Generals WebView2: %s failed (HRESULT=0x%08lX)\n",
+                   operation, static_cast<unsigned long>(result));
+        OutputDebugStringW(message);
+    }
+
+    static void createWebView2Controller(const std::shared_ptr<WebView2Browser>& browser,
+                                         HWND parentWindow,
+                                         unsigned long generation)
+    {
+        if (!browser || s_environment.Get() == NULL || !IsWindow(parentWindow) ||
+            browser->controller.Get() != NULL || browser->controllerPending)
+            return;
+
+        browser->controllerPending = true;
+        std::weak_ptr<WebView2Browser> weakBrowser(browser);
+
+        HRESULT result = s_environment->CreateCoreWebView2Controller(
+            parentWindow,
+            Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
+                [weakBrowser, generation](HRESULT callbackResult,
+                                          ICoreWebView2Controller* controller) -> HRESULT
+                {
+                    std::shared_ptr<WebView2Browser> current = weakBrowser.lock();
+                    if (generation != s_generation || s_shuttingDown || !current)
+                    {
+                        if (controller)
+                            controller->Close();
+                        return S_OK;
+                    }
+
+                    current->controllerPending = false;
+                    if (FAILED(callbackResult) || controller == NULL)
+                    {
+                        logWebView2Failure(L"CreateCoreWebView2Controller", callbackResult);
+                        return S_OK;
+                    }
+
+                    current->controller = controller;
+                    ICoreWebView2* webView = NULL;
+                    HRESULT viewResult = controller->get_CoreWebView2(&webView);
+                    if (FAILED(viewResult) || webView == NULL)
+                    {
+                        logWebView2Failure(L"get_CoreWebView2", viewResult);
+                        current->controller->Close();
+                        current->controller.Reset();
+                        return S_OK;
+                    }
+
+                    current->webView.Attach(webView);
+                    current->controller->put_Bounds(current->bounds);
+                    current->controller->put_IsVisible(TRUE);
+                    if (!current->url.empty())
+                        current->webView->Navigate(current->url.c_str());
+                    return S_OK;
+                }).Get());
+
+        if (FAILED(result))
+        {
+            browser->controllerPending = false;
+            logWebView2Failure(L"CreateCoreWebView2Controller", result);
+        }
+    }
+}
+
+HWND DX8WebBrowser::hWnd = NULL;
+
+bool DX8WebBrowser::Initialize(const char* badpageurl,
+                               const char* loadingpageurl,
+                               const char* mousefilename,
+                               const char* mousebusyfilename)
+{
+    (void)badpageurl;
+    (void)loadingpageurl;
+    (void)mousefilename;
+    (void)mousebusyfilename;
+
+    if (s_parentWindow == NULL)
+        s_parentWindow = (HWND)WW3D::Get_Window();
+    hWnd = s_parentWindow;
+
+    if (!IsWindow(s_parentWindow))
+        return false;
+
+    if (s_environment.Get() != NULL)
+        return true;
+    if (s_environmentPending)
+        return true;
+
+    s_shuttingDown = false;
+    const unsigned long generation = ++s_generation;
+    const std::wstring userDataFolder = getWebView2UserDataFolder();
+    s_environmentPending = true;
+
+    HRESULT result = CreateCoreWebView2EnvironmentWithOptions(
+        NULL,
+        userDataFolder.empty() ? NULL : userDataFolder.c_str(),
+        NULL,
+        Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
+            [generation](HRESULT callbackResult,
+                         ICoreWebView2Environment* environment) -> HRESULT
+            {
+                if (generation != s_generation || s_shuttingDown)
+                    return S_OK;
+
+                s_environmentPending = false;
+                if (FAILED(callbackResult) || environment == NULL)
+                {
+                    logWebView2Failure(L"CreateCoreWebView2EnvironmentWithOptions",
+                                       callbackResult);
+                    return S_OK;
+                }
+
+                s_environment = environment;
+                for (std::map<std::string, std::shared_ptr<WebView2Browser> >::iterator it =
+                         s_browsers.begin(); it != s_browsers.end(); ++it)
+                {
+                    createWebView2Controller(it->second, s_parentWindow, generation);
+                }
+                return S_OK;
+            }).Get());
+
+    if (FAILED(result))
+    {
+        s_environmentPending = false;
+        logWebView2Failure(L"CreateCoreWebView2EnvironmentWithOptions", result);
+        return false;
+    }
+    return true;
+}
+
+void DX8WebBrowser::Shutdown(void)
+{
+    s_shuttingDown = true;
+    ++s_generation;
+    s_environmentPending = false;
+
+    for (std::map<std::string, std::shared_ptr<WebView2Browser> >::iterator it =
+             s_browsers.begin(); it != s_browsers.end(); ++it)
+    {
+        if (it->second && it->second->controller.Get() != NULL)
+        {
+            it->second->controller->Close();
+            it->second->controller.Reset();
+            it->second->webView.Reset();
+        }
+    }
+
+    s_browsers.clear();
+    s_environment.Reset();
+    hWnd = NULL;
+    s_parentWindow = NULL;
+}
+
+void DX8WebBrowser::Update(void)
+{
+    // WebView2 is an HWND child overlay and is updated by its own browser process.
+}
+
+void DX8WebBrowser::Render(int backbufferindex)
+{
+    // WebView2 owns its child window; no Direct3D8 surface blit is required.
+    (void)backbufferindex;
+}
+
+void DX8WebBrowser::CreateBrowser(const char* browsername, const char* url,
+                                  int x, int y, int w, int h, int updateticks,
+                                  LONG options, LPDISPATCH gamedispatch)
+{
+    (void)updateticks;
+    (void)options;
+    (void)gamedispatch;
+
+    if (browsername == NULL || *browsername == '\0' || url == NULL || *url == '\0')
+        return;
+
+    if (s_parentWindow == NULL)
+        s_parentWindow = (HWND)WW3D::Get_Window();
+    hWnd = s_parentWindow;
+    if (!IsWindow(s_parentWindow))
+        return;
+
+    const std::string name(browsername);
+    DestroyBrowser(browsername);
+
+    std::shared_ptr<WebView2Browser> browser = std::make_shared<WebView2Browser>();
+    browser->url = toWideString(url);
+    browser->bounds.left = x;
+    browser->bounds.top = y;
+    browser->bounds.right = x + (w > 0 ? w : 1);
+    browser->bounds.bottom = y + (h > 0 ? h : 1);
+    s_browsers[name] = browser;
+
+    if (!Initialize())
+    {
+        s_browsers.erase(name);
+        return;
+    }
+
+    if (s_environment.Get() != NULL)
+        createWebView2Controller(browser, s_parentWindow, s_generation);
+}
+
+void DX8WebBrowser::DestroyBrowser(const char* browsername)
+{
+    if (browsername == NULL)
+        return;
+
+    std::map<std::string, std::shared_ptr<WebView2Browser> >::iterator it =
+        s_browsers.find(std::string(browsername));
+    if (it == s_browsers.end())
+        return;
+
+    if (it->second && it->second->controller.Get() != NULL)
+    {
+        it->second->controller->Close();
+        it->second->controller.Reset();
+        it->second->webView.Reset();
+    }
+    s_browsers.erase(it);
+}
+
+bool DX8WebBrowser::Is_Browser_Open(const char* browsername)
+{
+    if (browsername == NULL)
+        return false;
+
+    std::map<std::string, std::shared_ptr<WebView2Browser> >::const_iterator it =
+        s_browsers.find(std::string(browsername));
+    return it != s_browsers.end() && it->second != NULL;
+}
+
+void DX8WebBrowser::Navigate(const char* browsername, const char* url)
+{
+    if (browsername == NULL || url == NULL)
+        return;
+
+    std::map<std::string, std::shared_ptr<WebView2Browser> >::iterator it =
+        s_browsers.find(std::string(browsername));
+    if (it == s_browsers.end() || !it->second)
+        return;
+
+    it->second->url = toWideString(url);
+    if (it->second->webView.Get() != NULL && !it->second->url.empty())
+        it->second->webView->Navigate(it->second->url.c_str());
+}
+
+#else
+
 #import "..\..\..\..\..\run\BrowserEngine.DLL" no_namespace
 
 static	IFEBrowserEngine2Ptr	pBrowser = 0;
@@ -239,4 +563,5 @@ void	DX8WebBrowser::Navigate(const char* browsername, const char* url)
 	pBrowser->Navigate(_bstr_t(browsername),_bstr_t(url));
 }
 
-#endif
+
+#endif // _WIN64 && GZH_USE_WEBVIEW2
