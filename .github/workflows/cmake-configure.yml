@@ -25,6 +25,10 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Verify the repository contains no inline or standalone assembly
+        shell: pwsh
+        run: ./\.github/scripts/check-no-inline-asm.ps1
+
       - name: Set up MSVC x64 environment
         uses: ilammy/msvc-dev-cmd@v1
         with:
