@@ -1,5 +1,3 @@
-#include "ModernMedia/ModernAudioCompat.h"
-
 extern "C" {
 #include <libavcodec/avcodec.h>
 }
@@ -10,6 +8,8 @@ extern "C" {
 #include <cstdio>
 #include <cstring>
 #include <vector>
+
+#include "ModernMedia/ModernAudioCompat.h"
 
 namespace
 {
