@@ -213,9 +213,17 @@ function(gzh_add_modern_media_migration_check prefix code_root)
         "${_code}/GameEngine/Include"
         "${_code}/GameEngineDevice/Include"
         "${_code}/Libraries/Include"
+        "${_code}/Libraries/Include/Granny"
+        "${_code}/Libraries/Include/MSS"
+        "${_code}/Libraries/Source/Benchmark"
         "${_code}/Libraries/Source/WWVegas"
         "${_code}/Libraries/Source/WWVegas/WW3D2"
         "${_code}/Libraries/Source/WWVegas/WWAudio"
+        "${_code}/Libraries/Source/WWVegas/WWDebug"
+        "${_code}/Libraries/Source/WWVegas/WWLib"
+        "${_code}/Libraries/Source/WWVegas/WWMath"
+        "${_code}/Libraries/Source/WWVegas/WWSaveLoad"
+        "${_code}/Main"
     )
     target_link_libraries(gzh_${prefix}_modern_media_migration_check PRIVATE
         gzh_modern_media
@@ -223,6 +231,9 @@ function(gzh_add_modern_media_migration_check prefix code_root)
     target_compile_definitions(gzh_${prefix}_modern_media_migration_check PRIVATE
         NOMINMAX
         WIN32_LEAN_AND_MEAN
+        _MBCS
+        _LIB
+        _WINDOWS
     )
     set_target_properties(gzh_${prefix}_modern_media_migration_check PROPERTIES
         CXX_STANDARD 14
