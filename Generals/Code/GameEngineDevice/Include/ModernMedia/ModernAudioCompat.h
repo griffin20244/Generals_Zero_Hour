@@ -4,7 +4,6 @@
 # define NOMINMAX
 #endif
 
-#include "Lib/BaseType.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -14,11 +13,11 @@
 
 using U32 = std::uint32_t;
 using S32 = std::int32_t;
+using U64 = std::uint64_t;
 
 struct ModernAudioVoice;
-struct ModernAudioDriver { int emulated_ds = 0; };
+struct ModernAudioDriver {};
 struct ModernAudioProvider;
-using HTIMER = S32;
 
 using HSAMPLE = ModernAudioVoice*;
 using H3DSAMPLE = ModernAudioVoice*;
@@ -33,8 +32,6 @@ static constexpr HPROENUM HPROENUM_FIRST = 0;
 static constexpr int DP_FILTER = 1;
 static constexpr S32 AIL_NO_ERROR = 0;
 static constexpr S32 M3D_NOERR = 0;
-static constexpr S32 AIL_LOCK_PROTECTION = 1;
-static constexpr S32 DIG_USE_WAVEOUT = 2;
 static constexpr S32 AIL_FILE_SEEK_BEGIN = 0;
 static constexpr S32 AIL_FILE_SEEK_CURRENT = 1;
 static constexpr S32 AIL_FILE_SEEK_END = 2;
@@ -125,11 +122,8 @@ void AIL_set_filter_sample_preference(HSAMPLE sample, const char* name, const vo
 void AIL_set_3D_sample_occlusion(H3DSAMPLE sample, float occlusion);
 S32 AIL_waveOutOpen(HDIGDRIVER* driver, void* window, S32 device, const void* format);
 S32 AIL_waveOutClose(HDIGDRIVER driver);
-S32 AIL_set_preference(S32 preference, S32 value);
 void AIL_lock();
 void AIL_unlock();
-void AIL_stop_timer(HTIMER timer);
-void AIL_release_timer_handle(HTIMER timer);
 char* AIL_last_error();
 void AIL_set_3D_velocity_vector(H3DSAMPLE sample, float x, float y, float z);
 void AIL_set_3D_sample_effects_level(H3DSAMPLE sample, float level);
@@ -165,7 +159,6 @@ S32 AIL_stream_playback_rate(HSTREAM stream);
 void AIL_set_stream_playback_rate(HSTREAM stream, S32 rate);
 S32 AIL_stream_loop_count(HSTREAM stream);
 void AIL_set_stream_loop_count(HSTREAM stream, S32 count);
-void AIL_set_redist_directory(const char* directory);
 void AIL_startup();
 S32 AIL_quick_startup(S32 useDigital, S32 useMidi, S32 outputRate,
                       S32 outputBits, S32 outputChannels);
@@ -174,7 +167,6 @@ void AIL_shutdown();
 S32 AIL_open_3D_provider(HPROVIDER provider);
 void AIL_close_3D_listener(H3DPOBJECT listener);
 void AIL_close_3D_provider(HPROVIDER provider);
-void AIL_set_3D_speaker_type(HPROVIDER provider, U32 speakerType);
 void AIL_set_3D_position(void* object, float x, float y, float z);
 void AIL_set_3D_orientation(H3DPOBJECT listener, float fx, float fy, float fz,
                             float ux, float uy, float uz);
