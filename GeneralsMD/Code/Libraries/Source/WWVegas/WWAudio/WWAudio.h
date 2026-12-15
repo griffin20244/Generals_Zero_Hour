@@ -41,9 +41,9 @@
 #ifndef __WWAUDIO_H
 #define __WWAUDIO_H
 
-#include <mmsystem.h>
-
 #include "always.h"
+#include <windows.h>
+#include <mmsystem.h>
 #include "../../../../GameEngineDevice/Include/ModernMedia/ModernAudioCompat.h"
 
 #include "Vector.H"
