@@ -14,7 +14,7 @@ A PE header inspection of the checked-in executable and DLL files found these fi
 - `GeneralsMD/Code/Tools/wolSetup/WOLAPI/woldbg.dll`
 - `GeneralsMD/Code/Libraries/Source/WWVegas/wwshade/shdpp.exe`
 
-These files have not been converted. The WOLAPI files are under the optional legacy setup-tool tree, and shdpp.exe is a legacy tooling binary. The BrowserEngine DLLs live in the game Run directories; their runtime loading path must be audited before an x64 build can be packaged. An x64 process cannot load an x86 DLL in-process.
+These files have not been converted. The WOLAPI files are under the optional legacy setup-tool tree, and shdpp.exe is a legacy tooling binary. The BrowserEngine DLLs in both game Run directories are directly imported and loaded in-process by the legacy DX8WebBrowser wrapper. Since those DLLs are x86 and the old COM contract passes HWND through 32-bit LONG values, the x64 build now disables the embedded-browser implementation and retains safe no-op wrapper methods. Restoring embedded browser functionality requires a native x64 BrowserEngine replacement and a pointer-width-safe COM contract; simply changing the caller-side cast is not sufficient.
 
 No prebuilt `.lib` files are tracked in this repository. Any separately supplied static/import libraries used by the CMake graph must be x64-compatible. Out-of-process legacy tools may remain x86 only when they are not loaded into the game process and their inter-process interface remains compatible.
 

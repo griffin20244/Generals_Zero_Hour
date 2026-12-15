@@ -43,12 +43,12 @@
 //
 // ***********************************
 
-#if ENABLE_EMBEDDED_BROWSER
-
-// These options must match the browser option bits defined in the BrowserEngine code.
-// Look in febrowserengine.h
+// These option bits must match the legacy BrowserEngine contract. Keep them
+// available to callers even when the x64 build uses the no-op wrapper below.
 #define BROWSEROPTION_SCROLLBARS		0x0001
 #define BROWSEROPTION_3DBORDER		0x0002
+
+#if ENABLE_EMBEDDED_BROWSER
 
 struct IDirect3DDevice8;
 
