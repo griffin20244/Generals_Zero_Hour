@@ -1,59 +1,53 @@
-# Command & Conquer Generals (including Zero Hour) Source Code
+# Command & Conquer: Generals – Zero Hour (Source)
 
-This repository includes source code for Command & Conquer Generals and its expansion pack Zero Hour. The upstream source release supports the Steam Workshop for both games ([Generals](https://steamcommunity.com/workshop/browse/?appid=2229870) and [Zero Hour](https://steamcommunity.com/workshop/browse/?appid=2732960)).
+This repository contains the **Zero Hour** source tree. The active game source is under `GeneralsMD/`; the separate original Generals source tree is not part of this branch.
 
 ## Native CMake build
 
-The supporter branch contains a native CMake build graph for the original Generals and Zero Hour source trees. All 86 Visual Studio 6 project definitions have been translated into CMake-owned target manifests. CMake configuration no longer reads the legacy .dsp/.dsw files.
+The `supporter` branch uses a native CMake build graph for Zero Hour only. The 50 Zero Hour Visual Studio 6 project definitions represented by the checked-in source inventory have been translated into CMake-owned target manifests. CMake configuration does not parse the legacy `.dsp`/`.dsw` files.
 
-The active build target on `supporter` is **Windows x64**, using **Visual Studio 2022 + CMake + MSVC v143**. The CMake migration and source-level x64 compatibility work are in progress; the full game has not yet been proven to compile, link, or launch. Several original SDKs and generated source files are not included in this repository. See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for prerequisites and validation status. The checked-in PE binary audit is documented in [docs/X64_MIGRATION_AUDIT.md](docs/X64_MIGRATION_AUDIT.md).
+The active build target is **Windows x64**, using **Visual Studio 2022 + CMake + MSVC v143**. The CMake migration and source-level x64 compatibility work are in progress; the full game has not yet been proven to compile, link, or launch. Several original SDKs and generated source files are not included in this repository. See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for prerequisites and validation status. The checked-in PE binary audit is documented in [docs/X64_MIGRATION_AUDIT.md](docs/X64_MIGRATION_AUDIT.md).
 
 Requirements:
 - CMake 3.25 or newer
-- vcpkg (set `VCPKG_ROOT`; the pinned baseline, x64-windows triplet, WebView2 SDK overlay, and toolchain are selected by the presets)
-- Microsoft Edge WebView2 Evergreen Runtime installed on the Windows machine
+- vcpkg (set `VCPKG_ROOT`; the pinned baseline, x64-windows triplet, WebView2 SDK overlay, and toolchain are selected by the preset)
+- Microsoft Edge WebView2 Evergreen Runtime installed on the target PC
 - Visual Studio 2022 with the Desktop development with C++ workload
 - MSVC v143 x64 toolchain and a Windows SDK
 
-Open the repository root in Visual Studio 2022 with **File → Open → Folder**, then select the vs2022-x64 CMake configure preset.
+Open the repository root in Visual Studio 2022 with **File → Open → Folder**, then select the `vs2022-x64` CMake configure preset.
 
-In PowerShell, point VCPKG_ROOT at your local vcpkg checkout (keep it set for all configure commands):
+In PowerShell, point `VCPKG_ROOT` at your local vcpkg checkout:
 
-    $env:VCPKG_ROOT = "C:\path\to\vcpkg"
+```powershell
+$env:VCPKG_ROOT = "C:\path\to\vcpkg"
+```
 
 Configure Zero Hour:
 
-    cmake --preset vs2022-x64
+```powershell
+cmake --preset vs2022-x64
+```
 
 Build the main Zero Hour target:
 
-    cmake --build --preset vs2022-x64-debug --target gzh_zh_rts
+```powershell
+cmake --build --preset vs2022-x64-debug --target gzh_zh_rts
+```
 
-Configure the original Generals source tree:
-
-    cmake --preset vs2022-x64-generals
-
-Configure both games:
-
-    cmake --preset vs2022-x64-both-games
-
-Optional editors, asset tools, converters, and debug utilities are excluded from the default build. Set GZH_BUILD_TOOLS=ON to include them.
+Optional editors, asset tools, converters, and debug utilities are excluded from the default build. Set `GZH_BUILD_TOOLS=ON` to include them.
 
 ## Legacy Visual Studio 6 files
 
-The original .dsp and .dsw files remain in the repository as archival/reference material. They are no longer used by the CMake configure step. The migrated project graph is maintained under cmake/generated/, with the target helper functions in cmake/LegacyProject.cmake.
+The original Zero Hour `.dsp` and `.dsw` files remain as archival/reference material. They are no longer used by the CMake configure step. The migrated project graph is maintained under `cmake/generated/zero_hour_*.cmake`, with target helper functions in `cmake/LegacyProject.cmake`.
 
 ## Dependencies and limitations
 
-The original source release references third-party components that are not supplied as ready-to-use modern packages in this repository, including DirectX 8/D3DX8, STLport 4.5.3, the 3DS Max 4 SDK/NVASM, RAD Miles, Bink, SafeDisk, GameSpy, ZLib 1.1.4, and LZH-Light. The x64 embedded-browser host uses the native WebView2 SDK supplied by the checked-in vcpkg overlay and requires the Microsoft Edge WebView2 Evergreen Runtime on the target machine. Some generated inputs, such as the BrowserDispatch_i.c source used by EABrowserDispatch, are generated by the Windows SDK MIDL step.
+The original source release references third-party components that are not supplied as ready-to-use modern packages in this repository, including DirectX 8/D3DX8, STLport 4.5.3, RAD Miles, Bink, SafeDisk, GameSpy, ZLib 1.1.4, and LZH-Light. The x64 embedded-browser host uses the native WebView2 SDK supplied by the checked-in vcpkg overlay and requires the Microsoft Edge WebView2 Evergreen Runtime on the target machine.
 
-External .lib dependencies are preserved by default. They must be supplied through the original or replacement SDKs and the configured library search paths. No dummy implementations are used to hide missing dependencies.
+External `.lib` dependencies are preserved by default. They must be supplied through the original or replacement SDKs and the configured library search paths. No dummy implementations are used to hide missing dependencies.
 
-The current migration keeps the Direct3D 8 renderer and gameplay design while converting the active Windows target to x64. The legacy Visual Studio 6 .dsp/.dsw files remain historical references only; Visual Studio 2022 generates x64 .vcxproj files from the CMake presets and does not load those Win32-era files. The x64 WebView2 host displays browser content in child HWND windows over the game window rather than copying the old BrowserEngine surface into Direct3D8; fullscreen and focus/input behavior still require runtime regression testing. Vulkan renderer work and Linux support remain separate future milestones.
-
-## Compiling with the original toolchain
-
-The upstream Visual Studio 6 workspace is preserved for historical reference only. New work on this branch should use the CMake presets above. Legacy source compatibility with MSVC v143 and dependency-complete linking still require validation; see the Visual Studio 2022 GitHub Actions workflow and BUILD_MIGRATION.md.
+The current migration keeps the Direct3D 8 renderer and Zero Hour gameplay design while converting the active Windows target to x64. The legacy Visual Studio 6 `.dsp`/`.dsw` files remain historical references only; Visual Studio 2022 generates x64 `.vcxproj` files from the CMake preset and does not load those Win32-era files. The x64 WebView2 host displays browser content in child HWND windows over the game window rather than copying the old BrowserEngine surface into Direct3D8; fullscreen and focus/input behavior still require runtime regression testing. Vulkan renderer work and Linux support remain separate future milestones.
 
 ## License
 
