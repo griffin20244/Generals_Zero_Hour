@@ -11,6 +11,15 @@ extern "C" {
 #include <libswscale/swscale.h>
 }
 
+// The legacy BaseType.h defines function-like min/max macros. They break
+// std::min/std::max in this translation unit, so remove them before STL use.
+#ifdef min
+# undef min
+#endif
+#ifdef max
+# undef max
+#endif
+
 #include <algorithm>
 #include <chrono>
 #include <climits>
