@@ -1,4 +1,7 @@
+extern "C" {
 #include <libavcodec/avcodec.h>
+}
+
 #include <miniaudio.h>
 
 #include <cstdio>
