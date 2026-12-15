@@ -141,7 +141,7 @@ void DebugExceptionhandler::LogExceptionLocation(Debug &dbg, struct _EXCEPTION_P
 	struct _CONTEXT &ctx = *exptr->ContextRecord;
 	char buf[512];
 #if defined(_WIN64)
-	DebugStackwalk::Signature::GetSymbol(static_cast<unsigned>(ctx.Rip), buf, sizeof(buf));
+	DebugStackwalk::Signature::GetSymbol(static_cast<ULONG_PTR>(ctx.Rip), buf, sizeof(buf));
 #else
 	DebugStackwalk::Signature::GetSymbol(ctx.Eip, buf, sizeof(buf));
 #endif
