@@ -301,20 +301,39 @@ static HRESULT Generate_DX8_Texture_Mipmaps(IDirect3DTexture8 *texture)
 			return FAILED(result) ? result : E_FAIL;
 		}
 		D3DSURFACE_DESC desc;
+		D3DSURFACE_DESC mipDesc;
 		D3DLOCKED_RECT sourceLock;
 		D3DLOCKED_RECT mipLock;
 		ZeroMemory(&sourceLock, sizeof(sourceLock));
 		ZeroMemory(&mipLock, sizeof(mipLock));
 		result = sourceLevel->GetDesc(&desc);
+		if (SUCCEEDED(result)) result = mipLevel->GetDesc(&mipDesc);
 		const WW3DFormat format = SUCCEEDED(result) ? D3DFormat_To_WW3DFormat(desc.Format) : WW3D_FORMAT_UNKNOWN;
-		if (SUCCEEDED(result) && Get_Bytes_Per_Pixel(format) == 0) result = D3DERR_NOTAVAILABLE;
+		if (SUCCEEDED(result) &&
+			(format == WW3D_FORMAT_P8 || Get_Bytes_Per_Pixel(format) == 0)) {
+			result = D3DERR_NOTAVAILABLE;
+		}
 		if (SUCCEEDED(result)) result = sourceLevel->LockRect(&sourceLock, NULL, 0);
 		if (SUCCEEDED(result)) result = mipLevel->LockRect(&mipLock, NULL, 0);
 		if (SUCCEEDED(result)) {
-			BitmapHandlerClass::Copy_Image_Generate_Mipmap(desc.Width, desc.Height,
-				static_cast<unsigned char *>(sourceLock.pBits), static_cast<unsigned int>(sourceLock.Pitch), format,
-				static_cast<unsigned char *>(sourceLock.pBits), static_cast<unsigned int>(sourceLock.Pitch), format,
-				static_cast<unsigned char *>(mipLock.pBits), static_cast<unsigned int>(mipLock.Pitch));
+			if (desc.Width < 2 || desc.Height < 2) {
+				// The 2x2 mip filter has no samples for a 1-pixel-wide or
+				// 1-pixel-high level. Use the normal scaler for these edge levels.
+				BitmapHandlerClass::Copy_Image(
+					static_cast<unsigned char *>(mipLock.pBits),
+					mipDesc.Width, mipDesc.Height,
+					static_cast<unsigned int>(mipLock.Pitch), format,
+					static_cast<unsigned char *>(sourceLock.pBits),
+					desc.Width, desc.Height,
+					static_cast<unsigned int>(sourceLock.Pitch), format,
+					NULL, 0, false);
+			}
+			else {
+				BitmapHandlerClass::Copy_Image_Generate_Mipmap(desc.Width, desc.Height,
+					static_cast<unsigned char *>(sourceLock.pBits), static_cast<unsigned int>(sourceLock.Pitch), format,
+					static_cast<unsigned char *>(sourceLock.pBits), static_cast<unsigned int>(sourceLock.Pitch), format,
+					static_cast<unsigned char *>(mipLock.pBits), static_cast<unsigned int>(mipLock.Pitch));
+			}
 			HRESULT unlockMip = mipLevel->UnlockRect();
 			if (FAILED(unlockMip)) result = unlockMip;
 		}
