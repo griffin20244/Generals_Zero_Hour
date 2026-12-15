@@ -54,7 +54,10 @@ static Vector4 lastrow(0.0f,0.0f,0.0f,1.0f);
 void VectorProcessorClass::Transform(Vector3* dst, const Vector3 *src, const Matrix3D& mtx, const int count)
 {
 	if (count <= 0) return;
-	mtx.mulVector3Array(src, dst, count);
+	if (dst == src)
+		mtx.mulVector3Array(dst, count);
+	else
+		mtx.mulVector3Array(src, dst, count);
 }
 
 void VectorProcessorClass::Transform(Vector4* dst,const Vector3 *src, const Matrix4x4& matrix, const int count)
