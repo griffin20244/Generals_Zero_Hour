@@ -197,6 +197,47 @@ if(TARGET gzh_gen_gameenginedevice_gameenginedevice)
     )
 endif()
 
+# Compile the replacement translation units independently of the legacy
+# renderer/network SDKs. This catches regressions in the Miles/Bink adapters
+# and FFmpeg/miniaudio backends even when the full legacy game graph cannot
+# build on a runner without the old DirectX 8 and GameSpy SDKs.
+function(gzh_add_modern_media_migration_check prefix code_root)
+    set(_code "${CMAKE_SOURCE_DIR}/${code_root}/Code")
+    add_library(gzh_${prefix}_modern_media_migration_check OBJECT
+        "${_code}/GameEngineDevice/Source/ModernMedia/ModernAudioCompat.cpp"
+        "${_code}/GameEngineDevice/Source/ModernMedia/ModernVideoDecoder.cpp"
+        "${_code}/GameEngineDevice/Source/MilesAudioDevice/MilesAudioManager.cpp"
+        "${_code}/GameEngineDevice/Source/VideoDevice/Bink/BinkVideoPlayer.cpp"
+    )
+    target_include_directories(gzh_${prefix}_modern_media_migration_check PRIVATE
+        "${_code}/GameEngine/Include"
+        "${_code}/GameEngineDevice/Include"
+        "${_code}/Libraries/Include"
+        "${_code}/Libraries/Source/WWVegas"
+        "${_code}/Libraries/Source/WWVegas/WW3D2"
+        "${_code}/Libraries/Source/WWVegas/WWAudio"
+    )
+    target_link_libraries(gzh_${prefix}_modern_media_migration_check PRIVATE
+        gzh_modern_media
+    )
+    target_compile_definitions(gzh_${prefix}_modern_media_migration_check PRIVATE
+        NOMINMAX
+        WIN32_LEAN_AND_MEAN
+    )
+    set_target_properties(gzh_${prefix}_modern_media_migration_check PROPERTIES
+        CXX_STANDARD 14
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS ON
+    )
+endfunction()
+
+if(GZH_BUILD_ZERO_HOUR)
+    gzh_add_modern_media_migration_check(zh GeneralsMD)
+endif()
+if(GZH_BUILD_GENERALS)
+    gzh_add_modern_media_migration_check(gen Generals)
+endif()
+
 add_executable(gzh_modern_media_codec_probe
     tests/modern_media/codec_probe.cpp
 )
