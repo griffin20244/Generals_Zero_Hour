@@ -28,8 +28,39 @@
 //////////////////////////////////////////////////////////////////////////////
 #include "_pch.h"
 #include <commctrl.h>
+#include <stdint.h>
+#include <cmath>
+#include <limits>
 
 #pragma comment (lib,"comctl32")
+
+static double ConvertExtended80ToDouble(const BYTE *value)
+{
+	uint64_t significand = 0;
+	for (unsigned index = 0; index < 8; ++index)
+		significand |= static_cast<uint64_t>(value[index]) << (index * 8);
+
+	const unsigned short signAndExponent =
+		static_cast<unsigned short>(value[8]) |
+		(static_cast<unsigned short>(value[9]) << 8);
+	const bool negative = (signAndExponent & 0x8000u) != 0;
+	const unsigned exponent = signAndExponent & 0x7fffu;
+
+	if (exponent == 0x7fffu)
+	{
+		const double special = (significand & 0x7fffffffffffffffull)
+			? std::numeric_limits<double>::quiet_NaN()
+			: std::numeric_limits<double>::infinity();
+		return negative ? -special : special;
+	}
+
+	if (significand == 0)
+		return negative ? -0.0 : 0.0;
+
+	const int unbiasedExponent = (exponent == 0 ? 1 : static_cast<int>(exponent)) - 16383;
+	const double converted = std::ldexp(static_cast<double>(significand), unbiasedExponent - 63);
+	return negative ? -converted : converted;
+}
 
 DebugExceptionhandler::DebugExceptionhandler(void)
 {
@@ -168,15 +199,7 @@ void DebugExceptionhandler::LogFPURegisters(Debug &dbg, struct _EXCEPTION_POINTE
     for (unsigned i=0;i<10;i++)
       dbg << Debug::Width(2) << value[i];
 
-    double fpVal;
-
-    // convert from temporary real (10 byte) to double
-    _asm
-    {
-      mov eax,value
-      fld tbyte ptr [eax]
-      fstp qword ptr [fpVal]
-    }
+    const double fpVal = ConvertExtended80ToDouble(value);
 
     dbg << " " << fpVal << "\n";
   }
