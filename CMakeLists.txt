@@ -253,6 +253,11 @@ add_executable(gzh_modern_media_codec_probe
     tests/modern_media/codec_probe.cpp
     "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Source/ModernMedia/ModernAudioCompat.cpp"
 )
+target_include_directories(gzh_modern_media_codec_probe PRIVATE
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngine/Include"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Include"
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/Libraries/Include"
+)
 target_link_libraries(gzh_modern_media_codec_probe PRIVATE gzh_modern_media)
 
 gzh_finalize_legacy_targets()
