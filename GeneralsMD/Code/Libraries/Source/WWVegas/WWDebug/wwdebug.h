@@ -40,6 +40,8 @@
 
 #ifndef WWDEBUG_H
 #define WWDEBUG_H
+
+#include <windows.h>
 				
 // The macro MESSAGE allows user to put:
 // #pragma MESSAGE("Hello world")
@@ -141,11 +143,7 @@ void					WWDebug_DBWin32_Message_Handler( const char * message);
 ** The WWDEBUG_BREAK macro will cause the application to break into
 ** the debugger...
 */
-#ifdef WWDEBUG
-#define WWDEBUG_BREAK							_asm int 0x03
-#else
-#define WWDEBUG_BREAK							_asm int 0x03
-#endif
+#define WWDEBUG_BREAK DebugBreak()
 
 /*
 ** The WWDEBUG_TRIGGER macro can be used to ask the application if 
