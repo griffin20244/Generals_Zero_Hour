@@ -81,12 +81,24 @@ jobs:
             Write-Host "PASS: $project"
           }
 
-      - name: Verify modern media decoders
+      - name: Build and run modern media decoder probe
         shell: pwsh
         run: |
           cmake --build "out/build/vs2022-win32-both-games" --config Debug --target gzh_modern_media_codec_probe --parallel 2
           if ($LASTEXITCODE -ne 0) {
-            throw "Modern media decoder probe failed. Bink 1 and/or WAV IMA-ADPCM decoding is unavailable."
+            throw "Modern media decoder probe failed to compile or link."
+          }
+
+          $vcpkgBin = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed/x86-windows/bin"
+          $vcpkgDebugBin = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed/x86-windows/debug/bin"
+          $env:PATH = "$vcpkgBin;$vcpkgDebugBin;$env:PATH"
+          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-win32-both-games/Debug/gzh_modern_media_codec_probe.exe"
+          if (-not (Test-Path $probe)) {
+            throw "The modern media decoder probe executable was not produced."
+          }
+          & $probe
+          if ($LASTEXITCODE -ne 0) {
+            throw "FFmpeg does not expose the required Bink 1 and WAV IMA-ADPCM decoders at runtime."
           }
 
       - name: Compile targets with MSVC and record every result
@@ -96,8 +108,10 @@ jobs:
           $targets = @(
             "gzh_zh_tools_mangler_mangler",
             "gzh_zh_gameengine_gameengine",
+            "gzh_zh_gameenginedevice_gameenginedevice",
             "gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2",
             "gzh_zh_rts",
+            "gzh_gen_gameenginedevice_gameenginedevice",
             "gzh_gen_rts"
           )
           $failures = 0
