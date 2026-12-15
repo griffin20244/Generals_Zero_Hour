@@ -17,7 +17,6 @@
 
 #if defined(_DEBUG) || defined(_INTERNAL) || defined(IG_DEBUG_STACKTRACE)
 
-#include <DbgHelp.h>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

@@ -57,7 +57,7 @@ using std::filebuf;
 using std::fstream;
 using std::ifstream;
 using std::ofstream;
-#include <imagehlp.h>
+#include <DbgHelp.h>
 #include <io.h>
 #include <limits.h>
 #include <lmcons.h>

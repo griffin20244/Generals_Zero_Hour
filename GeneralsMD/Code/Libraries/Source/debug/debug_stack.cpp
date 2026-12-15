@@ -29,6 +29,15 @@
 #include "_pch.h"
 #include "dbghelp.h"
 
+// The Windows SDK maps StackWalk to StackWalk64 in x64 builds.  This
+// project has its own DebugStackwalk::StackWalk member, so remove that
+// compatibility macro after importing the DbgHelp declarations.
+#ifdef StackWalk
+#undef StackWalk
+#endif
+
+#include <cstdio>
+
 // Definitions to allow run-time linking to the dbghelp.dll functions.
 
 #define DBGHELP(name,ret,par) typedef ret (WINAPI *name##Type) par;
@@ -145,7 +154,7 @@ void DebugStackwalk::Signature::GetSymbol(ULONG_PTR addr, char *buf, unsigned bu
 #if defined(_WIN64)
 	if (!gDbg._SymGetModuleBase64 || !gDbg._SymGetSymFromAddr64 || !gDbg._SymGetLineFromAddr64)
 	{
-		_snprintf_s(buf, bufSize, _TRUNCATE, "%016llx (symbols unavailable)", static_cast<unsigned long long>(addr));
+		std::snprintf(buf, bufSize, "%016llx (symbols unavailable)", static_cast<unsigned long long>(addr));
 		return;
 	}
 #else

@@ -53,9 +53,11 @@
 #include "bittype.h"
 #include "wwdebug.h"
 #include "mutex.h"
-#include <new.h>
+#include <new>
 #include <stdlib.h>
 #include <stddef.h>
+#include <memory>
+#include <limits>
 
 
 
@@ -77,6 +79,8 @@
 template<class T,int BLOCK_SIZE = 64> 
 class ObjectPoolClass
 {
+	static_assert(BLOCK_SIZE > 0, "ObjectPoolClass BLOCK_SIZE must be positive");
+
 public:
 
 	ObjectPoolClass(void);
@@ -91,9 +95,9 @@ public:
 protected:
 
 	T	*		FreeListHead;			
-	uint32 *	BlockListHead;			
-	int		FreeObjectCount;
-	int		TotalObjectCount;
+	void *		BlockListHead;			
+	size_t		FreeObjectCount;
+	size_t		TotalObjectCount;
 	FastCriticalSectionClass ObjectPoolCS;
 
 };
@@ -203,14 +207,14 @@ ObjectPoolClass<T,BLOCK_SIZE>::~ObjectPoolClass(void)
 	WWASSERT(FreeObjectCount == TotalObjectCount);
 
 	// delete all of the blocks we allocated
-	int block_count = 0;
+	size_t block_count = 0;
 	while (BlockListHead != NULL) {
-		uint32 * next_block = *(uint32 **)BlockListHead;
+		void * next_block = *static_cast<void **>(BlockListHead);
 		::operator delete(BlockListHead);
 		BlockListHead = next_block;
-		block_count++;
+		++block_count;
 	}
-	WWASSERT(block_count == TotalObjectCount / BLOCK_SIZE);
+	WWASSERT(block_count == TotalObjectCount / static_cast<size_t>(BLOCK_SIZE));
 }
 
 
@@ -278,27 +282,62 @@ T * ObjectPoolClass<T,BLOCK_SIZE>::Allocate_Object_Memory(void)
 {
 	FastCriticalSectionClass::LockClass lock(ObjectPoolCS);
 
-	if ( FreeListHead == 0 ) {  
+	if ( FreeListHead == 0 ) {
 
-		// No free objects, allocate another block
-		uint32 * tmp_block_head = BlockListHead;
-		BlockListHead = (uint32*)::operator new( sizeof(T) * BLOCK_SIZE + sizeof(uint32 *));
-		// Link this block into the block list
-		*(void **)BlockListHead = tmp_block_head;
+		// Allocate one block plus a pointer-sized block-list link and enough
+		// padding to align every object slot for both T and the free-list link.
+		const size_t block_size = static_cast<size_t>(BLOCK_SIZE);
+		const size_t slot_alignment = (alignof(T) > alignof(void *)) ? alignof(T) : alignof(void *);
+		const size_t minimum_slot_size = (sizeof(T) > sizeof(void *)) ? sizeof(T) : sizeof(void *);
+		const size_t slot_remainder = minimum_slot_size % slot_alignment;
+		const size_t max_size = (std::numeric_limits<size_t>::max)();
+		const size_t slot_padding = slot_remainder ? slot_alignment - slot_remainder : 0;
+		const size_t allocation_padding = slot_alignment - 1;
 
-		// Link the objects in the block into the free object list
-		FreeListHead = (T*)(BlockListHead + 1);
-		for ( int i = 0; i < BLOCK_SIZE; i++ ) {	
-			*(T**)(&(FreeListHead[i])) = &(FreeListHead[i+1]);	// link up the elements
+		if (minimum_slot_size > max_size - slot_padding ||
+			allocation_padding > max_size - sizeof(void *) ||
+			minimum_slot_size + slot_padding >
+				(max_size - sizeof(void *) - allocation_padding) / block_size) {
+			throw std::bad_array_new_length();
 		}
-		*(T**)(&(FreeListHead[BLOCK_SIZE-1])) = 0;				// Mark the end
 
-		FreeObjectCount += BLOCK_SIZE;
-		TotalObjectCount += BLOCK_SIZE;
+		const size_t slot_stride = minimum_slot_size + slot_padding;
+		const size_t object_storage_size = slot_stride * block_size;
+		const size_t allocation_size = sizeof(void *) + allocation_padding + object_storage_size;
+		void * new_block = ::operator new(allocation_size);
+
+		// Link this block into the block list using a native-width pointer.
+		*static_cast<void **>(new_block) = BlockListHead;
+		BlockListHead = new_block;
+
+		// Align the object storage after the pointer-sized block header.
+		void * object_storage = static_cast<char *>(new_block) + sizeof(void *);
+		size_t available_space = allocation_size - sizeof(void *);
+		void * aligned_storage = std::align(slot_alignment, object_storage_size,
+			object_storage, available_space);
+		if (aligned_storage == NULL) {
+			BlockListHead = *static_cast<void **>(new_block);
+			::operator delete(new_block);
+			throw std::bad_alloc();
+		}
+
+		// Build the intrusive free list at the start of each slot.  Slots are
+		// at least pointer-sized, so small T types are safe as well.
+		char * slots = static_cast<char *>(aligned_storage);
+		for (size_t i = 0; i < block_size; ++i) {
+			void * next_slot = (i + 1 < block_size)
+				? static_cast<void *>(slots + (i + 1) * slot_stride)
+				: NULL;
+			*reinterpret_cast<void **>(slots + i * slot_stride) = next_slot;
+		}
+		FreeListHead = static_cast<T *>(aligned_storage);
+
+		FreeObjectCount += block_size;
+		TotalObjectCount += block_size;
 	}
 
 	T * obj = FreeListHead;						// Get the next free object
-	FreeListHead = *(T**)(FreeListHead);	// Bump the Head
+	FreeListHead = static_cast<T *>(*reinterpret_cast<void **>(FreeListHead));	// Bump the Head
 	FreeObjectCount--;
 
 	return obj;										
@@ -323,7 +362,7 @@ void ObjectPoolClass<T,BLOCK_SIZE>::Free_Object_Memory(T * obj)
 	FastCriticalSectionClass::LockClass lock(ObjectPoolCS);
 
 	WWASSERT(obj != NULL);
-	*(T**)(obj) = FreeListHead;		// Link to the Head
+	*reinterpret_cast<void **>(obj) = FreeListHead;		// Link to the Head
 	FreeListHead = obj;					// Set the Head
 	FreeObjectCount++;
 }
@@ -344,8 +383,10 @@ void ObjectPoolClass<T,BLOCK_SIZE>::Free_Object_Memory(T * obj)
 template<class T, int BLOCK_SIZE>
 void * AutoPoolClass<T,BLOCK_SIZE>::operator new( size_t size ) 
 {
-	WWASSERT(size == sizeof(T));
-	return (void *)(Allocator.Allocate_Object_Memory());
+	if (size != sizeof(T)) {
+		throw std::bad_alloc();
+	}
+	return static_cast<void *>(Allocator.Allocate_Object_Memory());
 }
 
 
