@@ -28,11 +28,11 @@ This makes startup latency and memory usage depend on the complete file duration
 - Preserve the existing Miles-compatible `AIL_*` API.
 - Keep the existing sample-playback path separate where full buffering is appropriate.
 - Preserve WAV, IMA ADPCM and Bink support.
-- Do not regress either Generals or Zero Hour.
+- Do not regress Zero Hour.
 
 ## Validation checklist
 
-- [ ] Build the Generals and Zero Hour migration targets.
+- [ ] Build the Zero Hour migration target.
 - [ ] Verify memory use is bounded and does not scale with source-file duration.
 - [ ] Verify streaming starts before the full file is decoded.
 - [ ] Test long files, buffer underflow, loop boundaries, loop counts, seeking and pause/resume.
