@@ -22,8 +22,14 @@
 #include "thread.h"
 #include "mpu.h"
 #pragma warning (disable : 4201)	// Nonstandard extension - nameless struct
-#include <windows.h>
 #include "systimer.h"
+
+#if defined(_MSC_VER)
+#include <intrin.h>
+#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+#include <cpuid.h>
+#include <x86intrin.h>
+#endif
 
 #ifdef _UNIX
 # include <time.h>  // for time(), localtime() and timezone variable.
@@ -123,48 +129,47 @@ const char* CPUDetectClass::Get_Processor_Manufacturer_Name()
 	return ManufacturerNames[ProcessorManufacturer];
 }
 
-#define ASM_RDTSC _asm _emit 0x0f _asm _emit 0x31
-
-static unsigned Calculate_Processor_Speed(__int64& ticks_per_second)
+static unsigned long long ReadProcessorTimestamp()
 {
-	struct {
-		unsigned timer0_h;
-		unsigned timer0_l;
-		unsigned timer1_h;
-		unsigned timer1_l;
-	} Time;
-
-#ifdef WIN32
-   __asm {
-      ASM_RDTSC;
-      mov Time.timer0_h, eax
-      mov Time.timer0_l, edx
-   }
-#elif defined(_UNIX)
-      __asm__("rdtsc");
-      __asm__("mov %eax, __Time.timer1_h");
-      __asm__("mov %edx, __Time.timer1_l");
+#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
+	return __rdtsc();
+#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+	return __rdtsc();
+#else
+	return 0;
 #endif
+}
 
-	unsigned start=TIMEGETTIME();
-	unsigned elapsed;
-	while ((elapsed=TIMEGETTIME()-start)<200) {
-#ifdef WIN32
-      __asm {
-         ASM_RDTSC;
-         mov Time.timer1_h, eax
-         mov Time.timer1_l, edx
-      }
-#elif defined(_UNIX)
-      __asm__ ("rdtsc");
-      __asm__("mov %eax, __Time.timer1_h");
-      __asm__("mov %edx, __Time.timer1_l");
-#endif
+static unsigned Calculate_Processor_Speed(sint64& ticks_per_second)
+{
+	const unsigned long long start_ticks = ReadProcessorTimestamp();
+	if (start_ticks == 0)
+	{
+		ticks_per_second = 0;
+		return 0;
 	}
 
-	__int64 t=*(__int64*)&Time.timer1_h-*(__int64*)&Time.timer0_h;
-	ticks_per_second=(__int64)((1000.0/(double)elapsed)*(double)t);	// Ticks per second
-	return unsigned((double)t/(double)(elapsed*1000));
+	const unsigned start_time = TIMEGETTIME();
+	unsigned elapsed = 0;
+	unsigned long long end_ticks = start_ticks;
+
+	do
+	{
+		elapsed = TIMEGETTIME() - start_time;
+		end_ticks = ReadProcessorTimestamp();
+	} while (elapsed < 200);
+
+	const unsigned long long measured_ticks = end_ticks - start_ticks;
+	if (elapsed == 0 || measured_ticks == 0)
+	{
+		ticks_per_second = 0;
+		return 0;
+	}
+
+	ticks_per_second = static_cast<sint64>(
+		(1000.0 / static_cast<double>(elapsed)) * static_cast<double>(measured_ticks));
+	return static_cast<unsigned>(
+		static_cast<double>(measured_ticks) / (static_cast<double>(elapsed) * 1000.0));
 }
 
 void CPUDetectClass::Init_Processor_Speed()
@@ -820,54 +825,18 @@ void CPUDetectClass::Init_Processor_String()
 
 void CPUDetectClass::Init_CPUID_Instruction()
 {
-	unsigned long cpuid_available=0;
-
-   // The pushfd/popfd commands are done using emits
-   // because CodeWarrior seems to have problems with
-   // the command (huh?)
-
-#ifdef WIN32
-   __asm
-   {
-      mov cpuid_available, 0	// clear flag
-      push ebx
-      pushfd
-      pop eax
-      mov ebx, eax
-      xor eax, 0x00200000
-      push eax
-      popfd
-      pushfd
-      pop eax
-      xor eax, ebx
-      je done
-      mov cpuid_available, 1
-   done:
-      push ebx
-      popfd
-      pop ebx
-   }
-#elif defined(_UNIX)
-     __asm__(" mov $0, __cpuid_available");  // clear flag
-     __asm__(" push %ebx");
-     __asm__(" pushfd");
-     __asm__(" pop %eax");
-     __asm__(" mov %eax, %ebx");
-     __asm__(" xor 0x00200000, %eax");
-     __asm__(" push %eax");
-     __asm__(" popfd");
-     __asm__(" pushfd");
-     __asm__(" pop %eax");
-     __asm__(" xor %ebx, %eax");
-     __asm__(" je done");
-     __asm__(" mov $1, __cpuid_available");
-     goto done;  // just to shut the compiler up
-   done:
-     __asm__(" push %ebx");
-     __asm__(" popfd");
-     __asm__(" pop %ebx");
+#if defined(_M_X64) || defined(__x86_64__)
+	// CPUID is architectural and always available in 64-bit x86 mode.
+	HasCPUIDInstruction = true;
+#elif defined(_MSC_VER) && defined(_M_IX86)
+	int registers[4] = { 0, 0, 0, 0 };
+	__cpuid(registers, 0);
+	HasCPUIDInstruction = registers[0] > 0;
+#elif defined(__GNUC__) && defined(__i386__)
+	HasCPUIDInstruction = (__get_cpuid_max(0, 0) > 0);
+#else
+	HasCPUIDInstruction = false;
 #endif
-	HasCPUIDInstruction=!!cpuid_available;
 }
 
 void CPUDetectClass::Init_Processor_Features()
@@ -941,44 +910,25 @@ bool CPUDetectClass::CPUID(
 {
 	if (!Has_CPUID_Instruction()) return false;	// Most processors since 486 have CPUID...
 
-	unsigned u_eax;
-	unsigned u_ebx;
-	unsigned u_ecx;
-	unsigned u_edx;
 
-#ifdef WIN32
-   __asm
-   {
-      pushad
-      mov	eax, [cpuid_type]
-      xor	ebx, ebx
-      xor	ecx, ecx
-      xor	edx, edx
-      cpuid
-      mov	[u_eax], eax
-      mov	[u_ebx], ebx
-      mov	[u_ecx], ecx
-      mov	[u_edx], edx
-      popad
-   }
-#elif defined(_UNIX)
-   __asm__("pusha");
-   __asm__("mov	__cpuid_type, %eax");
-   __asm__("xor	%ebx, %ebx");
-   __asm__("xor	%ecx, %ecx");
-   __asm__("xor	%edx, %edx");
-   __asm__("cpuid");
-   __asm__("mov	%eax, __u_eax");
-   __asm__("mov	%ebx, __u_ebx");
-   __asm__("mov	%ecx, __u_ecx");
-   __asm__("mov	%edx, __u_edx");
-   __asm__("popa");
+#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
+	int registers[4] = { 0, 0, 0, 0 };
+	__cpuid(registers, static_cast<int>(cpuid_type));
+	u_eax_ = static_cast<unsigned>(registers[0]);
+	u_ebx_ = static_cast<unsigned>(registers[1]);
+	u_ecx_ = static_cast<unsigned>(registers[2]);
+	u_edx_ = static_cast<unsigned>(registers[3]);
+#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+	unsigned int eax = 0, ebx = 0, ecx = 0, edx = 0;
+	if (!__get_cpuid(cpuid_type, &eax, &ebx, &ecx, &edx))
+		return false;
+	u_eax_ = eax;
+	u_ebx_ = ebx;
+	u_ecx_ = ecx;
+	u_edx_ = edx;
+#else
+	return false;
 #endif
-
-	u_eax_=u_eax;
-	u_ebx_=u_ebx;
-	u_ecx_=u_ecx;
-	u_edx_=u_edx;
 
 	return true;
 }
@@ -1068,7 +1018,7 @@ void CPUDetectClass::Init_Processor_Log()
 	}
 
 	if (CPUDetectClass::Get_L1_Instruction_Trace_Cache_Size()) {
-		SYSLOG(("L1 Instruction Trace Cache: %d way set associative, %dk µOPs\r\n",
+		SYSLOG(("L1 Instruction Trace Cache: %d way set associative, %dk ÂµOPs\r\n",
 			CPUDetectClass::Get_L1_Instruction_Cache_Set_Associative(),
 			CPUDetectClass::Get_L1_Instruction_Cache_Size()/1024));
 	}
