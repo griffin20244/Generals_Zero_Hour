@@ -152,11 +152,20 @@ jobs:
             "gzh_zh_gameengine_gameengine",
             "gzh_zh_gameenginedevice_gameenginedevice",
             "gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2",
+            "gzh_zh_libraries_source_wwvegas_wwlib_wwlib",
+            "gzh_zh_libraries_source_wwvegas_wwdebug_wwdebug",
+            "gzh_zh_libraries_source_wwvegas_wwmath_wwmath",
+            "gzh_zh_libraries_source_debug_debug",
+            "gzh_zh_libraries_source_profile_profile",
             "gzh_zh_rts",
             "gzh_gen_tools_mangler_mangler",
             "gzh_gen_gameengine_gameengine",
             "gzh_gen_gameenginedevice_gameenginedevice",
             "gzh_gen_libraries_source_wwvegas_ww3d2_ww3d2",
+            "gzh_gen_libraries_source_wwvegas_wwlib_wwlib",
+            "gzh_gen_libraries_source_wwvegas_wwdebug_wwdebug",
+            "gzh_gen_libraries_source_wwvegas_wwmath_wwmath",
+            "gzh_gen_libraries_source_debug_debug",
             "gzh_gen_rts"
           )
           $failures = 0
