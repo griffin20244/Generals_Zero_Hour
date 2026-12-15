@@ -22,7 +22,7 @@
 // $Revision: #4 $
 // $DateTime: 2003/08/14 13:43:29 $
 //
-// ©2003 Electronic Arts
+// Â©2003 Electronic Arts
 //
 // Function level profiling
 //////////////////////////////////////////////////////////////////////////////
@@ -32,99 +32,20 @@
 
 #ifdef HAS_PROFILE
 
-// TLS index (-1 if not yet initialized)
-static int TLSIndex=-1;
-
 // our own fast critical section
 static ProfileFastCS cs;
 
-// Unfortunately VC 6 doesn't support _pleave (or _pexit) so
-// we have to come up with our own type of implementation here...
-static void __declspec(naked) _pleave(void)
+// The original entry/leave hooks were implemented with x86 naked functions
+// and direct stack patching. They are intentionally inert on this portable
+// implementation; normal frame-based profiling remains available.
+extern "C" void __cdecl _pleave(void)
 {
-  ProfileFuncLevelTracer *p;
-  unsigned curESP,leaveAddr;
-
-  _asm
-  {
-    push ebp        // this will be overwritten down there...
-    push ebp        // setup standard stack frame
-    push eax
-    mov  ebp,esp
-    mov  eax,esp
-    sub  esp,3*4    // 3 local DWord vars
-    pushad
-    mov  [curESP],eax
-  }
-
-  curESP+=8;
-  p=(ProfileFuncLevelTracer *)TlsGetValue(TLSIndex);
-  leaveAddr=p->Leave(curESP);
-  *(unsigned *)(curESP)=leaveAddr;
-
-  _asm
-  {
-    popad
-    add  esp,3*4    // must match sub esp above
-    pop  eax
-    pop  ebp
-    ret
-  }
 }
 
-extern "C" void __declspec(naked) _cdecl _penter(void)
+extern "C" void __cdecl _penter(void)
 {
-  unsigned callerFunc,ESPonReturn,callerRet;
-  ProfileFuncLevelTracer *p;
-
-  _asm 
-  {
-    push ebp
-    push eax
-    mov  ebp,esp
-    mov  eax,esp
-    sub  esp,4*4      // 4 local DWord vars
-    pushad
-
-    // calc return address
-    add  eax,4+4      // account for push ebp and push eax
-    mov  ebx,[eax]    // grab return address
-    mov  [callerFunc],ebx
-
-    // get some more stuff
-    add  eax,4
-    mov  [ESPonReturn],eax
-    mov  ebx,[eax]
-    mov  [callerRet],ebx
-
-    // jam in our exit code
-    mov  dword ptr [eax],offset _pleave
-  }
-
-  // do we need a new stack tracer?
-  if (TLSIndex==-1)
-    TLSIndex=TlsAlloc();
-  p=(ProfileFuncLevelTracer *)TlsGetValue(TLSIndex);
-  if (!p)
-  {
-    p=(ProfileFuncLevelTracer *)ProfileAllocMemory(sizeof(ProfileFuncLevelTracer));
-    new (p) ProfileFuncLevelTracer;
-    TlsSetValue(TLSIndex,p);
-  }
-
-  // enter function
-  p->Enter(callerFunc-5,ESPonReturn,callerRet);
-
-  // cleanup
-  _asm
-  {
-    popad
-    add  esp,4*4      // must match sub esp above
-    pop  eax
-    pop  ebp
-    ret
-  }
 }
+
 
 ProfileFuncLevelTracer *ProfileFuncLevelTracer::head=NULL;
 bool ProfileFuncLevelTracer::shuttingDown=false;
