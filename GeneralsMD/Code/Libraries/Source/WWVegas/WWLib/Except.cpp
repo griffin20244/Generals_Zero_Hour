@@ -490,6 +490,10 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	** If symbols are available, print out the exception eip address and the name of the
 	** function it represents.
 	*/
+#if defined(_WIN64)
+	sprintf(scrap, "Exception occurred at RIP %016llX (legacy 32-bit symbol lookup skipped)\r\n",
+		static_cast<unsigned long long>(context->Rip));
+#else
 	memset(symptr, 0, sizeof (IMAGEHLP_SYMBOL));
 	symptr->SizeOfStruct = sizeof (IMAGEHLP_SYMBOL);
 	symptr->MaxNameLength = 256-sizeof (IMAGEHLP_SYMBOL);
@@ -509,7 +513,7 @@ void Dump_Exception_Info(EXCEPTION_POINTERS *e_info)
 	} else {
 		DebugString ("Exception Handler: context->Eip is bad code pointer\n");
 	}
-
+#endif
 	Add_Txt (scrap);
 
 	/*
