@@ -62,62 +62,18 @@ void GetPrecisionTimerTicksPerSec(Int64* t)
 //-------------------------------------------------------------------------------------------------
 void InitPrecisionTimer()
 {
-#ifdef USE_QPF
-	QueryPerformanceFrequency((LARGE_INTEGER*)&s_ticksPerSec);
-#else
-	// Init the precision timers
-	Int64 totalTime = 0;
-	Int64	TotalTicks = 0;
-	static int TESTS = 5;
-	
-	for (int i = 0; i < TESTS; ++i) 
+	LARGE_INTEGER frequency;
+	if (!QueryPerformanceFrequency(&frequency) || frequency.QuadPart <= 0)
 	{
-		int        TimeStart;
-		int        TimeStop;
-		Int64		   StartTicks;
-		Int64		   EndTicks;
-
-		TimeStart = timeGetTime();
-		GetPrecisionTimer(&StartTicks);
-		for(;;)
-		{
-			TimeStop = timeGetTime();
-			if ((TimeStop - TimeStart) > 1000)
-			{
-				GetPrecisionTimer(&EndTicks);
-				break;
-			}
-		}
-
-		TotalTicks += (EndTicks - StartTicks);
-
-		totalTime += (TimeStop - TimeStart);
+		s_ticksPerSec = 0;
+		s_ticksPerMSec = 0.0;
+		s_ticksPerUSec = 0.0;
+		return;
 	}
 
-	s_ticksPerMSec = 1.0 * TotalTicks / totalTime;
-	s_ticksPerSec = s_ticksPerMSec * 1000.0f;
-#endif
-	s_ticksPerMSec = s_ticksPerSec / 1000.0f;
-	s_ticksPerUSec = s_ticksPerSec / 1000000.0f;
-
-#ifdef NOT_IN_USE
-	Int64 bogus[8];
-	GetPrecisionTimer(&start);
-	for (Int ii = 0; ii < ITERS; ++ii)
-	{
-		GetPrecisionTimer(&bogus[0]);
-		GetPrecisionTimer(&bogus[1]);
-		GetPrecisionTimer(&bogus[2]);
-		GetPrecisionTimer(&bogus[3]);
-		GetPrecisionTimer(&bogus[4]);
-		GetPrecisionTimer(&bogus[5]);
-		GetPrecisionTimer(&bogus[6]);
-		GetPrecisionTimer(&bogus[7]);
-	}
-	TheTicksToGetTicks = (bogus[7] - start) / (ITERS*8);
-	DEBUG_LOG(("TheTicksToGetTicks is %d (%f usec)\n",(int)TheTicksToGetTicks,TheTicksToGetTicks/s_ticksPerUSec));
-#endif
-
+	s_ticksPerSec = frequency.QuadPart;
+	s_ticksPerMSec = static_cast<double>(s_ticksPerSec) / 1000.0;
+	s_ticksPerUSec = static_cast<double>(s_ticksPerSec) / 1000000.0;
 }
 #endif // defined(PERF_TIMERS) || defined(DUMP_PERF_STATS)
 
