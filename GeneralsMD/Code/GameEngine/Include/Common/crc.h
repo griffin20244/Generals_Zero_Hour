@@ -85,25 +85,12 @@ public:
     }
     */
 
-    // ASM version, verified by comparing resulting data with C++ version data
-    unsigned *crcPtr=&crc;
-    _asm
+    const UnsignedByte *bytes = static_cast<const UnsignedByte *>(buf);
+    for (Int index = 0; index < len; ++index)
     {
-      mov esi,[buf]
-      mov ecx,[len]
-      dec ecx
-      mov edi,[crcPtr]
-      mov ebx,dword ptr [edi]
-      xor eax,eax
-    lp:
-      mov al,byte ptr [esi]
-      shl ebx,1
-      inc esi
-      adc ebx,eax
-      dec ecx
-      jns lp
-      mov dword ptr [edi],ebx
-    };
+      const UnsignedInt carry = (crc & 0x80000000u) ? 1u : 0u;
+      crc = (crc << 1) + static_cast<UnsignedInt>(bytes[index]) + carry;
+    }
   }
 
   /// Clears the CRC to 0
