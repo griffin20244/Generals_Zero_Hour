@@ -313,23 +313,12 @@ WWINLINE void Lock_Mem_Log_Mutex(void)
 
 #if MEMLOG_USE_FASTCRITICALSECTION
 
-	volatile unsigned& nFlag=_MemLogSemaphore;
-
-	#define ts_lock _emit 0xF0
-	assert(((unsigned)&nFlag % 4) == 0);
-
-	__asm mov ebx, [nFlag]
-	__asm ts_lock
-	__asm bts dword ptr [ebx], 0
-	__asm jc The_Bit_Was_Previously_Set_So_Try_Again
-	return;
-
-	The_Bit_Was_Previously_Set_So_Try_Again:
-	ThreadClass::Switch_Thread();
-	__asm mov ebx, [nFlag]
-	__asm ts_lock
-	__asm bts dword ptr [ebx], 0
-	__asm jc  The_Bit_Was_Previously_Set_So_Try_Again
+	volatile LONG * semaphore = reinterpret_cast<volatile LONG *>(&_MemLogSemaphore);
+	assert((reinterpret_cast<uintptr_t>(semaphore) % sizeof(LONG)) == 0);
+	while (InterlockedCompareExchange(semaphore, 1, 0) != 0)
+	{
+		ThreadClass::Switch_Thread();
+	}
 
 #endif
 }
@@ -355,7 +344,7 @@ WWINLINE void Unlock_Mem_Log_Mutex(void)
 #endif
 
 #if MEMLOG_USE_FASTCRITICALSECTION
-	_MemLogSemaphore = 0;
+	InterlockedExchange(reinterpret_cast<volatile LONG *>(&_MemLogSemaphore), 0);
 #endif
 }
 
