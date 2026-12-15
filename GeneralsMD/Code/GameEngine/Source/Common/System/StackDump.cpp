@@ -1,5 +1,5 @@
 /*
-**	Command & Conquer Generals Zero Hour(tm)
+**	Command & Conquer Generals(tm) / Zero Hour(tm)
 **	Copyright 2025 Electronic Arts Inc.
 **
 **	This program is free software: you can redistribute it and/or modify
@@ -9,628 +9,533 @@
 **
 **	This program is distributed in the hope that it will be useful,
 **	but WITHOUT ANY WARRANTY; without even the implied warranty of
-**	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+**	MERCHANTIBILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 **	GNU General Public License for more details.
-**
-**	You should have received a copy of the GNU General Public License
-**	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-////////////////////////////////////////////////////////////////////////////////
-//																																						//
-//  (c) 2001-2003 Electronic Arts Inc.																				//
-//																																						//
-////////////////////////////////////////////////////////////////////////////////
-
-#include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
+#include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
 
 #if defined(_DEBUG) || defined(_INTERNAL) || defined(IG_DEBUG_STACKTRACE)
 
-#pragma pack(push, 8)
+#include <DbgHelp.h>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
+#pragma pack(push, 8)
 #pragma comment(linker, "/defaultlib:Dbghelp.lib")
 
 #include "Common/StackDump.h"
 #include "Common/Debug.h"
 
+// DbgHelp's stack and symbol APIs use 64-bit addresses on every architecture.
+// The project is now built for AMD64, so never route an instruction pointer,
+// stack pointer, or symbol address through DWORD/LONG.
+static Bool gsInit = FALSE;
 
-//*****************************************************************************
-//	Prototypes
-//*****************************************************************************
-BOOL InitSymbolInfo(void);
-void UninitSymbolInfo(void);
-void MakeStackTrace(DWORD myeip,DWORD myesp,DWORD myebp, int skipFrames, void (*callback)(const char*));
-void GetFunctionDetails(void *pointer, char*name, char*filename, unsigned int* linenumber, unsigned int* address);
-void WriteStackLine(void*address, void (*callback)(const char*));
+static BOOL InitSymbolInfo(void);
+static void UninitSymbolInfo(void);
+static void MakeStackTrace(const CONTEXT* context, unsigned int skipFrames,
+                           void (*callback)(const char*));
+static void WriteStackLine(void* address, void (*callback)(const char*));
 
-//*****************************************************************************
-//	Mis-named globals :-)
-//*****************************************************************************
-static CONTEXT gsContext;
-static Bool gsInit=FALSE;
-
-BOOL (__stdcall *gsSymGetLineFromAddr)(
-		IN  HANDLE                  hProcess,
-		IN  DWORD                   dwAddr,
-		OUT PDWORD                  pdwDisplacement,
-		OUT PIMAGEHLP_LINE          Line
-			);
-
-
-//*****************************************************************************
-//*****************************************************************************
-void StackDumpDefaultHandler(const char*line)
+void StackDumpDefaultHandler(const char* line)
 {
-	DEBUG_LOG((line));
-}
-
-
-//*****************************************************************************
-//*****************************************************************************
-void StackDump(void (*callback)(const char*))
-{
-	if (callback == NULL) 
-	{
-		callback = StackDumpDefaultHandler;
-	}
-
-	InitSymbolInfo();
-
-	DWORD myeip,myesp,myebp;
-
-_asm
-{
-MYEIP1:
- mov eax, MYEIP1
- mov dword ptr [myeip] , eax
- mov eax, esp
- mov dword ptr [myesp] , eax
- mov eax, ebp
- mov dword ptr [myebp] , eax
-}
-
-
-	MakeStackTrace(myeip,myesp,myebp, 2, callback);
-}
-
-
-//*****************************************************************************
-//*****************************************************************************
-void StackDumpFromContext(DWORD eip,DWORD esp,DWORD ebp, void (*callback)(const char*))
-{
-	if (callback == NULL) 
-	{
-		callback = StackDumpDefaultHandler;
-	}
-
-	InitSymbolInfo();
-
-	MakeStackTrace(eip,esp,ebp, 0,  callback);
-}
-
-
-//*****************************************************************************
-//*****************************************************************************
-BOOL InitSymbolInfo()
-{
-	if (gsInit == TRUE) 
-		return TRUE;
-
-	gsInit = TRUE;
-
-	atexit(UninitSymbolInfo);
-
-	// See if we have the line from address function
-	// We use GetProcAddress to stop link failures at dll loadup
-	HINSTANCE hInstDebugHlp = GetModuleHandle("dbghelp.dll");
-
-	gsSymGetLineFromAddr = (BOOL (__stdcall *)(	IN  HANDLE,IN  DWORD,OUT PDWORD,OUT PIMAGEHLP_LINE))
-							GetProcAddress(hInstDebugHlp , "SymGetLineFromAddr");
-
-	char pathname[_MAX_PATH+1];
-	char drive[10];
-	char directory[_MAX_PATH+1];
-	HANDLE process;
-
-
-	::SymSetOptions(SYMOPT_DEFERRED_LOADS | SYMOPT_UNDNAME | SYMOPT_LOAD_LINES | SYMOPT_OMAP_FIND_NEAREST);
-
-	process = GetCurrentProcess();
-
-	//Get the apps name
-	::GetModuleFileName(NULL, pathname, _MAX_PATH);
-
-	// turn it into a search path
-	_splitpath(pathname, drive, directory, NULL, NULL);
-	sprintf(pathname, "%s:\\%s", drive, directory);
-
-	// append the current directory to build a search path for SymInit
-	::lstrcat(pathname, ";.;");
-
-	if(::SymInitialize(process, pathname, FALSE))
-	{
-		// regenerate the name of the app
-		::GetModuleFileName(NULL, pathname, _MAX_PATH);
-		if(::SymLoadModule(process, NULL, pathname, NULL, 0, 0))
-		{
-				//Load any other relevant modules (ie dlls) here
-				return TRUE;
-		}
-		::SymCleanup(process);
-	}
-
-	return(FALSE);
-}
-
-
-//*****************************************************************************
-//*****************************************************************************
-void UninitSymbolInfo(void)
-{
-	if (gsInit == FALSE)
-	{
-		return;
-	}
-
-	gsInit = FALSE;
-
-	::SymCleanup(GetCurrentProcess());
-}
-
-
-
-//*****************************************************************************
-//*****************************************************************************
-void MakeStackTrace(DWORD myeip,DWORD myesp,DWORD myebp, int skipFrames, void (*callback)(const char*))
-{
-STACKFRAME      stack_frame;
-BOOL            b_ret = TRUE;
-
-HANDLE thread = GetCurrentThread();
-HANDLE process = GetCurrentProcess();
-
-memset(&gsContext, 0, sizeof(CONTEXT));
-gsContext.ContextFlags = CONTEXT_FULL;
-
-memset(&stack_frame, 0, sizeof(STACKFRAME));
-stack_frame.AddrPC.Mode = AddrModeFlat;
-stack_frame.AddrPC.Offset = myeip;
-stack_frame.AddrStack.Mode = AddrModeFlat;
-stack_frame.AddrStack.Offset = myesp;
-stack_frame.AddrFrame.Mode = AddrModeFlat;
-stack_frame.AddrFrame.Offset = myebp;
-{
-/*
-    if(GetThreadContext(thread, &gsContext))
+    if (line != NULL)
     {
-        memset(&stack_frame, 0, sizeof(STACKFRAME));
-        stack_frame.AddrPC.Mode = AddrModeFlat;
-        stack_frame.AddrPC.Offset = gsContext.Eip;
-        stack_frame.AddrStack.Mode = AddrModeFlat;
-        stack_frame.AddrStack.Offset = gsContext.Esp;
-        stack_frame.AddrFrame.Mode = AddrModeFlat;
-        stack_frame.AddrFrame.Offset = gsContext.Ebp;
-*/
-
-		//{
-			callback("Call Stack\n**********\n");
-
-			// Skip some ?
-			unsigned int skip = skipFrames;
-			while (b_ret&&skip)
-			{
-					b_ret = StackWalk(      IMAGE_FILE_MACHINE_I386,
-											process,
-											thread,
-											&stack_frame,
-											NULL, //&gsContext,
-											NULL,
-											SymFunctionTableAccess,
-											SymGetModuleBase,
-											NULL);
-					skip--;
-			}
-
-			skip = 30;
-			while(b_ret&&skip)
-			{
-
-					b_ret = StackWalk(      IMAGE_FILE_MACHINE_I386,
-											process,
-											thread,
-											&stack_frame,
-											NULL, //&gsContext,
-											NULL,
-											SymFunctionTableAccess,
-											SymGetModuleBase,
-											NULL);
-					
-
-					
-					if (b_ret) WriteStackLine((void *) stack_frame.AddrPC.Offset, callback);
-					skip--;
-			}
-	}
-}
-
-
-//*****************************************************************************
-//*****************************************************************************
-void GetFunctionDetails(void *pointer, char*name, char*filename, unsigned int* linenumber, unsigned int* address)
-{
-	InitSymbolInfo();
-	if (name)
-	{
-		strcpy(name, "<Unknown>");
-	}
-	if (filename)
-	{
-		strcpy(filename, "<Unknown>");
-	}
-	if (linenumber)
-	{
-		*linenumber = 0xFFFFFFFF;
-	}
-	if (address)
-	{
-		*address = 0xFFFFFFFF;
-	}
-
-	ULONG displacement = 0;
-
-    HANDLE process = ::GetCurrentProcess();
-
-    char symbol_buffer[512 + sizeof(IMAGEHLP_SYMBOL)];
-    memset(symbol_buffer, 0, sizeof(symbol_buffer));
-
-    PIMAGEHLP_SYMBOL psymbol = (PIMAGEHLP_SYMBOL)symbol_buffer;
-    psymbol->SizeOfStruct = sizeof(symbol_buffer);
-    psymbol->MaxNameLength = 512;
-
-    if (SymGetSymFromAddr(process, (DWORD) pointer, &displacement, psymbol))
-    {
-		if (name)
-		{
-			strcpy(name, psymbol->Name);
-			strcat(name, "();");
-		}
-
-		// Get line now
-		if (gsSymGetLineFromAddr)
-		{
-			// Unsupported for win95/98 at least with my current dbghelp.dll
-
-			IMAGEHLP_LINE line;
-			memset(&line,0,sizeof(line));
-			line.SizeOfStruct = sizeof(line);
-
-		
-			if (gsSymGetLineFromAddr(process, (DWORD) pointer, &displacement, &line))
-			{
-				if (filename)
-				{
-					strcpy(filename, line.FileName);
-				}
-				if (linenumber)
-				{
-					*linenumber = (unsigned int)line.LineNumber;
-				}
-				if (address)
-				{
-					*address = (unsigned int)line.Address;
-				}
-			} 					
-		}
+        DEBUG_LOG((line));
     }
 }
 
-
-//*****************************************************************************
-// Gets last x addresses from the stack
-//*****************************************************************************
-void FillStackAddresses(void**addresses, unsigned int count, unsigned int skip)
+static BOOL InitSymbolInfo(void)
 {
-	InitSymbolInfo();
-
-	STACKFRAME	stack_frame;
-
-	
-	HANDLE thread = GetCurrentThread();
-	HANDLE process = GetCurrentProcess();
-
-    memset(&gsContext, 0, sizeof(CONTEXT));
-    gsContext.ContextFlags = CONTEXT_FULL;
-
-	DWORD myeip,myesp,myebp;
-_asm
-{
-MYEIP2:
- mov eax, MYEIP2
- mov dword ptr [myeip] , eax
- mov eax, esp
- mov dword ptr [myesp] , eax
- mov eax, ebp
- mov dword ptr [myebp] , eax
- xor eax,eax
-}
-memset(&stack_frame, 0, sizeof(STACKFRAME));
-stack_frame.AddrPC.Mode = AddrModeFlat;
-stack_frame.AddrPC.Offset = myeip;
-stack_frame.AddrStack.Mode = AddrModeFlat;
-stack_frame.AddrStack.Offset = myesp;
-stack_frame.AddrFrame.Mode = AddrModeFlat;
-stack_frame.AddrFrame.Offset = myebp;
-
-{
-/*
-    if(GetThreadContext(thread, &gsContext))
+    if (gsInit == TRUE)
     {
-        memset(&stack_frame, 0, sizeof(STACKFRAME));
-        stack_frame.AddrPC.Mode = AddrModeFlat;
-        stack_frame.AddrPC.Offset = gsContext.Eip;
-        stack_frame.AddrStack.Mode = AddrModeFlat;
-        stack_frame.AddrStack.Offset = gsContext.Esp;
-        stack_frame.AddrFrame.Mode = AddrModeFlat;
-        stack_frame.AddrFrame.Offset = gsContext.Ebp;
-*/
+        return TRUE;
+    }
 
-		Bool stillgoing = TRUE;
-//	unsigned int cd = count;
+    HANDLE process = GetCurrentProcess();
+    SymSetOptions(SymGetOptions() | SYMOPT_DEFERRED_LOADS |
+                  SYMOPT_UNDNAME | SYMOPT_LOAD_LINES |
+                  SYMOPT_OMAP_FIND_NEAREST);
 
-		// Skip some?
-		while (stillgoing&&skip)
-		{
-			stillgoing = StackWalk(IMAGE_FILE_MACHINE_I386,
-								process,
-								thread,
-								&stack_frame,
-								NULL,	//&gsContext,
-								NULL,
-								SymFunctionTableAccess,
-								SymGetModuleBase,
-								NULL) != 0;
-			skip--;
-		}
+    // Invading the process lets DbgHelp discover the executable and loaded
+    // modules using their real 64-bit image bases.
+    if (!SymInitialize(process, NULL, TRUE))
+    {
+        return FALSE;
+    }
 
-		while(stillgoing&&count)
-		{
-			stillgoing = StackWalk(IMAGE_FILE_MACHINE_I386,
-								process,
-								thread,
-								&stack_frame,
-								NULL, //&gsContext,
-								NULL,
-								SymFunctionTableAccess,
-								SymGetModuleBase,
-								NULL) != 0;
-			if (stillgoing)
-			{
-				*addresses  = (void*)stack_frame.AddrPC.Offset;				
-				addresses++;
-				count--;
-			}
-		}
-
-		// Fill remainder
-		while (count)
-		{
-			*addresses = NULL;
-			addresses++;
-			count--;
-		}
-
-	}
-/*
-	else
-	{
-		memset(addresses,NULL,count*sizeof(void*));
-	}
-*/	
+    gsInit = TRUE;
+    atexit(UninitSymbolInfo);
+    return TRUE;
 }
 
-
-
-//*****************************************************************************
-// Do full stack dump using an address array
-//*****************************************************************************
-void StackDumpFromAddresses(void**addresses, unsigned int count, void (*callback)(const char *))
+static void UninitSymbolInfo(void)
 {
-	if (callback == NULL) 
-	{
-		callback = StackDumpDefaultHandler;
-	}
-
-	InitSymbolInfo();
-
-	while ((count--) && (*addresses!=NULL))
-	{
-		WriteStackLine(*addresses,callback);	
-		addresses++;
-	}	
+    if (gsInit == TRUE)
+    {
+        gsInit = FALSE;
+        SymCleanup(GetCurrentProcess());
+    }
 }
 
+static BOOL WalkOneFrame(CONTEXT* context, STACKFRAME64* frame,
+                         HANDLE process, HANDLE thread)
+{
+    return StackWalk64(
+        IMAGE_FILE_MACHINE_AMD64,
+        process,
+        thread,
+        frame,
+        context,
+        NULL,
+        SymFunctionTableAccess64,
+        SymGetModuleBase64,
+        NULL);
+}
+
+static void InitializeStackFrame(const CONTEXT* context, STACKFRAME64* frame)
+{
+    memset(frame, 0, sizeof(*frame));
+    frame->AddrPC.Offset = context->Rip;
+    frame->AddrPC.Mode = AddrModeFlat;
+    frame->AddrStack.Offset = context->Rsp;
+    frame->AddrStack.Mode = AddrModeFlat;
+    frame->AddrFrame.Offset = context->Rbp;
+    frame->AddrFrame.Mode = AddrModeFlat;
+}
+
+// Capture the current thread without inline assembly. MSVC does not support
+// inline x86 assembly in an x64 compilation.
+void StackDump(void (*callback)(const char*))
+{
+    if (callback == NULL)
+    {
+        callback = StackDumpDefaultHandler;
+    }
+
+    CONTEXT context;
+    memset(&context, 0, sizeof(context));
+    RtlCaptureContext(&context);
+    MakeStackTrace(&context, 2, callback);
+}
+
+void StackDumpFromContext(DWORD64 instructionPointer, DWORD64 stackPointer,
+                          DWORD64 framePointer, void (*callback)(const char*))
+{
+    CONTEXT context;
+    memset(&context, 0, sizeof(context));
+    context.ContextFlags = CONTEXT_CONTROL;
+    context.Rip = instructionPointer;
+    context.Rsp = stackPointer;
+    context.Rbp = framePointer;
+    MakeStackTrace(&context, 0, callback);
+}
+
+void StackDumpFromExceptionContext(const CONTEXT* exceptionContext,
+                                   void (*callback)(const char*))
+{
+    if (exceptionContext == NULL)
+    {
+        return;
+    }
+
+    // StackWalk64 mutates the context while unwinding. Keep the exception's
+    // original register state intact for the rest of the crash report.
+    CONTEXT context = *exceptionContext;
+    MakeStackTrace(&context, 0, callback);
+}
+
+static void MakeStackTrace(const CONTEXT* sourceContext, unsigned int skipFrames,
+                           void (*callback)(const char*))
+{
+    if (callback == NULL)
+    {
+        callback = StackDumpDefaultHandler;
+    }
+
+    if (sourceContext == NULL || !InitSymbolInfo())
+    {
+        callback("Call Stack unavailable (DbgHelp initialization failed).\n");
+        return;
+    }
+
+    CONTEXT context = *sourceContext;
+    STACKFRAME64 frame;
+    InitializeStackFrame(&context, &frame);
+
+    HANDLE thread = GetCurrentThread();
+    HANDLE process = GetCurrentProcess();
+
+    callback("Call Stack\n**********\n");
+
+    while (skipFrames > 0)
+    {
+        if (!WalkOneFrame(&context, &frame, process, thread))
+        {
+            return;
+        }
+        --skipFrames;
+    }
+
+    // Bound the walk: corrupted exception contexts must not cause an
+    // unbounded diagnostic loop.
+    for (unsigned int frameIndex = 0; frameIndex < 64; ++frameIndex)
+    {
+        if (!WalkOneFrame(&context, &frame, process, thread) ||
+            frame.AddrPC.Offset == 0)
+        {
+            break;
+        }
+
+        void* address = reinterpret_cast<void*>(
+            static_cast<ULONG_PTR>(frame.AddrPC.Offset));
+        WriteStackLine(address, callback);
+    }
+}
+
+void GetFunctionDetails(void* pointer, char* name, char* filename,
+                        unsigned int* lineNumber, DWORD64* address)
+{
+    if (name != NULL)
+    {
+        strcpy(name, "<Unknown>");
+    }
+    if (filename != NULL)
+    {
+        strcpy(filename, "<Unknown>");
+    }
+    if (lineNumber != NULL)
+    {
+        *lineNumber = 0xFFFFFFFFu;
+    }
+    if (address != NULL)
+    {
+        *address = 0xFFFFFFFFFFFFFFFFull;
+    }
+
+    if (pointer == NULL || !InitSymbolInfo())
+    {
+        return;
+    }
+
+    // SYMBOL_INFO contains a variable-length name, so provide aligned storage
+    // large enough for the maximum symbol name.
+    alignas(SYMBOL_INFO) char symbolStorage[sizeof(SYMBOL_INFO) + MAX_SYM_NAME];
+    memset(symbolStorage, 0, sizeof(symbolStorage));
+
+    PSYMBOL_INFO symbol = reinterpret_cast<PSYMBOL_INFO>(symbolStorage);
+    symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+    symbol->MaxNameLen = MAX_SYM_NAME;
+
+    const DWORD64 targetAddress = reinterpret_cast<DWORD64>(pointer);
+    DWORD64 displacement = 0;
+    HANDLE process = GetCurrentProcess();
+
+    if (SymFromAddr(process, targetAddress, &displacement, symbol))
+    {
+        if (name != NULL)
+        {
+            strcpy(name, symbol->Name);
+            strcat(name, "();");
+        }
+    }
+
+    IMAGEHLP_LINE64 line;
+    memset(&line, 0, sizeof(line));
+    line.SizeOfStruct = sizeof(line);
+    DWORD lineDisplacement = 0;
+
+    if (SymGetLineFromAddr64(process, targetAddress, &lineDisplacement, &line))
+    {
+        if (filename != NULL && line.FileName != NULL)
+        {
+            strcpy(filename, line.FileName);
+        }
+        if (lineNumber != NULL)
+        {
+            *lineNumber = line.LineNumber;
+        }
+        if (address != NULL)
+        {
+            *address = line.Address;
+        }
+    }
+    else if (address != NULL)
+    {
+        *address = targetAddress;
+    }
+}
+
+void FillStackAddresses(void** addresses, unsigned int count, unsigned int skip)
+{
+    if (addresses == NULL)
+    {
+        return;
+    }
+
+    const unsigned int requestedCount = count;
+    for (unsigned int i = 0; i < requestedCount; ++i)
+    {
+        addresses[i] = NULL;
+    }
+
+    if (count == 0 || !InitSymbolInfo())
+    {
+        return;
+    }
+
+    CONTEXT context;
+    memset(&context, 0, sizeof(context));
+    RtlCaptureContext(&context);
+
+    STACKFRAME64 frame;
+    InitializeStackFrame(&context, &frame);
+
+    HANDLE thread = GetCurrentThread();
+    HANDLE process = GetCurrentProcess();
+
+    while (skip > 0)
+    {
+        if (!WalkOneFrame(&context, &frame, process, thread))
+        {
+            return;
+        }
+        --skip;
+    }
+
+    unsigned int written = 0;
+    while (written < requestedCount)
+    {
+        if (!WalkOneFrame(&context, &frame, process, thread) ||
+            frame.AddrPC.Offset == 0)
+        {
+            break;
+        }
+
+        addresses[written++] = reinterpret_cast<void*>(
+            static_cast<ULONG_PTR>(frame.AddrPC.Offset));
+    }
+}
+
+void StackDumpFromAddresses(void** addresses, unsigned int count,
+                            void (*callback)(const char*))
+{
+    if (callback == NULL)
+    {
+        callback = StackDumpDefaultHandler;
+    }
+    if (addresses == NULL || !InitSymbolInfo())
+    {
+        return;
+    }
+
+    while (count > 0 && *addresses != NULL)
+    {
+        WriteStackLine(*addresses, callback);
+        ++addresses;
+        --count;
+    }
+}
 
 AsciiString g_LastErrorDump;
-//*****************************************************************************
-//*****************************************************************************
-void WriteStackLine(void*address, void (*callback)(const char*))
-{
-	static char line[MAX_PATH];
-	static char function_name[512];
-	static char filename[MAX_PATH];
-	unsigned int linenumber;
-	unsigned int addr;
 
-	GetFunctionDetails(address, function_name, filename, &linenumber, &addr);
-    sprintf(line, "  %s(%d) : %s 0x%08p", filename, linenumber, function_name, address);
-		if (g_LastErrorDump.isNotEmpty()) {
-			g_LastErrorDump.concat(line);
-			g_LastErrorDump.concat("\n");
-		}
-	callback(line);
-	callback("\n");
+static void WriteStackLine(void* address, void (*callback)(const char*))
+{
+    if (callback == NULL)
+    {
+        callback = StackDumpDefaultHandler;
+    }
+
+    char line[MAX_PATH + 640];
+    char functionName[512];
+    char filename[MAX_PATH];
+    unsigned int lineNumber = 0;
+    DWORD64 symbolAddress = 0;
+
+    GetFunctionDetails(address, functionName, filename, &lineNumber,
+                       &symbolAddress);
+
+    sprintf_s(line, sizeof(line), "  %s(%u) : %s %p",
+              filename, lineNumber, functionName, address);
+
+    if (g_LastErrorDump.isNotEmpty())
+    {
+        g_LastErrorDump.concat(line);
+        g_LastErrorDump.concat("\n");
+    }
+
+    callback(line);
+    callback("\n");
 }
 
-
-//*****************************************************************************
-//*****************************************************************************
-void DumpExceptionInfo( unsigned int u, EXCEPTION_POINTERS* e_info )
+void DumpExceptionInfo(unsigned int /*unused*/, EXCEPTION_POINTERS* exceptionInfo)
 {
-   DEBUG_LOG(( "\n********** EXCEPTION DUMP ****************\n" ));
-	/*
-	** List of possible exceptions
-	*/
-	 g_LastErrorDump.clear(); 
+    DEBUG_LOG(("\n********** EXCEPTION DUMP ****************\n"));
+    g_LastErrorDump.clear();
 
-	static const unsigned int _codes[] = {
-		EXCEPTION_ACCESS_VIOLATION,
-		EXCEPTION_ARRAY_BOUNDS_EXCEEDED,
-		EXCEPTION_BREAKPOINT,
-		EXCEPTION_DATATYPE_MISALIGNMENT,
-		EXCEPTION_FLT_DENORMAL_OPERAND,
-		EXCEPTION_FLT_DIVIDE_BY_ZERO,
-		EXCEPTION_FLT_INEXACT_RESULT,
-		EXCEPTION_FLT_INVALID_OPERATION,
-		EXCEPTION_FLT_OVERFLOW,
-		EXCEPTION_FLT_STACK_CHECK,
-		EXCEPTION_FLT_UNDERFLOW,
-		EXCEPTION_ILLEGAL_INSTRUCTION,
-		EXCEPTION_IN_PAGE_ERROR,
-		EXCEPTION_INT_DIVIDE_BY_ZERO,
-		EXCEPTION_INT_OVERFLOW,
-		EXCEPTION_INVALID_DISPOSITION,
-		EXCEPTION_NONCONTINUABLE_EXCEPTION,
-		EXCEPTION_PRIV_INSTRUCTION,
-		EXCEPTION_SINGLE_STEP,
-		EXCEPTION_STACK_OVERFLOW,
-		0xffffffff
-	};
+    if (exceptionInfo == NULL || exceptionInfo->ExceptionRecord == NULL ||
+        exceptionInfo->ContextRecord == NULL)
+    {
+        DEBUG_LOG(("Exception information is unavailable.\n"));
+        return;
+    }
 
-	/*
-	** Information about each exception type.
-	*/
-	static char const * _code_txt[] = {
-		"Error code: EXCEPTION_ACCESS_VIOLATION\nDescription: The thread tried to read from or write to a virtual address for which it does not have the appropriate access.",
-		"Error code: EXCEPTION_ARRAY_BOUNDS_EXCEEDED\nDescription: The thread tried to access an array element that is out of bounds and the underlying hardware supports bounds checking.",
-		"Error code: EXCEPTION_BREAKPOINT\nDescription: A breakpoint was encountered.",
-		"Error code: EXCEPTION_DATATYPE_MISALIGNMENT\nDescription: The thread tried to read or write data that is misaligned on hardware that does not provide alignment. For example, 16-bit values must be aligned on 2-byte boundaries; 32-bit values on 4-byte boundaries, and so on.",
-		"Error code: EXCEPTION_FLT_DENORMAL_OPERAND\nDescription: One of the operands in a floating-point operation is denormal. A denormal value is one that is too small to represent as a standard floating-point value.",
-		"Error code: EXCEPTION_FLT_DIVIDE_BY_ZERO\nDescription: The thread tried to divide a floating-point value by a floating-point divisor of zero.",
-		"Error code: EXCEPTION_FLT_INEXACT_RESULT\nDescription: The result of a floating-point operation cannot be represented exactly as a decimal fraction.",
-		"Error code: EXCEPTION_FLT_INVALID_OPERATION\nDescription: Some strange unknown floating point operation was attempted.",
-		"Error code: EXCEPTION_FLT_OVERFLOW\nDescription: The exponent of a floating-point operation is greater than the magnitude allowed by the corresponding type.",
-		"Error code: EXCEPTION_FLT_STACK_CHECK\nDescription: The stack overflowed or underflowed as the result of a floating-point operation.",
-		"Error code: EXCEPTION_FLT_UNDERFLOW\nDescription:	The exponent of a floating-point operation is less than the magnitude allowed by the corresponding type.",
-		"Error code: EXCEPTION_ILLEGAL_INSTRUCTION\nDescription:	The thread tried to execute an invalid instruction.",
-		"Error code: EXCEPTION_IN_PAGE_ERROR\nDescription:	The thread tried to access a page that was not present, and the system was unable to load the page. For example, this exception might occur if a network connection is lost while running a program over the network.",
-		"Error code: EXCEPTION_INT_DIVIDE_BY_ZERO\nDescription: The thread tried to divide an integer value by an integer divisor of zero.",
-		"Error code: EXCEPTION_INT_OVERFLOW\nDescription: The result of an integer operation caused a carry out of the most significant bit of the result.",
-		"Error code: EXCEPTION_INVALID_DISPOSITION\nDescription: An exception handler returned an invalid disposition to the exception dispatcher. Programmers using a high-level language such as C should never encounter this exception.",
-		"Error code: EXCEPTION_NONCONTINUABLE_EXCEPTION\nDescription: The thread tried to continue execution after a noncontinuable exception occurred.",
-		"Error code: EXCEPTION_PRIV_INSTRUCTION\nDescription: The thread tried to execute an instruction whose operation is not allowed in the current machine mode.",
-		"Error code: EXCEPTION_SINGLE_STEP\nDescription: A trace trap or other single-instruction mechanism signaled that one instruction has been executed.",
-		"Error code: EXCEPTION_STACK_OVERFLOW\nDescription: The thread used up its stack.",
-		"Error code: ?????\nDescription: Unknown exception."
-	};
+    static const DWORD exceptionCodes[] = {
+        EXCEPTION_ACCESS_VIOLATION,
+        EXCEPTION_ARRAY_BOUNDS_EXCEEDED,
+        EXCEPTION_BREAKPOINT,
+        EXCEPTION_DATATYPE_MISALIGNMENT,
+        EXCEPTION_FLT_DENORMAL_OPERAND,
+        EXCEPTION_FLT_DIVIDE_BY_ZERO,
+        EXCEPTION_FLT_INEXACT_RESULT,
+        EXCEPTION_FLT_INVALID_OPERATION,
+        EXCEPTION_FLT_OVERFLOW,
+        EXCEPTION_FLT_STACK_CHECK,
+        EXCEPTION_FLT_UNDERFLOW,
+        EXCEPTION_ILLEGAL_INSTRUCTION,
+        EXCEPTION_IN_PAGE_ERROR,
+        EXCEPTION_INT_DIVIDE_BY_ZERO,
+        EXCEPTION_INT_OVERFLOW,
+        EXCEPTION_INVALID_DISPOSITION,
+        EXCEPTION_NONCONTINUABLE_EXCEPTION,
+        EXCEPTION_PRIV_INSTRUCTION,
+        EXCEPTION_SINGLE_STEP,
+        EXCEPTION_STACK_OVERFLOW
+    };
 
-	DEBUG_LOG( ("Dump exception info\n") );
-	CONTEXT *context = e_info->ContextRecord;
-	/*
-	** The following are set for access violation only
-	*/
-	int access_read_write=-1;
-	unsigned long access_address = 0;
-	AsciiString msg; 
+    static const char* const exceptionDescriptions[] = {
+        "The thread tried to read from or write to a virtual address without the required access.",
+        "The thread accessed an out-of-range array element and the hardware supports bounds checking.",
+        "A breakpoint was encountered.",
+        "The thread accessed data that was misaligned for the hardware.",
+        "A floating-point operand was denormal.",
+        "A floating-point divide by zero occurred.",
+        "A floating-point result could not be represented exactly.",
+        "An invalid floating-point operation was attempted.",
+        "A floating-point operation overflowed.",
+        "The floating-point stack overflowed or underflowed.",
+        "A floating-point operation underflowed.",
+        "The thread tried to execute an invalid instruction.",
+        "The thread accessed a page that could not be loaded.",
+        "An integer divide by zero occurred.",
+        "An integer operation overflowed.",
+        "An exception handler returned an invalid disposition.",
+        "Execution continued after a noncontinuable exception.",
+        "The thread tried to execute a privileged instruction.",
+        "A trace or single-step exception occurred.",
+        "The thread exhausted its stack."
+    };
 
-// DOUBLE_DEBUG does a DEBUG_LOG, and concats to g_LastErrorDump.  jba.
-#define DOUBLE_DEBUG(x) { msg.format x; g_LastErrorDump.concat(msg); DEBUG_LOG( x ); }
+    EXCEPTION_RECORD* record = exceptionInfo->ExceptionRecord;
+    CONTEXT* context = exceptionInfo->ContextRecord;
+    AsciiString message;
 
-	if ( e_info->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION )
-	{
-		DOUBLE_DEBUG (("Exception is access violation\n"));
-		access_read_write = e_info->ExceptionRecord->ExceptionInformation[0];  // 0=read, 1=write
-		access_address = e_info->ExceptionRecord->ExceptionInformation[1];
-	}
-	else
-	{
-		DOUBLE_DEBUG (("Exception code is %x\n", e_info->ExceptionRecord->ExceptionCode));
-	}
-	Int *winMainAddr = (Int *)WinMain;
-	DOUBLE_DEBUG(("WinMain at %x\n", winMainAddr));
-	/*
-	** Match the exception type with the error string and print it out
-	*/
-	int i = 0;
-	for (; _codes[i] != 0xffffffff ; i++ )
-	{
-		if ( _codes[i] == e_info->ExceptionRecord->ExceptionCode )
-		{
-			DEBUG_LOG ( ("Found exception description\n") );
-			break;
-		}
-	}
-	DOUBLE_DEBUG( ("%s\n", _code_txt[i]));
-	/** For access violations, print out the violation address and if it was read or write.
-	*/
-	if ( e_info->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION )
-	{
-		if ( access_read_write )
-		{
-			DOUBLE_DEBUG( ("Access address:%08X was written to.\n", access_address));
-		}
-		else
-		{
-			DOUBLE_DEBUG( ("Access address:%08X was read from.\n", access_address));
-		}
-	}
+#define DOUBLE_DEBUG(x) { message.format x; g_LastErrorDump.concat(message); DEBUG_LOG(x); }
 
-	DOUBLE_DEBUG (("\nStack Dump:\n"));
-	StackDumpFromContext(context->Eip, context->Esp, context->Ebp, NULL);
+    bool foundDescription = false;
+    for (unsigned int i = 0;
+         i < sizeof(exceptionCodes) / sizeof(exceptionCodes[0]); ++i)
+    {
+        if (exceptionCodes[i] == record->ExceptionCode)
+        {
+            DOUBLE_DEBUG(("Exception 0x%08X: %s\n",
+                          record->ExceptionCode, exceptionDescriptions[i]));
+            foundDescription = true;
+            break;
+        }
+    }
 
-	DOUBLE_DEBUG (("\nDetails:\n"));
+    if (!foundDescription)
+    {
+        DOUBLE_DEBUG(("Unknown exception code: 0x%08X\n",
+                      record->ExceptionCode));
+    }
 
-	DOUBLE_DEBUG (("Register dump...\n"));
+    if (record->ExceptionCode == EXCEPTION_ACCESS_VIOLATION &&
+        record->NumberParameters >= 2)
+    {
+        const ULONG_PTR operation = record->ExceptionInformation[0];
+        const ULONG_PTR faultAddress = record->ExceptionInformation[1];
+        DOUBLE_DEBUG(("Access violation: address %p was %s.\n",
+                      reinterpret_cast<void*>(faultAddress),
+                      operation == 0 ? "read" :
+                      (operation == 1 ? "written" : "executed")));
+    }
 
-	/*
-	** Dump the registers.
-	*/
-	DOUBLE_DEBUG ( ( "Eip:%08X\tEsp:%08X\tEbp:%08X\n", context->Eip, context->Esp, context->Ebp));
-	DOUBLE_DEBUG ( ( "Eax:%08X\tEbx:%08X\tEcx:%08X\n", context->Eax, context->Ebx, context->Ecx));
-	DOUBLE_DEBUG ( ( "Edx:%08X\tEsi:%08X\tEdi:%08X\n", context->Edx, context->Esi, context->Edi));
-	DOUBLE_DEBUG ( ( "EFlags:%08X \n", context->EFlags));
-	DOUBLE_DEBUG ( ( "CS:%04x  SS:%04x  DS:%04x  ES:%04x  FS:%04x  GS:%04x\n", context->SegCs, context->SegSs, context->SegDs, context->SegEs, context->SegFs, context->SegGs));
+    const ULONG_PTR winMainAddress = reinterpret_cast<ULONG_PTR>(WinMain);
+    DOUBLE_DEBUG(("WinMain at %p\n",
+                  reinterpret_cast<void*>(winMainAddress)));
 
-	/*
-	** Dump the bytes at EIP. This will make it easier to match the crash address with later versions of the game.
-	*/
-	char scrap[512];
-	DOUBLE_DEBUG ( ("EIP bytes dump...\n"));
-	wsprintf (scrap, "\nBytes at CS:EIP (%08X)  : ", context->Eip);
+    DOUBLE_DEBUG(("\nStack Dump:\n"));
+    StackDumpFromExceptionContext(context, StackDumpDefaultHandler);
 
-	unsigned char *eip_ptr = (unsigned char *) (context->Eip);
-	char bytestr[32];
+    DOUBLE_DEBUG(("\nDetails:\n"));
+    DOUBLE_DEBUG(("Register dump...\n"));
 
-	for (int c = 0 ; c < 32 ; c++)
-	{
-		if (IsBadReadPtr(eip_ptr, 1))
-		{
-			lstrcat (scrap, "?? ");
-		}
-		else
-		{
-			sprintf (bytestr, "%02X ", *eip_ptr);
-			strcat (scrap, bytestr);
-		}
-		eip_ptr++;
-	}
+#if defined(_M_X64)
+    DOUBLE_DEBUG(("RIP:%016llX\tRSP:%016llX\tRBP:%016llX\n",
+                  static_cast<unsigned long long>(context->Rip),
+                  static_cast<unsigned long long>(context->Rsp),
+                  static_cast<unsigned long long>(context->Rbp)));
+    DOUBLE_DEBUG(("RAX:%016llX\tRBX:%016llX\tRCX:%016llX\tRDX:%016llX\n",
+                  static_cast<unsigned long long>(context->Rax),
+                  static_cast<unsigned long long>(context->Rbx),
+                  static_cast<unsigned long long>(context->Rcx),
+                  static_cast<unsigned long long>(context->Rdx)));
+    DOUBLE_DEBUG(("RSI:%016llX\tRDI:%016llX\tR8:%016llX\tR9:%016llX\n",
+                  static_cast<unsigned long long>(context->Rsi),
+                  static_cast<unsigned long long>(context->Rdi),
+                  static_cast<unsigned long long>(context->R8),
+                  static_cast<unsigned long long>(context->R9)));
+    DOUBLE_DEBUG(("R10:%016llX\tR11:%016llX\tR12:%016llX\tR13:%016llX\n",
+                  static_cast<unsigned long long>(context->R10),
+                  static_cast<unsigned long long>(context->R11),
+                  static_cast<unsigned long long>(context->R12),
+                  static_cast<unsigned long long>(context->R13)));
+    DOUBLE_DEBUG(("R14:%016llX\tR15:%016llX\tEFlags:%08X\n",
+                  static_cast<unsigned long long>(context->R14),
+                  static_cast<unsigned long long>(context->R15),
+                  context->EFlags));
+#else
+    DOUBLE_DEBUG(("RIP:%016llX\tRSP:%016llX\tRBP:%016llX\n",
+                  static_cast<unsigned long long>(context->Rip),
+                  static_cast<unsigned long long>(context->Rsp),
+                  static_cast<unsigned long long>(context->Rbp)));
+    DOUBLE_DEBUG(("EFlags:%08X\n", context->EFlags));
+#endif
 
-	strcat (scrap, "\n");
-	DOUBLE_DEBUG ( ( (scrap)));
-  DEBUG_LOG(( "********** END EXCEPTION DUMP ****************\n\n" ));
-}																									 
+    DOUBLE_DEBUG(("\nInstruction bytes at RIP:\n"));
+    const BYTE* instruction = reinterpret_cast<const BYTE*>(
+        static_cast<ULONG_PTR>(context->Rip));
+    char bytes[32 * 3 + 1];
+    size_t outputOffset = 0;
 
+    for (unsigned int i = 0; i < 32; ++i)
+    {
+        if (IsBadReadPtr(instruction + i, 1))
+        {
+            outputOffset += sprintf_s(bytes + outputOffset,
+                                      sizeof(bytes) - outputOffset, "?? ");
+        }
+        else
+        {
+            outputOffset += sprintf_s(bytes + outputOffset,
+                                      sizeof(bytes) - outputOffset,
+                                      "%02X ", instruction[i]);
+        }
+    }
+
+    strcat_s(bytes, sizeof(bytes), "\n");
+    DOUBLE_DEBUG(("%s", bytes));
+
+#undef DOUBLE_DEBUG
+
+    DEBUG_LOG(("********** END EXCEPTION DUMP ****************\n\n"));
+}
 
 #pragma pack(pop)
 
 #endif
-
