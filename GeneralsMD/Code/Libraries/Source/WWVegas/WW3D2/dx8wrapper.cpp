@@ -2591,11 +2591,8 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
 	DX8_Assert();
 	IDirect3DTexture8 *texture = NULL;
 
-	// NOTE: If the original image format is not supported as a texture format, it will
-	// automatically be converted to an appropriate format.
-	// NOTE: It is possible to get the size and format of the original image file from this
-	// function as well, so if we later want to second-guess D3DX's format conversion decisions
-	// we can do so after this function is called..
+	// Decode the source image through the engine's image loader, then copy it
+	// into a D3D8 texture using the engine's own format conversion routines.
 	StringClass filenameString(filename, true);
 	IDirect3DSurface8 *loadedSurface = TextureLoader::Load_Surface_Immediate(
 		filenameString, WW3D_FORMAT_UNKNOWN, false);
@@ -2629,6 +2626,9 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
 	// not in a supported texture format.
 	WW3DFormat format=D3DFormat_To_WW3DFormat(surface_desc.Format);
 	texture = _Create_DX8_Texture(surface_desc.Width, surface_desc.Height, format, mip_level_count);
+	if (!texture) {
+		return NULL;
+	}
 
 	IDirect3DSurface8 *tex_surface = NULL;
 	HRESULT result = texture->GetSurfaceLevel(0, &tex_surface);
@@ -2956,14 +2956,8 @@ IDirect3DSurface8 * DX8Wrapper::_Create_DX8_Surface(const char *filename_)
 	DX8_THREAD_ASSERT();
 	DX8_Assert();
 
-	// Note: Since there is no "D3DXCreateSurfaceFromFile" and no "GetSurfaceInfoFromFile" (the
-	// latter is supposed to be added to D3DX in a future version), we create a texture from the
-	// file (w/o mipmaps), check that its surface is equal to the original file data (which it
-	// will not be if the file is not in a texture-supported format or size). If so, copy its
-	// surface (we might be able to just get its surface and add a ref to it but I'm not sure so
-	// I'm not going to risk it) and release the texture. If not, create a surface according to
-	// the file data and use D3DXLoadSurfaceFromFile. This is a horrible hack, but it saves us
-	// having to write file loaders. Will fix this when D3DX provides us with the right functions.
+	// Load the image through TextureLoader. It owns the supported raster/TGA
+	// decoding paths and returns a surface that can be consumed by the renderer.
 	// Create a surface the size of the file image data
 	IDirect3DSurface8 *surface = NULL;
 
