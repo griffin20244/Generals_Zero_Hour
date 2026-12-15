@@ -22,7 +22,7 @@
 // $Revision: #1 $
 // $DateTime: 2003/07/03 11:55:26 $
 //
-// ©2003 Electronic Arts
+// Â©2003 Electronic Arts
 //
 // Stack walker
 //////////////////////////////////////////////////////////////////////////////
@@ -31,6 +31,8 @@
 #endif
 #ifndef DEBUG_STACK_H // Include guard
 #define DEBUG_STACK_H
+
+#include <windows.h>
 
 /// \brief stack walker class (singleton)
 class DebugStackwalk
@@ -59,7 +61,7 @@ public:
     unsigned m_numAddr;
 
     /// addresses
-    unsigned m_addr[MAX_ADDR];
+    ULONG_PTR m_addr[MAX_ADDR];
 
   public:
     explicit Signature(void): m_numAddr(0) {}
@@ -81,7 +83,7 @@ public:
       \param n index, 0..Size()-1
       \return signature address
     */
-    unsigned GetAddress(int n) const;
+    ULONG_PTR GetAddress(int n) const;
 
     /**
       \brief Strong ordering operator.
@@ -113,7 +115,7 @@ public:
       \param buf return buffer
       \param bufSize size of return buffer, minimum is 64 bytes (256 recommended)
     */
-    static void GetSymbol(unsigned addr, char *buf, unsigned bufSize);
+    static void GetSymbol(ULONG_PTR addr, char *buf, unsigned bufSize);
     
     /**
       \brief Determines symbol for given address.
@@ -130,8 +132,8 @@ public:
       \param line line number, may be NULL
       \param relLine relative address within line, may be NULL
     */
-    static void GetSymbol(unsigned addr,
-                          char *bufMod, unsigned sizeMod, unsigned *relMod,
+    static void GetSymbol(ULONG_PTR addr,
+                          char *bufMod, unsigned sizeMod, ULONG_PTR *relMod,
                           char *bufSym, unsigned sizeSym, unsigned *relSym,
                           char *bufFile, unsigned sizeFile, unsigned *line, unsigned *relLine);
   };
