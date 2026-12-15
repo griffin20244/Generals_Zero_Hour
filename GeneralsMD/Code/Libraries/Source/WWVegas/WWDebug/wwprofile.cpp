@@ -75,12 +75,21 @@ unsigned WWProfile_Get_System_Time()
 	return TIMEGETTIME();
 }
 
-WWINLINE double WWProfile_Get_Inv_Processor_Ticks_Per_Second(void) 
+WWINLINE double WWProfile_Get_Inv_Processor_Ticks_Per_Second(void)
 {
 #ifdef WIN32
-	return CPUDetectClass::Get_Inv_Processor_Ticks_Per_Second();
+	static double inverseFrequency = 0.0;
+	if (inverseFrequency == 0.0)
+	{
+		LARGE_INTEGER frequency;
+		if (::QueryPerformanceFrequency(&frequency) && frequency.QuadPart > 0)
+			inverseFrequency = 1.0 / static_cast<double>(frequency.QuadPart);
+	}
+	return inverseFrequency;
 #elif defined (_UNIX)
 	return 0.001;
+#else
+	return 0.0;
 #endif
 }
 
@@ -99,22 +108,13 @@ WWINLINE double WWProfile_Get_Inv_Processor_Ticks_Per_Second(void)
 inline void WWProfile_Get_Ticks(_int64 * ticks)
 {
 #ifdef _UNIX
-       *ticks = TIMEGETTIME();
+	*ticks = TIMEGETTIME();
 #else
-	__asm
-	{
-		push edx;
-		push ecx;
-		push eax;
-		mov ecx,ticks;
-		_emit 0Fh
-		_emit 31h
-		mov [ecx],eax;
-		mov [ecx+4],edx;
-		pop eax;
-		pop ecx;
-		pop edx;
-	}
+	LARGE_INTEGER counter;
+	if (::QueryPerformanceCounter(&counter))
+		*ticks = static_cast<_int64>(counter.QuadPart);
+	else
+		*ticks = 0;
 #endif
 }
 
