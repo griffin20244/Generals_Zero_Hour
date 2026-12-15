@@ -79,6 +79,8 @@ struct ModernAudioVoice
     U32 sourceBits = 16;
     bool processorEnabled = false;
     U64 pausedFrame = 0;
+    ma_uint64 loopStartFrame = 0;
+    ma_uint64 loopEndFrame = 0;
     S32 loopCount = 1;
     S32 loopsPlayed = 0;
     U32 userData[4] = {0, 0, 0, 0};
@@ -1329,19 +1331,33 @@ void AIL_update()
 
     for (ModernAudioVoice* voice : voices) {
         if (!voice || !voice->soundInitialized || !voice->started ||
-            voice->completed || voice->paused || !ma_sound_at_end(&voice->sound)) {
+            voice->completed || voice->paused) {
             continue;
         }
 
-        if (voice->loopCount <= 0 || voice->loopsPlayed + 1 < voice->loopCount) {
+        ma_uint64 cursor = 0;
+        ma_uint64 length = 0;
+        ma_sound_get_cursor_in_pcm_frames(&voice->sound, &cursor);
+        ma_sound_get_length_in_pcm_frames(&voice->sound, &length);
+        const ma_uint64 loopEnd = voice->loopEndFrame > voice->loopStartFrame
+            ? std::min(voice->loopEndFrame, length) : length;
+        const bool reachedLoopEnd = loopEnd > voice->loopStartFrame && cursor >= loopEnd;
+        if (!reachedLoopEnd && !ma_sound_at_end(&voice->sound)) {
+            continue;
+        }
+
+        const bool hasLoopsLeft = voice->loopCount <= 0 ||
+            voice->loopsPlayed + 1 < voice->loopCount;
+        if (hasLoopsLeft) {
             ++voice->loopsPlayed;
-            ma_sound_seek_to_pcm_frame(&voice->sound, 0);
+            ma_sound_seek_to_pcm_frame(&voice->sound, voice->loopStartFrame);
             ma_sound_start(&voice->sound);
             continue;
         }
 
         voice->completed = true;
         voice->started = false;
+        ma_sound_stop(&voice->sound);
         completions.push_back({voice, voice->sampleCallback, voice->sample3DCallback, voice->streamCallback});
     }
 
@@ -1505,7 +1521,25 @@ void AIL_set_stream_volume(HSTREAM stream, S32 volume)
     if (stream) SetVoiceVolumePan(stream, std::max(0.0f, static_cast<float>(volume)) / 127.0f, stream->pan);
 }
 S32 AIL_stream_volume(HSTREAM stream) { return stream ? static_cast<S32>(std::lround(stream->volume * 127.0f)) : 0; }
-void AIL_set_stream_loop_block(HSTREAM, S32, S32) {}
+void AIL_set_stream_loop_block(HSTREAM stream, S32 start, S32 end)
+{
+    if (!stream || stream->channels == 0) return;
+
+    // Miles expressed stream loop ranges as byte offsets. The decoded
+    // ModernMedia voice stores PCM frames, so convert using the decoded
+    // 16-bit PCM frame size exposed by the compatibility layer.
+    const U32 bytesPerFrame = std::max<U32>(1, stream->channels * 2u);
+    stream->loopStartFrame =
+        static_cast<ma_uint64>(std::max<S32>(0, start)) / bytesPerFrame;
+    stream->loopEndFrame = end < 0
+        ? 0
+        : static_cast<ma_uint64>(std::max<S32>(0, end)) / bytesPerFrame;
+
+    // A non-positive or reversed end means loop to the end of the stream.
+    if (stream->loopEndFrame <= stream->loopStartFrame) {
+        stream->loopEndFrame = 0;
+    }
+}
 void AIL_set_stream_ms_position(HSTREAM stream, S32 milliseconds)
 {
     AIL_set_sample_ms_position(stream, milliseconds);
