@@ -42,7 +42,7 @@ static union
   {
 #include "debug_stack.inl"
   };
-  unsigned funcPtr[1];
+  ULONG_PTR funcPtr[1];
 } gDbg;
 #undef DBGHELP
 
@@ -85,10 +85,10 @@ static void InitDbghelp(void)
     return;
 
   // Get function addresses
-  unsigned *funcptr=gDbg.funcPtr;
+  ULONG_PTR *funcptr=gDbg.funcPtr;
   for (unsigned k=0;DebughelpFunctionNames[k];++k,++funcptr)
   {
-    *funcptr=(unsigned)GetProcAddress(g_dbghelp,DebughelpFunctionNames[k]);
+    *funcptr=reinterpret_cast<ULONG_PTR>(GetProcAddress(g_dbghelp,DebughelpFunctionNames[k]));
     if (!*funcptr)
       break;
   }
@@ -104,7 +104,7 @@ static void InitDbghelp(void)
     gDbg._SymSetOptions(gDbg._SymGetOptions()|SYMOPT_DEFERRED_LOADS|SYMOPT_LOAD_LINES);
 
     // Init module
-    gDbg._SymInitialize((HANDLE)GetCurrentProcessId(),NULL,TRUE);
+    gDbg._SymInitialize(GetCurrentProcess(),NULL,TRUE);
 
     // Check: are we using a newer version of dbghelp.dll?
     // (older versions have some serious issues.. err... bugs)
@@ -130,171 +130,253 @@ DebugStackwalk::Signature& DebugStackwalk::Signature::operator=(const Signature&
   return *this;
 }
 
-unsigned DebugStackwalk::Signature::GetAddress(int n) const
+ULONG_PTR DebugStackwalk::Signature::GetAddress(int n) const
 {
-  DFAIL_IF_MSG(n<0||n>=MAX_ADDR,n << "/" << MAX_ADDR) return 0;
-  return m_addr[n];
+	DFAIL_IF_MSG(n < 0 || n >= MAX_ADDR, n << "/" << MAX_ADDR) return 0;
+	return m_addr[n];
 }
 
-void DebugStackwalk::Signature::GetSymbol(unsigned addr, char *buf, unsigned bufSize) 
+void DebugStackwalk::Signature::GetSymbol(ULONG_PTR addr, char *buf, unsigned bufSize)
 {
-  DFAIL_IF(!buf) return;
-  DFAIL_IF(bufSize<64||bufSize>=0x80000000) return;
+	DFAIL_IF(!buf) return;
+	DFAIL_IF(bufSize < 64 || bufSize >= 0x80000000) return;
 
-  InitDbghelp();
-
-  char *bufEnd=buf+bufSize;
-  *buf=0;
-  buf+=wsprintf(buf,"%08x",addr);
-
-  // determine module
-  unsigned modBase=gDbg._SymGetModuleBase((HANDLE)GetCurrentProcessId(),addr);
-  if (!modBase)
+	InitDbghelp();
+	char *bufEnd = buf + bufSize;
+	*buf = 0;
+#if defined(_WIN64)
+	buf += wsprintfA(buf, "%016llx", static_cast<unsigned long long>(addr));
+	const DWORD64 modBase = gDbg._SymGetModuleBase64(GetCurrentProcess(), static_cast<DWORD64>(addr));
+	if (!modBase)
 	{
-		strcpy(buf," (unknown module)");
-    return;
+		strcpy(buf, " (unknown module)");
+		return;
 	}
-
-  // illegal code ptr?
-	if (IsBadReadPtr((void *)addr,4)||IsBadCodePtr((FARPROC)addr))
+	if (IsBadReadPtr(reinterpret_cast<void *>(addr), sizeof(void *)) ||
+		IsBadCodePtr(reinterpret_cast<FARPROC>(addr)))
 	{
-		strcpy(buf," (invalid code addr)");
+		strcpy(buf, " (invalid code addr)");
 		return;
 	}
 
-  char symbolBuffer[512];
-  GetModuleFileName((HMODULE)modBase,symbolBuffer,sizeof(symbolBuffer));
+	char symbolBuffer[512];
+	GetModuleFileNameA(reinterpret_cast<HMODULE>(static_cast<ULONG_PTR>(modBase)), symbolBuffer, sizeof(symbolBuffer));
+	char *moduleName = strrchr(symbolBuffer, '\\');
+	moduleName = moduleName ? moduleName + 1 : symbolBuffer;
+	*buf++ = ' ';
+	strcpy(buf, moduleName);
+	buf += strlen(buf);
+	if (bufEnd - buf < 32)
+		return;
+	buf += wsprintfA(buf, "+0x%llx", static_cast<unsigned long long>(addr - modBase));
 
-  char *p=strrchr(symbolBuffer,'\\'); // use filename only, strip off path
-  p=p?p+1:symbolBuffer;
-  *buf++=' ';
-  strcpy(buf,p);
-  buf+=strlen(buf);
-  if (bufEnd-buf<32)
-    return;
-  buf+=wsprintf(buf,"+0x%x",addr-modBase);
+	PIMAGEHLP_SYMBOL64 symbol = reinterpret_cast<PIMAGEHLP_SYMBOL64>(symbolBuffer);
+	memset(symbol, 0, sizeof(symbolBuffer));
+	symbol->SizeOfStruct = sizeof(IMAGEHLP_SYMBOL64);
+	symbol->MaxNameLength = sizeof(symbolBuffer) - sizeof(IMAGEHLP_SYMBOL64);
+	DWORD64 displacement = 0;
+	if (!gDbg._SymGetSymFromAddr64(GetCurrentProcess(), static_cast<DWORD64>(addr), &displacement, symbol))
+		return;
+	if (static_cast<size_t>(bufEnd - buf) < strlen(symbol->Name) + 24)
+		return;
+	buf += wsprintfA(buf, ", %s+0x%llx", symbol->Name, static_cast<unsigned long long>(displacement));
 
-  // determine symbol
-  PIMAGEHLP_SYMBOL symPtr=(PIMAGEHLP_SYMBOL)symbolBuffer;
-  memset(symPtr,0,sizeof(symbolBuffer));
-  symPtr->SizeOfStruct=sizeof(IMAGEHLP_SYMBOL);
-  symPtr->MaxNameLength=sizeof(symbolBuffer)-sizeof(IMAGEHLP_SYMBOL);
-  DWORD displacement;
-  if (!gDbg._SymGetSymFromAddr((HANDLE)GetCurrentProcessId(),addr,&displacement,symPtr))
-    return;
-  if ((unsigned int)(bufEnd-buf)<strlen(symPtr->Name)+16)
-    return;
-  buf+=wsprintf(buf,", %s+0x%x",symPtr->Name,displacement);
+	IMAGEHLP_LINE64 line;
+	memset(&line, 0, sizeof(line));
+	line.SizeOfStruct = sizeof(line);
+	displacement = 0;
+	if (!gDbg._SymGetLineFromAddr64(GetCurrentProcess(), static_cast<DWORD64>(addr), &displacement, &line))
+		return;
+	char *fileName = strrchr(line.FileName, '\\');
+	fileName = fileName ? fileName + 1 : line.FileName;
+	if (static_cast<size_t>(bufEnd - buf) < strlen(fileName) + 24)
+		return;
+	buf += wsprintfA(buf, ", %s:%lu+0x%llx", fileName, line.LineNumber, static_cast<unsigned long long>(displacement));
+#else
+	buf += wsprintfA(buf, "%08x", static_cast<unsigned>(addr));
+	unsigned modBase = gDbg._SymGetModuleBase(GetCurrentProcess(), static_cast<DWORD>(addr));
+	if (!modBase)
+	{
+		strcpy(buf, " (unknown module)");
+		return;
+	}
+	if (IsBadReadPtr(reinterpret_cast<void *>(addr), 4) || IsBadCodePtr(reinterpret_cast<FARPROC>(addr)))
+	{
+		strcpy(buf, " (invalid code addr)");
+		return;
+	}
 
-  // and line number
-  IMAGEHLP_LINE line;
-  memset(&line,0,sizeof(line));
-  line.SizeOfStruct=sizeof(line);
-  if (!gDbg._SymGetLineFromAddr((HANDLE)GetCurrentProcessId(),addr,&displacement,&line))
-    return;
+	char symbolBuffer[512];
+	GetModuleFileNameA(reinterpret_cast<HMODULE>(modBase), symbolBuffer, sizeof(symbolBuffer));
+	char *moduleName = strrchr(symbolBuffer, '\\');
+	moduleName = moduleName ? moduleName + 1 : symbolBuffer;
+	*buf++ = ' ';
+	strcpy(buf, moduleName);
+	buf += strlen(buf);
+	if (bufEnd - buf < 32)
+		return;
+	buf += wsprintfA(buf, "+0x%x", static_cast<unsigned>(addr - modBase));
 
-  p=strrchr(line.FileName,'\\'); // use filename only, strip off path
-  p=p?p+1:line.FileName;
+	PIMAGEHLP_SYMBOL symbol = reinterpret_cast<PIMAGEHLP_SYMBOL>(symbolBuffer);
+	memset(symbol, 0, sizeof(symbolBuffer));
+	symbol->SizeOfStruct = sizeof(IMAGEHLP_SYMBOL);
+	symbol->MaxNameLength = sizeof(symbolBuffer) - sizeof(IMAGEHLP_SYMBOL);
+	DWORD displacement = 0;
+	if (!gDbg._SymGetSymFromAddr(GetCurrentProcess(), static_cast<DWORD>(addr), &displacement, symbol))
+		return;
+	if (static_cast<size_t>(bufEnd - buf) < strlen(symbol->Name) + 16)
+		return;
+	buf += wsprintfA(buf, ", %s+0x%x", symbol->Name, displacement);
 
-  if ((unsigned int)(bufEnd-buf)<strlen(p)+16)
-    return;
-  buf+=wsprintf(buf,", %s:%i+0x%x",p,line.LineNumber,displacement);
+	IMAGEHLP_LINE line;
+	memset(&line, 0, sizeof(line));
+	line.SizeOfStruct = sizeof(line);
+	if (!gDbg._SymGetLineFromAddr(GetCurrentProcess(), static_cast<DWORD>(addr), &displacement, &line))
+		return;
+	char *fileName = strrchr(line.FileName, '\\');
+	fileName = fileName ? fileName + 1 : line.FileName;
+	if (static_cast<size_t>(bufEnd - buf) < strlen(fileName) + 16)
+		return;
+	buf += wsprintfA(buf, ", %s:%lu+0x%x", fileName, line.LineNumber, displacement);
+#endif
 }
 
-void DebugStackwalk::Signature::GetSymbol(unsigned addr,
-                                          char *bufMod, unsigned sizeMod, unsigned *relMod,
+void DebugStackwalk::Signature::GetSymbol(ULONG_PTR addr,
+                                          char *bufMod, unsigned sizeMod, ULONG_PTR *relMod,
                                           char *bufSym, unsigned sizeSym, unsigned *relSym,
                                           char *bufFile, unsigned sizeFile, unsigned *linePtr, unsigned *relLine)
 {
-  InitDbghelp();
+	InitDbghelp();
+	if (bufMod) *bufMod = 0;
+	if (relMod) *relMod = 0;
+	if (bufSym) *bufSym = 0;
+	if (relSym) *relSym = 0;
+	if (bufFile) *bufFile = 0;
+	if (linePtr) *linePtr = 0;
+	if (relLine) *relLine = 0;
 
-  if (bufMod) *bufMod=0;
-  if (relMod) *relMod=0;
-  if (bufSym) *bufSym=0;
-  if (relSym) *relSym=0;
-  
-  if (bufFile) *bufFile=0;
-  if (linePtr) *linePtr=0;
-  if (relLine) *relLine=0;
+	DFAIL_IF(bufMod && sizeMod < 16) return;
+	DFAIL_IF(bufSym && sizeSym < 16) return;
+	DFAIL_IF(bufFile && sizeFile < 16) return;
 
-  DFAIL_IF(bufMod&&sizeMod<16) return;
-  DFAIL_IF(bufSym&&sizeSym<16) return;
-  DFAIL_IF(bufFile&&sizeFile<16) return;
-
-  // determine module
-  unsigned modBase=gDbg._SymGetModuleBase((HANDLE)GetCurrentProcessId(),addr);
-  if (!modBase)
+#if defined(_WIN64)
+	const DWORD64 moduleBase = gDbg._SymGetModuleBase64(GetCurrentProcess(), static_cast<DWORD64>(addr));
+	if (!moduleBase)
 	{
-    if (bufMod)
-		  strcpy(bufMod,"(unknown mod)");
-    if (bufSym)
-      strcpy(bufSym,"(unknown)");
-    return;
-	}
-
-  // illegal code ptr?
-	if (IsBadReadPtr((void *)addr,4)||IsBadCodePtr((FARPROC)addr))
-	{
-    if (bufMod)
-		  strcpy(bufMod,"(inv code addr)");
-    if (bufSym)
-      strcpy(bufSym,"(unknown)");
+		if (bufMod) strcpy(bufMod, "(unknown mod)");
+		if (bufSym) strcpy(bufSym, "(unknown)");
 		return;
 	}
+	if (IsBadReadPtr(reinterpret_cast<void *>(addr), sizeof(void *)) ||
+		IsBadCodePtr(reinterpret_cast<FARPROC>(addr)))
+	{
+		if (bufMod) strcpy(bufMod, "(invalid code addr)");
+		if (bufSym) strcpy(bufSym, "(unknown)");
+		return;
+	}
+	char symbolBuffer[512];
+	if (bufMod)
+	{
+		GetModuleFileNameA(reinterpret_cast<HMODULE>(static_cast<ULONG_PTR>(moduleBase)), symbolBuffer, sizeof(symbolBuffer));
+		char *moduleName = strrchr(symbolBuffer, '\\');
+		moduleName = moduleName ? moduleName + 1 : symbolBuffer;
+		strncpy(bufMod, moduleName, sizeMod);
+		bufMod[sizeMod - 1] = 0;
+	}
+	if (relMod) *relMod = static_cast<ULONG_PTR>(addr - moduleBase);
 
-  char symbolBuffer[512];
-  if (bufMod)
-  {
-    GetModuleFileName((HMODULE)modBase,symbolBuffer,sizeof(symbolBuffer));
+	if (bufSym)
+	{
+		PIMAGEHLP_SYMBOL64 symbol = reinterpret_cast<PIMAGEHLP_SYMBOL64>(symbolBuffer);
+		memset(symbol, 0, sizeof(symbolBuffer));
+		symbol->SizeOfStruct = sizeof(IMAGEHLP_SYMBOL64);
+		symbol->MaxNameLength = sizeof(symbolBuffer) - sizeof(IMAGEHLP_SYMBOL64);
+		DWORD64 displacement = 0;
+		if (gDbg._SymGetSymFromAddr64(GetCurrentProcess(), static_cast<DWORD64>(addr), &displacement, symbol))
+		{
+			strncpy(bufSym, symbol->Name, sizeSym);
+			bufSym[sizeSym - 1] = 0;
+			if (relSym) *relSym = static_cast<unsigned>(displacement);
+		}
+		else strcpy(bufSym, "(unknown)");
+	}
 
-    char *p=strrchr(symbolBuffer,'\\'); // use filename only, strip off path
-    p=p?p+1:symbolBuffer;
-    strncpy(bufMod,p,sizeMod);
-    bufMod[sizeMod-1]=0;
-  }
-  if (relMod)
-    *relMod=addr-modBase;
-
-  // determine symbol
-  if (bufSym)
-  {
-    PIMAGEHLP_SYMBOL symPtr=(PIMAGEHLP_SYMBOL)symbolBuffer;
-    memset(symPtr,0,sizeof(symbolBuffer));
-    symPtr->SizeOfStruct=sizeof(IMAGEHLP_SYMBOL);
-    symPtr->MaxNameLength=sizeof(symbolBuffer)-sizeof(IMAGEHLP_SYMBOL);
-    DWORD displacement;
-    if (gDbg._SymGetSymFromAddr((HANDLE)GetCurrentProcessId(),addr,&displacement,symPtr))
-    {
-      strncpy(bufSym,symPtr->Name,sizeSym);
-      bufSym[sizeSym-1]=0;
-      if (relSym)
-        *relSym=displacement;
-    }
-    else 
-      strcpy(bufSym,"(unknown)");
-  }
-
-  // and line number
-  if (bufFile)
-  {
-    IMAGEHLP_LINE line;
-    memset(&line,0,sizeof(line));
-    line.SizeOfStruct=sizeof(line);
-    DWORD displacement;
-    if (!gDbg._SymGetLineFromAddr((HANDLE)GetCurrentProcessId(),addr,&displacement,&line))
-      strcpy(bufFile,"(unknown)");
-    else
-    {
-      char *p=strrchr(line.FileName,'\\'); // use filename only, strip off path
-      p=p?p+1:line.FileName;
-      strncpy(bufFile,p,sizeFile);
-      bufFile[sizeFile-1]=0;
-      if (linePtr)
-        *linePtr=line.LineNumber;
-      if (relLine)
-        *relLine=displacement;
-    }
-  }
+	if (bufFile)
+	{
+		IMAGEHLP_LINE64 line;
+		memset(&line, 0, sizeof(line));
+		line.SizeOfStruct = sizeof(line);
+		DWORD64 displacement = 0;
+		if (!gDbg._SymGetLineFromAddr64(GetCurrentProcess(), static_cast<DWORD64>(addr), &displacement, &line))
+			strcpy(bufFile, "(unknown)");
+		else
+		{
+			char *fileName = strrchr(line.FileName, '\\');
+			fileName = fileName ? fileName + 1 : line.FileName;
+			strncpy(bufFile, fileName, sizeFile);
+			bufFile[sizeFile - 1] = 0;
+			if (linePtr) *linePtr = line.LineNumber;
+			if (relLine) *relLine = static_cast<unsigned>(displacement);
+		}
+	}
+#else
+	const DWORD moduleBase = gDbg._SymGetModuleBase(GetCurrentProcess(), static_cast<DWORD>(addr));
+	if (!moduleBase)
+	{
+		if (bufMod) strcpy(bufMod, "(unknown mod)");
+		if (bufSym) strcpy(bufSym, "(unknown)");
+		return;
+	}
+	if (IsBadReadPtr(reinterpret_cast<void *>(addr), 4) || IsBadCodePtr(reinterpret_cast<FARPROC>(addr)))
+	{
+		if (bufMod) strcpy(bufMod, "(inv code addr)");
+		if (bufSym) strcpy(bufSym, "(unknown)");
+		return;
+	}
+	char symbolBuffer[512];
+	if (bufMod)
+	{
+		GetModuleFileNameA(reinterpret_cast<HMODULE>(moduleBase), symbolBuffer, sizeof(symbolBuffer));
+		char *moduleName = strrchr(symbolBuffer, '\\');
+		moduleName = moduleName ? moduleName + 1 : symbolBuffer;
+		strncpy(bufMod, moduleName, sizeMod);
+		bufMod[sizeMod - 1] = 0;
+	}
+	if (relMod) *relMod = static_cast<ULONG_PTR>(addr - moduleBase);
+	if (bufSym)
+	{
+		PIMAGEHLP_SYMBOL symbol = reinterpret_cast<PIMAGEHLP_SYMBOL>(symbolBuffer);
+		memset(symbol, 0, sizeof(symbolBuffer));
+		symbol->SizeOfStruct = sizeof(IMAGEHLP_SYMBOL);
+		symbol->MaxNameLength = sizeof(symbolBuffer) - sizeof(IMAGEHLP_SYMBOL);
+		DWORD displacement = 0;
+		if (gDbg._SymGetSymFromAddr(GetCurrentProcess(), static_cast<DWORD>(addr), &displacement, symbol))
+		{
+			strncpy(bufSym, symbol->Name, sizeSym);
+			bufSym[sizeSym - 1] = 0;
+			if (relSym) *relSym = displacement;
+		}
+		else strcpy(bufSym, "(unknown)");
+	}
+	if (bufFile)
+	{
+		IMAGEHLP_LINE line;
+		memset(&line, 0, sizeof(line));
+		line.SizeOfStruct = sizeof(line);
+		DWORD displacement = 0;
+		if (!gDbg._SymGetLineFromAddr(GetCurrentProcess(), static_cast<DWORD>(addr), &displacement, &line))
+			strcpy(bufFile, "(unknown)");
+		else
+		{
+			char *fileName = strrchr(line.FileName, '\\');
+			fileName = fileName ? fileName + 1 : line.FileName;
+			strncpy(bufFile, fileName, sizeFile);
+			bufFile[sizeFile - 1] = 0;
+			if (linePtr) *linePtr = line.LineNumber;
+			if (relLine) *relLine = displacement;
+		}
+	}
+#endif
 }
 
 Debug& operator<<(Debug &dbg, const DebugStackwalk::Signature &sig)
@@ -335,14 +417,43 @@ bool DebugStackwalk::IsOldDbghelp(void)
 
 int DebugStackwalk::StackWalk(Signature &sig, struct _CONTEXT *ctx)
 {
+	InitDbghelp();
 	sig.m_numAddr = 0;
 #if defined(_WIN64)
-	// The legacy stack walker uses 32-bit STACKFRAME and IMAGE_FILE_MACHINE_I386.
-	// Do not truncate 64-bit instruction/stack pointers or pass them to that API.
-	(void)ctx;
-	return 0;
+	if (!gDbg._StackWalk64)
+		return 0;
+
+	CONTEXT currentContext;
+	if (ctx)
+		currentContext = *ctx;
+	else
+	{
+		memset(&currentContext, 0, sizeof(currentContext));
+		RtlCaptureContext(&currentContext);
+	}
+
+	STACKFRAME64 stackFrame;
+	memset(&stackFrame, 0, sizeof(stackFrame));
+	stackFrame.AddrPC.Offset = currentContext.Rip;
+	stackFrame.AddrStack.Offset = currentContext.Rsp;
+	stackFrame.AddrFrame.Offset = currentContext.Rbp;
+	stackFrame.AddrPC.Mode = AddrModeFlat;
+	stackFrame.AddrStack.Mode = AddrModeFlat;
+	stackFrame.AddrFrame.Mode = AddrModeFlat;
+
+	bool skipFirst = (ctx == NULL);
+	while (sig.m_numAddr < Signature::MAX_ADDR &&
+		gDbg._StackWalk64(IMAGE_FILE_MACHINE_AMD64, GetCurrentProcess(), GetCurrentThread(),
+			&stackFrame, &currentContext, NULL, gDbg._SymFunctionTableAccess64,
+			gDbg._SymGetModuleBase64, NULL))
+	{
+		if (skipFirst)
+			skipFirst = false;
+		else
+			sig.m_addr[sig.m_numAddr++] = static_cast<ULONG_PTR>(stackFrame.AddrPC.Offset);
+	}
+	return static_cast<int>(sig.m_numAddr);
 #else
-	InitDbghelp();
 	if (!gDbg._StackWalk)
 		return 0;
 
@@ -360,7 +471,6 @@ int DebugStackwalk::StackWalk(Signature &sig, struct _CONTEXT *ctx)
 		memset(&currentContext, 0, sizeof(currentContext));
 		RtlCaptureContext(&currentContext);
 	}
-
 	stackFrame.AddrPC.Offset = currentContext.Eip;
 	stackFrame.AddrStack.Offset = currentContext.Esp;
 	stackFrame.AddrFrame.Offset = currentContext.Ebp;
@@ -368,14 +478,14 @@ int DebugStackwalk::StackWalk(Signature &sig, struct _CONTEXT *ctx)
 	bool skipFirst = (ctx == NULL);
 	while (sig.m_numAddr < Signature::MAX_ADDR &&
 		gDbg._StackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(),
-			&stackFrame, NULL, NULL, gDbg._SymFunctionTableAccess, gDbg._SymGetModuleBase, NULL))
+			&stackFrame, &currentContext, NULL, gDbg._SymFunctionTableAccess,
+			gDbg._SymGetModuleBase, NULL))
 	{
 		if (skipFirst)
 			skipFirst = false;
 		else
-			sig.m_addr[sig.m_numAddr++] = stackFrame.AddrPC.Offset;
+			sig.m_addr[sig.m_numAddr++] = static_cast<ULONG_PTR>(stackFrame.AddrPC.Offset);
 	}
-
-	return sig.m_numAddr;
+	return static_cast<int>(sig.m_numAddr);
 #endif
 }
