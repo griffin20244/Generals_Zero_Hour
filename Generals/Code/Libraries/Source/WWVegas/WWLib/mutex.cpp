@@ -129,9 +129,9 @@ void CriticalSectionClass::Unlock()
 	#ifdef _UNIX
 		//assert(0);
 	#else
-		WWASSERT(locked);
-		LeaveCriticalSection((CRITICAL_SECTION*)handle);
-		locked--;
+		WWASSERT(InterlockedCompareExchange(&locked, 0, 0) > 0);
+		LeaveCriticalSection(static_cast<CRITICAL_SECTION*>(handle));
+		InterlockedDecrement(&locked);
 	#endif
 }
 
