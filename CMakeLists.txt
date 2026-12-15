@@ -13,6 +13,8 @@ option(GZH_BUILD_TOOLS "Include optional editors, converters, and debug utilitie
 option(GZH_LINK_EXTERNAL_LIBRARIES "Preserve external and system .lib dependencies from the original projects" ON)
 option(GZH_ENABLE_LEGACY_PCH "Use precompiled headers where the old projects specified them" ON)
 option(GZH_WARNINGS_AS_ERRORS "Treat warnings from imported legacy project settings as errors" OFF)
+set(GZH_GAMESPY_SDK_ROOT "" CACHE PATH
+    "Root of an authorized x64 GameSpy SDK containing GameSpy headers and matching .lib files")
 
 if(NOT GZH_BUILD_ZERO_HOUR)
     message(FATAL_ERROR "This branch builds Zero Hour only. Enable GZH_BUILD_ZERO_HOUR.")
@@ -62,6 +64,110 @@ if(GZH_BUILD_ZERO_HOUR)
     include(cmake/generated/zero_hour_03.cmake)
     include(cmake/generated/zero_hour_04.cmake)
     gzh_resolve_legacy_dependencies(zh)
+endif()
+
+# Direct3D 8 SDK headers and import libraries are no longer shipped by the
+# Windows SDK. Use the BSD-licensed d3d8to9 compatibility layer for the
+# interface declarations and build a native x64 d3d8.dll translation shim.
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND GZH_BUILD_ZERO_HOUR)
+    include(FetchContent)
+    FetchContent_Declare(gzh_d3d8to9
+        GIT_REPOSITORY https://github.com/crosire/d3d8to9.git
+        GIT_TAG b5169b47438b56e9fe1c8d361ec77937b9d7ec6e
+        GIT_SHALLOW FALSE
+    )
+    FetchContent_MakeAvailable(gzh_d3d8to9)
+
+    if(NOT TARGET d3d8to9)
+        message(FATAL_ERROR "The pinned d3d8to9 dependency did not define its expected target.")
+    endif()
+
+    set_target_properties(d3d8to9 PROPERTIES FOLDER "Dependencies/DirectX8")
+    add_library(gzh_directx8 INTERFACE)
+    target_include_directories(gzh_directx8 SYSTEM INTERFACE
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/compat/directx8"
+        "${gzh_d3d8to9_SOURCE_DIR}/source"
+    )
+
+    foreach(_dx8_target IN ITEMS
+        gzh_zh_gameengine_gameengine
+        gzh_zh_gameenginedevice_gameenginedevice
+        gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2
+        gzh_zh_libraries_source_wwvegas_wwmath_wwmath
+        gzh_zh_rts
+    )
+        if(TARGET ${_dx8_target})
+            target_link_libraries(${_dx8_target} PUBLIC gzh_directx8)
+        endif()
+    endforeach()
+
+    # dx8wrapper dynamically loads D3D8.DLL. Deploy our x64 translation DLL
+    # beside the executable so the normal Windows DLL search order finds it.
+    if(TARGET gzh_zh_rts)
+        add_dependencies(gzh_zh_rts d3d8to9)
+        add_custom_command(TARGET gzh_zh_rts POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "$<TARGET_FILE:d3d8to9>"
+                "$<TARGET_FILE_DIR:gzh_zh_rts>/d3d8.dll"
+            COMMENT "Deploying the x64 Direct3D 8 to 9 compatibility DLL"
+            VERBATIM
+        )
+    endif()
+endif()
+
+# The original GameSpy SDK is a separate licensed dependency and is not
+# redistributed with this repository. Do not silently substitute x86
+# binaries or incomplete API stubs into an x64 build.
+if(GZH_GAMESPY_SDK_ROOT)
+    find_path(GZH_GAMESPY_INCLUDE_DIR
+        NAMES GameSpy/Peer/Peer.h
+        HINTS "${GZH_GAMESPY_SDK_ROOT}" "${GZH_GAMESPY_SDK_ROOT}/include"
+        NO_DEFAULT_PATH
+    )
+    if(NOT GZH_GAMESPY_INCLUDE_DIR)
+        message(FATAL_ERROR
+            "GZH_GAMESPY_SDK_ROOT does not contain GameSpy/Peer/Peer.h. "
+            "Point it at the include root of an authorized x64 Generals GameSpy SDK."
+        )
+    endif()
+
+    foreach(_required_gamespy_header IN ITEMS
+        GameSpy/GP/GP.h
+        GameSpy/ghttp/ghttp.h
+        GameSpy/gstats/gpersist.h
+    )
+        if(NOT EXISTS "${GZH_GAMESPY_INCLUDE_DIR}/${_required_gamespy_header}")
+            message(FATAL_ERROR
+                "The configured GameSpy SDK is incomplete: missing "
+                "${GZH_GAMESPY_INCLUDE_DIR}/${_required_gamespy_header}"
+            )
+        endif()
+    endforeach()
+
+    set(_gamespy_library_dirs
+        "${GZH_GAMESPY_SDK_ROOT}/lib/x64"
+        "${GZH_GAMESPY_SDK_ROOT}/Lib/x64"
+        "${GZH_GAMESPY_SDK_ROOT}/lib"
+        "${GZH_GAMESPY_SDK_ROOT}/Lib"
+        "${GZH_GAMESPY_SDK_ROOT}/lib/x64/Debug"
+        "${GZH_GAMESPY_SDK_ROOT}/lib/x64/Release"
+        "${GZH_GAMESPY_SDK_ROOT}/Lib/x64/Debug"
+        "${GZH_GAMESPY_SDK_ROOT}/Lib/x64/Release"
+    )
+    foreach(_gamespy_target IN ITEMS
+        gzh_zh_gameengine_gameengine
+        gzh_zh_rts
+    )
+        if(TARGET ${_gamespy_target})
+            target_include_directories(${_gamespy_target} PUBLIC "${GZH_GAMESPY_INCLUDE_DIR}")
+            target_link_directories(${_gamespy_target} PRIVATE ${_gamespy_library_dirs})
+        endif()
+    endforeach()
+else()
+    message(WARNING
+        "The original GameSpy SDK is not bundled. Set GZH_GAMESPY_SDK_ROOT to an authorized "
+        "x64 SDK to build the legacy online-service code and link the GameEngine/RTS targets."
+    )
 endif()
 
 
