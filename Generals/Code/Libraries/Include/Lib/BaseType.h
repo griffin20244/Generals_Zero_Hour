@@ -33,6 +33,7 @@
 #define _BASE_TYPE_H_
 
 #include <math.h>
+#include <cmath>
 #include <string.h>
 
 /*
@@ -179,19 +180,12 @@ inline Real deg2rad(Real rad) { return rad * (PI/180); }
 
 //-------------------------------------------------------------------------------------------------
 
-// note, this function depends on the cpu rounding mode, which we set to CHOP every frame, 
-// but apparently tends to be left in unpredictable modes by various system bits of
-// code, so use this function with caution -- it might not round in the way you want.
+// Preserve the legacy FISTP rounding-mode semantics without x86-only inline
+// assembly. On Windows x64, long remains 32-bit (LLP64), matching the old
+// conversion range while std::lrintf honors the active floating-point mode.
 __forceinline long fast_float2long_round(float f)
 {
-	long i;
-
-	__asm {
-		fld [f]
-		fistp [i]
-	}
-
-	return i;
+	return std::lrintf(f);
 }
 
 //-------------------------------------------------------------------------------------------------

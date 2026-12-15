@@ -33,6 +33,7 @@
 #define _BASE_TYPE_H_
 
 #include <math.h>
+#include <cmath>
 #include <string.h>
 
 /*
@@ -184,55 +185,30 @@ inline Real deg2rad(Real rad) { return rad * (PI/180); }
 
 //-------------------------------------------------------------------------------------------------
 
-// note, this function depends on the cpu rounding mode, which we set to CHOP every frame, 
-// but apparently tends to be left in unpredictable modes by various system bits of
-// code, so use this function with caution -- it might not round in the way you want.
+// Preserve the legacy FISTP rounding-mode semantics without x86-only inline
+// assembly. On Windows x64, long remains 32-bit (LLP64), matching the old
+// conversion range while std::lrintf honors the active floating-point mode.
 __forceinline long fast_float2long_round(float f)
 {
-	long i;
-
-	__asm {
-		fld [f]
-		fistp [i]
-	}
-
-	return i;
+	return std::lrintf(f);
 }
 
-// super fast float trunc routine, works always (independent of any FPU modes)
-// code courtesy of Martin Hoffesommer (grin)
+// Portable replacements for the old x86 bit-manipulation routines. These
+// standard-library operations preserve the mathematical trunc/floor/ceil
+// semantics and let the x64 compiler select the appropriate instructions.
 __forceinline float fast_float_trunc(float f)
 {
-  _asm
-  {
-    mov ecx,[f]
-    shr ecx,23
-    mov eax,0xff800000
-    xor ebx,ebx
-    sub cl,127
-    cmovc eax,ebx
-    sar eax,cl
-    and [f],eax
-  }
-  return f;
+	return std::trunc(f);
 }
 
-// same here, fast floor function
 __forceinline float fast_float_floor(float f)
 {
-  static unsigned almost1=(126<<23)|0x7fffff;
-  if (*(unsigned *)&f &0x80000000)
-    f-=*(float *)&almost1;
-  return fast_float_trunc(f);
+	return std::floor(f);
 }
 
-// same here, fast ceil function
 __forceinline float fast_float_ceil(float f)
 {
-  static unsigned almost1=(126<<23)|0x7fffff;
-  if ( (*(unsigned *)&f &0x80000000)==0)
-    f+=*(float *)&almost1;
-  return fast_float_trunc(f);
+	return std::ceil(f);
 }
 
 //-------------------------------------------------------------------------------------------------
