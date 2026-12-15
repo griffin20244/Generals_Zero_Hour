@@ -24,6 +24,7 @@
 #endif
 
 #include "always.h"
+#include <windows.h>
 
 
 // Always use mutex or critical section when accessing the same data from multiple threads!
@@ -38,7 +39,7 @@
 class MutexClass
 {
 	void* handle;
-	unsigned locked;
+	volatile LONG locked;
 
 	// Lock and unlock are private so that you can't use them directly. Use LockClass as a sentry instead!
 	// Lock returns true if lock was succesful, false otherwise
@@ -83,7 +84,7 @@ public:
 class CriticalSectionClass
 {
 	void* handle;
-	unsigned locked;
+	volatile LONG locked;
 
 	// Lock and unlock are private so that you can't use them directly. Use LockClass as a sentry instead!
 	void Lock();
