@@ -512,9 +512,6 @@ void Matrix3D::Obj_Look_At(const Vector3 &p,const Vector3 &t,float roll)
  *=============================================================================================*/
 void Matrix3D::Get_Inverse(Matrix3D & inv) const
 {
-	// TODO: Implement the general purpose inverse function here (once we need it :-)
-	//Get_Orthogonal_Inverse(inv);
-
 	// Keep this operation independent of the legacy D3DX8 math DLL.
 	// Gauss-Jordan elimination with partial pivoting is used because this
 	// routine is also called for matrices that are not strictly orthogonal.
