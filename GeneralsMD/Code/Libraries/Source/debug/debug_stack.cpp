@@ -42,7 +42,7 @@ static union
   {
 #include "debug_stack.inl"
   };
-  ULONG_PTR funcPtr[1];
+  ULONG_PTR funcPtr[9];
 } gDbg;
 #undef DBGHELP
 
@@ -142,10 +142,25 @@ void DebugStackwalk::Signature::GetSymbol(ULONG_PTR addr, char *buf, unsigned bu
 	DFAIL_IF(bufSize < 64 || bufSize >= 0x80000000) return;
 
 	InitDbghelp();
+#if defined(_WIN64)
+	if (!gDbg._SymGetModuleBase64 || !gDbg._SymGetSymFromAddr64 || !gDbg._SymGetLineFromAddr64)
+	{
+		_snprintf_s(buf, bufSize, _TRUNCATE, "%016llx (symbols unavailable)", static_cast<unsigned long long>(addr));
+		return;
+	}
+#else
+	if (!gDbg._SymGetModuleBase || !gDbg._SymGetSymFromAddr || !gDbg._SymGetLineFromAddr)
+	{
+		_snprintf_s(buf, bufSize, _TRUNCATE, "%08x (symbols unavailable)", static_cast<unsigned>(addr));
+		return;
+	}
+#endif
 	char *bufEnd = buf + bufSize;
 	*buf = 0;
 #if defined(_WIN64)
-	buf += wsprintfA(buf, "%016llx", static_cast<unsigned long long>(addr));
+	const DWORD64 address64 = static_cast<DWORD64>(addr);
+	buf += wsprintfA(buf, "%08lx%08lx",
+		static_cast<DWORD>(address64 >> 32), static_cast<DWORD>(address64 & 0xffffffffu));
 	const DWORD64 modBase = gDbg._SymGetModuleBase64(GetCurrentProcess(), static_cast<DWORD64>(addr));
 	if (!modBase)
 	{
@@ -168,7 +183,9 @@ void DebugStackwalk::Signature::GetSymbol(ULONG_PTR addr, char *buf, unsigned bu
 	buf += strlen(buf);
 	if (bufEnd - buf < 32)
 		return;
-	buf += wsprintfA(buf, "+0x%llx", static_cast<unsigned long long>(addr - modBase));
+	const DWORD64 relativeAddress = address64 - modBase;
+	buf += wsprintfA(buf, "+0x%08lx%08lx",
+		static_cast<DWORD>(relativeAddress >> 32), static_cast<DWORD>(relativeAddress & 0xffffffffu));
 
 	PIMAGEHLP_SYMBOL64 symbol = reinterpret_cast<PIMAGEHLP_SYMBOL64>(symbolBuffer);
 	memset(symbol, 0, sizeof(symbolBuffer));
@@ -420,7 +437,7 @@ int DebugStackwalk::StackWalk(Signature &sig, struct _CONTEXT *ctx)
 	InitDbghelp();
 	sig.m_numAddr = 0;
 #if defined(_WIN64)
-	if (!gDbg._StackWalk64)
+	if (!gDbg._StackWalk64 || !gDbg._SymFunctionTableAccess64 || !gDbg._SymGetModuleBase64)
 		return 0;
 
 	CONTEXT currentContext;
