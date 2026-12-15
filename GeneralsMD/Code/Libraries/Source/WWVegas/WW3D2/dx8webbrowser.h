@@ -39,7 +39,15 @@
 // ***********************************
 // Set this to 0 to remove all embedded browser code.
 //
+// The checked-in BrowserEngine.DLL is an x86 in-process COM server. An x64
+// process cannot load it, and its legacy COM contract carries HWND through
+// 32-bit LONG values. Keep the wrapper API available but use safe no-op
+// methods until a native x64 BrowserEngine replacement is supplied.
+#if defined(_WIN64)
+#define ENABLE_EMBEDDED_BROWSER		0
+#else
 #define ENABLE_EMBEDDED_BROWSER		1
+#endif
 //
 // ***********************************
 
@@ -86,6 +94,25 @@ public:
 private:
 	// The window handle of the application.  This is initialized by Initialize().
 	static				HWND						hWnd;
+};
+
+#else
+
+// Safe x64 stubs: keep legacy call sites linkable without loading the
+// incompatible x86 BrowserEngine in the game process.
+class DX8WebBrowser
+{
+public:
+	static bool Initialize(const char* = 0, const char* = 0,
+	                       const char* = 0, const char* = 0) { return false; }
+	static void Shutdown(void) {}
+	static void Update(void) {}
+	static void Render(int) {}
+	static void CreateBrowser(const char*, const char*, int, int, int, int,
+	                          int = 0, LONG = 0, LPDISPATCH = 0) {}
+	static void DestroyBrowser(const char*) {}
+	static bool Is_Browser_Open(const char*) { return false; }
+	static void Navigate(const char*, const char*) {}
 };
 
 #endif
