@@ -314,7 +314,7 @@ WWINLINE void Lock_Mem_Log_Mutex(void)
 #if MEMLOG_USE_FASTCRITICALSECTION
 
 	volatile LONG * semaphore = reinterpret_cast<volatile LONG *>(&_MemLogSemaphore);
-	assert((reinterpret_cast<uintptr_t>(semaphore) % sizeof(LONG)) == 0);
+	assert((reinterpret_cast<ULONG_PTR>(semaphore) % sizeof(LONG)) == 0);
 	while (InterlockedCompareExchange(semaphore, 1, 0) != 0)
 	{
 		ThreadClass::Switch_Thread();
