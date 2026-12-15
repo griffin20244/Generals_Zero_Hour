@@ -43,6 +43,7 @@
 #define WWMATH_H
 
 #include "always.h"
+#include <cmath>
 #include <math.h>
 #include <float.h>
 #include <assert.h>
@@ -309,7 +310,7 @@ WWINLINE bool WWMath::Is_Valid_Double(double x)
 #if defined(_MSC_VER) && defined(_M_IX86)
 WWINLINE long WWMath::Float_To_Long(float f)
 {
-	return static_cast<long>(f);
+	return static_cast<long>(std::lrint(f));
 }
 #else 
 WWINLINE long WWMath::Float_To_Long(float f)
@@ -320,7 +321,7 @@ WWINLINE long WWMath::Float_To_Long(float f)
 
 WWINLINE long WWMath::Float_To_Long(double f)
 {
-	return static_cast<long>(f);
+	return static_cast<long>(std::lrint(f));
 }
 
 // ----------------------------------------------------------------------------
