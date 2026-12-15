@@ -10,6 +10,7 @@ The active build target on `supporter` is **Windows x64**, using **Visual Studio
 
 Requirements:
 - CMake 3.25 or newer
+- vcpkg (use the pinned baseline and x64-windows triplet from the presets)
 - Visual Studio 2022 with the Desktop development with C++ workload
 - MSVC v143 x64 toolchain and a Windows SDK
 
