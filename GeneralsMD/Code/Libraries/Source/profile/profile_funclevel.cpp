@@ -30,14 +30,12 @@
 #include "../debug/debug.h"
 #include <new>
 
-#ifdef HAS_PROFILE
+#define DISABLE_LEGACY_FUNCTION_LEVEL_PROFILER 1
 
-// our own fast critical section
-static ProfileFastCS cs;
-
-// The original entry/leave hooks were implemented with x86 naked functions
-// and direct stack patching. They are intentionally inert on this portable
-// implementation; normal frame-based profiling remains available.
+// The original function-level profiler depended on naked x86 entry/leave
+// hooks and 32-bit stack-pointer arithmetic. Keep its hook symbols available,
+// but disable this profiler implementation until a platform-neutral hook
+// backend is provided. Frame-based profiling remains available.
 extern "C" void __cdecl _pleave(void)
 {
 }
@@ -45,6 +43,9 @@ extern "C" void __cdecl _pleave(void)
 extern "C" void __cdecl _penter(void)
 {
 }
+
+#if defined(HAS_PROFILE) && !defined(DISABLE_LEGACY_FUNCTION_LEVEL_PROFILER)
+static ProfileFastCS cs;
 
 
 ProfileFuncLevelTracer *ProfileFuncLevelTracer::head=NULL;
