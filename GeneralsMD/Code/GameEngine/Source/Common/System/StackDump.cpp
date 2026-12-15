@@ -44,7 +44,7 @@ void StackDumpDefaultHandler(const char* line)
 {
     if (line != NULL)
     {
-        DEBUG_LOG((line));
+        DEBUG_LOG(("%s", line));
     }
 }
 

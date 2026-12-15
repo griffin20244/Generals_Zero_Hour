@@ -6,7 +6,7 @@ This repository includes source code for Command & Conquer Generals and its expa
 
 The supporter branch contains a native CMake build graph for the original Generals and Zero Hour source trees. All 86 Visual Studio 6 project definitions have been translated into CMake-owned target manifests. CMake configuration no longer reads the legacy .dsp/.dsw files.
 
-The active build target on `supporter` is **Windows x64**, using **Visual Studio 2022 + CMake + MSVC v143**. The CMake migration and source-level x64 compatibility work are in progress; the full game has not yet been proven to compile, link, or launch. Several original SDKs and generated source files are not included in this repository. See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for prerequisites and validation status.
+The active build target on `supporter` is **Windows x64**, using **Visual Studio 2022 + CMake + MSVC v143**. The CMake migration and source-level x64 compatibility work are in progress; the full game has not yet been proven to compile, link, or launch. Several original SDKs and generated source files are not included in this repository. See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for prerequisites and validation status. The checked-in PE binary audit is documented in [docs/X64_MIGRATION_AUDIT.md](docs/X64_MIGRATION_AUDIT.md).
 
 Requirements:
 - CMake 3.25 or newer

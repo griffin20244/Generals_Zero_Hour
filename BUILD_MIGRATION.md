@@ -77,6 +77,8 @@ Several original project dependencies are not included in this repository or req
 
 The CMake conversion preserves external .lib references when GZH_LINK_EXTERNAL_LIBRARIES=ON. Those dependencies must exist in the expected include/library locations before a dependency-complete link can succeed. Do not replace missing licensed SDKs with unverified binaries.
 
+For this x64 target, every linked static or import library must be built for x64. Any DLL loaded in-process by the game must also be x64; an x64 executable cannot load an x86 DLL. Legacy tools may remain x86 only when launched out-of-process and kept out of the game's module-loading path. See [docs/X64_MIGRATION_AUDIT.md](docs/X64_MIGRATION_AUDIT.md) for the checked-in PE files that still need runtime-use review.
+
 Some legacy project entries reference files not tracked in this fork. A static-library project with no tracked C/C++ implementation is represented as an interface placeholder so that the graph records the missing component instead of fabricating a library. The placeholder is not a built implementation.
 
 ## Compatibility decisions
