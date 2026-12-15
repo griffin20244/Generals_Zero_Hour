@@ -272,6 +272,26 @@ void DebugStackwalk::Signature::GetSymbol(ULONG_PTR addr,
 	if (linePtr) *linePtr = 0;
 	if (relLine) *relLine = 0;
 
+#if defined(_WIN64)
+	if (!gDbg._SymGetModuleBase64 || (bufSym && !gDbg._SymGetSymFromAddr64) ||
+		(bufFile && !gDbg._SymGetLineFromAddr64))
+	{
+		if (bufMod && sizeMod >= 16) strcpy(bufMod, "(symbols unavailable)");
+		if (bufSym && sizeSym >= 16) strcpy(bufSym, "(unknown)");
+		if (bufFile && sizeFile >= 16) strcpy(bufFile, "(unknown)");
+		return;
+	}
+#else
+	if (!gDbg._SymGetModuleBase || (bufSym && !gDbg._SymGetSymFromAddr) ||
+		(bufFile && !gDbg._SymGetLineFromAddr))
+	{
+		if (bufMod && sizeMod >= 16) strcpy(bufMod, "(symbols unavailable)");
+		if (bufSym && sizeSym >= 16) strcpy(bufSym, "(unknown)");
+		if (bufFile && sizeFile >= 16) strcpy(bufFile, "(unknown)");
+		return;
+	}
+#endif
+
 	DFAIL_IF(bufMod && sizeMod < 16) return;
 	DFAIL_IF(bufSym && sizeSym < 16) return;
 	DFAIL_IF(bufFile && sizeFile < 16) return;
