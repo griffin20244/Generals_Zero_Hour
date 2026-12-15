@@ -6,18 +6,18 @@ This repository includes source code for Command & Conquer Generals and its expa
 
 The supporter branch contains a native CMake build graph for the original Generals and Zero Hour source trees. All 86 Visual Studio 6 project definitions have been translated into CMake-owned target manifests. CMake configuration no longer reads the legacy .dsp/.dsw files.
 
-The supported build-system baseline is **Visual Studio 2022 + CMake + MSVC v143**, targeting **Windows Win32/x86** to match the original source projects. This migration converts the build description; it does not yet guarantee that the complete game compiles or links. Several original SDKs and generated source files are not included in this repository. See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for the scope, prerequisites, and validation status.
+The active build target on `supporter` is **Windows x64**, using **Visual Studio 2022 + CMake + MSVC v143**. The CMake migration and source-level x64 compatibility work are in progress; the full game has not yet been proven to compile, link, or launch. Several original SDKs and generated source files are not included in this repository. See [BUILD_MIGRATION.md](BUILD_MIGRATION.md) for prerequisites and validation status.
 
 Requirements:
 - CMake 3.25 or newer
 - Visual Studio 2022 with the Desktop development with C++ workload
-- MSVC v143 Win32/x86 toolchain and a Windows SDK
+- MSVC v143 x64 toolchain and a Windows SDK
 
-Open the repository root in Visual Studio 2022 with **File → Open → Folder**, then select the vs2022-win32 CMake configure preset.
+Open the repository root in Visual Studio 2022 with **File → Open → Folder**, then select the vs2022-x64 CMake configure preset.
 
 Configure Zero Hour:
 
-    cmake --preset vs2022-win32
+    cmake --preset vs2022-x64
 
 Build the main Zero Hour target:
 
@@ -43,7 +43,7 @@ The original source release references third-party components that are not suppl
 
 External .lib dependencies are preserved by default. They must be supplied through the original or replacement SDKs and the configured library search paths. No dummy implementations are used to hide missing dependencies.
 
-The current CMake stage preserves the original renderer and gameplay design. Vulkan renderer work, x64, and Linux support are separate future milestones after a repeatable Windows x86 build baseline is established.
+The current migration keeps the original renderer and gameplay design while converting the active Windows target to x64. Vulkan renderer work and Linux support remain separate future milestones. The legacy Visual Studio 6 project files are archival references; they still describe their original Win32 configurations.
 
 ## Compiling with the original toolchain
 
