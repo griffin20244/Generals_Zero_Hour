@@ -48,14 +48,14 @@ void InitPrecisionTimer()
 	{
 		s_ticksPerSec = 0.0;
 		s_ticksPerMSec = 0.0;
-		std::cerr << "QueryPerformanceFrequency failed." << std::endl;
+		cout << "QueryPerformanceFrequency failed." << endl;
 		return;
 	}
 
 	s_ticksPerSec = static_cast<double>(frequency.QuadPart);
 	s_ticksPerMSec = s_ticksPerSec / 1000.0;
-	std::cout << "Ticks per sec: " << s_ticksPerSec << std::endl;
-	std::cout << "Ticks per msec: " << s_ticksPerMSec << std::endl;
+	cout << "Ticks per sec: " << s_ticksPerSec << endl;
+	cout << "Ticks per msec: " << s_ticksPerMSec << endl;
 }
 
 int main(int argc, char* argv[])
