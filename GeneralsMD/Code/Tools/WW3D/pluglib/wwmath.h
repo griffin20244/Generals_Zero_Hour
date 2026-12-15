@@ -43,6 +43,7 @@
 #define WWMATH_H
 
 #include "always.h"
+#include <cmath>
 #include <math.h>
 #include <assert.h>
 
@@ -208,12 +209,12 @@ inline double	WWMath::Lerp(double a, double b, float lerp )
 
 inline long WWMath::Float_To_Long(float f)
 {
-	return static_cast<long>(f);
+	return static_cast<long>(std::lrint(f));
 }
 
 inline long WWMath::Float_To_Long(double f)
 {
-	return static_cast<long>(f);
+	return static_cast<long>(std::lrint(f));
 }
 
 inline bool WWMath::Is_Valid_Float(float x)
