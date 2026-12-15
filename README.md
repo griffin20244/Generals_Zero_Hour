@@ -22,15 +22,15 @@ Configure Zero Hour:
 
 Build the main Zero Hour target:
 
-    cmake --build --preset vs2022-win32-debug --target gzh_zh_rts
+    cmake --build --preset vs2022-x64-debug --target gzh_zh_rts
 
 Configure the original Generals source tree:
 
-    cmake --preset vs2022-win32-generals
+    cmake --preset vs2022-x64-generals
 
 Configure both games:
 
-    cmake --preset vs2022-win32-both-games
+    cmake --preset vs2022-x64-both-games
 
 Optional editors, asset tools, converters, and debug utilities are excluded from the default build. Set GZH_BUILD_TOOLS=ON to include them.
 
