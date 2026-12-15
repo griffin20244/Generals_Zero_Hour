@@ -66,11 +66,10 @@ void MutexClass::Unlock()
 	#ifdef _UNIX
 		//assert(0);
 	#else
-		WWASSERT(locked);
-		locked--;
-		int res=ReleaseMutex(handle);
-		res;	// silence compiler warnings
-		WWASSERT(res);
+		WWASSERT(InterlockedCompareExchange(&locked, 0, 0) > 0);
+		const BOOL released = ReleaseMutex((HANDLE)handle);
+		WWASSERT(released != FALSE);
+		if (released) InterlockedDecrement(&locked);
 	#endif
 }
 
