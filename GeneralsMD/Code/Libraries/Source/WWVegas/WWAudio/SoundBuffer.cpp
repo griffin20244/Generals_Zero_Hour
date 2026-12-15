@@ -101,6 +101,7 @@ SoundBufferClass::Free_Buffer (void)
 {
 	// Free the buffer's memory
 	if (m_Buffer != NULL) {
+		ModernAudio_UnregisterMemoryFile (m_Buffer);
 		delete [] m_Buffer;
 		m_Buffer = NULL;
 	}
@@ -224,6 +225,8 @@ SoundBufferClass::Load_From_File (FileClass &file)
 		// If we failed, free the buffer
 		if (retval == false) {
 			Free_Buffer ();
+		} else {
+			ModernAudio_RegisterMemoryFile (m_Buffer, m_Length);
 		}
 		Determine_Stats (m_Buffer);
 	}
@@ -268,6 +271,7 @@ SoundBufferClass::Load_From_Memory
 		m_Length = size;
 		m_Buffer = W3DNEWARRAY unsigned char[m_Length];
 		::memcpy (m_Buffer, mem_buffer, size);
+		ModernAudio_RegisterMemoryFile (m_Buffer, m_Length);
 		retval = true;
 
 		// If we failed, free the buffer
