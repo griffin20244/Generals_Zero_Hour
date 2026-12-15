@@ -203,8 +203,12 @@ static Bool theMainInitFlag = false;
 // PRIVATE PROTOTYPES 
 // ----------------------------------------------------------------------------
 
-/// @todo srj -- make this work for 8
-#define MEM_BOUND_ALIGNMENT 4
+// MemoryPoolSingleBlock contains native pointers, so each pool payload and
+// each following block must start on a pointer-sized boundary (8 bytes on x64).
+#define MEM_BOUND_ALIGNMENT ((Int)sizeof(void*))
+
+// Keep the legacy blob-count validation unchanged; this is a count, not a byte size.
+#define MEM_BLOB_COUNT_ALIGNMENT 4
 
 static Int roundUpMemBound(Int i);
 static void *sysAllocate(Int numBytes);
@@ -1541,7 +1545,7 @@ void MemoryPool::init(MemoryPoolFactory *factory, const char *poolName, Int allo
 {
 	m_factory = factory;
 	m_poolName = poolName;
-	m_allocationSize = ::roundUpMemBound(allocationSize);	// round up to four-byte boundary
+	m_allocationSize = ::roundUpMemBound(allocationSize); // round up to native pointer alignment
 	m_initialAllocationCount = initialAllocationCount;
 	m_overflowAllocationCount = overflowAllocationCount;
 	m_usedBlocksInPool = 0;
@@ -1577,7 +1581,7 @@ MemoryPool::~MemoryPool()
 */
 MemoryPoolBlob* MemoryPool::createBlob(Int allocationCount)
 {
-	DEBUG_ASSERTCRASH(allocationCount > 0 && allocationCount%MEM_BOUND_ALIGNMENT==0, ("bad allocationCount (must be >0 and evenly divisible by %d)",MEM_BOUND_ALIGNMENT));
+	DEBUG_ASSERTCRASH(allocationCount > 0 && allocationCount%MEM_BLOB_COUNT_ALIGNMENT==0, ("bad allocationCount (must be >0 and evenly divisible by %d)",MEM_BOUND_ALIGNMENT));
 
 	MemoryPoolBlob* blob = new (::sysAllocate(sizeof MemoryPoolBlob)) MemoryPoolBlob;	// will throw on failure
 
@@ -2252,6 +2256,10 @@ void *DynamicMemoryAllocator::allocateBytesDoNotZeroImplementation(Int numBytes 
 #endif
 }
 #endif MEMORYPOOL_DEBUG
+
+	// Validate the native pointer alignment required by the block layout.
+	if ((reinterpret_cast<ULONG_PTR>(result) & (MEM_BOUND_ALIGNMENT - 1)) != 0)
+		throw ERROR_OUT_OF_MEMORY;
 
 	++m_usedBlocksInDma;
 	DEBUG_ASSERTCRASH(m_usedBlocksInDma >= 0, ("negative count for m_usedBlocksInDma"));
