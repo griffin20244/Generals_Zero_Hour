@@ -42,9 +42,7 @@
 #define __WWAUDIO_H
 
 #include "always.h"
-#pragma warning (push, 3)
-#include "Mss.H"
-#pragma warning (pop)
+#include "../../../../GameEngineDevice/Include/ModernMedia/ModernAudioCompat.h"
 
 #include "Vector.H"
 #include "SoundBuffer.H"
@@ -258,7 +256,7 @@ public:
 	//
 	float					Get_Effects_Level (void)	{ return m_EffectsLevel; }
 
-	//	See ENVIRONMENT_ defines in MSS.H for a list of possible values.
+	// ModernMedia uses the shared environment preset identifiers.
 	int					Get_Reverb_Room_Type (void)		{ return m_ReverbRoomType; }
 	void					Set_Reverb_Room_Type (int type);
 
@@ -496,7 +494,6 @@ private:
 	//	Static member data
 	//////////////////////////////////////////////////////////////////////
 	static WWAudioClass *						_theInstance;
-	static HANDLE									_TimerSyncEvent;
 
 	//////////////////////////////////////////////////////////////////////
 	//	Private data types
@@ -542,7 +539,6 @@ private:
 	int													m_Max3DSamples;
 	int													m_Max2DBufferSize;
 	int													m_Max3DBufferSize;
-	HTIMER												m_UpdateTimer;
 	bool													m_IsMusicEnabled;
 	bool													m_AreSoundEffectsEnabled;
 	FileFactoryClass *								m_FileFactory;

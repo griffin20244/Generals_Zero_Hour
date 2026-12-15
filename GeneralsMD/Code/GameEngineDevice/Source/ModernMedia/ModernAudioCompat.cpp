@@ -36,7 +36,11 @@ extern "C" {
 #include <unordered_map>
 #include <vector>
 
-struct ModernAudioProvider {};
+struct ModernAudioProvider
+{
+    bool isOpen = false;
+    U32 speakerType = AIL_3D_2_SPEAKER;
+};
 
 struct ModernAudioVoice
 {
@@ -1037,7 +1041,6 @@ void AIL_set_stream_loop_count(HSTREAM stream, S32 count)
 {
     if (stream) stream->loopCount = count <= 0 ? 0 : count;
 }
-void AIL_set_redist_directory(const char*) {}
 void AIL_startup() { EnsureEngine(); }
 S32 AIL_quick_startup(S32, S32, S32, S32, S32) { return EnsureEngine() ? 1 : 0; }
 void AIL_quick_handles(HDIGDRIVER* digital, void*, void*)
@@ -1052,10 +1055,29 @@ void AIL_shutdown()
         g_engineInitialized = false;
     }
 }
-S32 AIL_open_3D_provider(HPROVIDER provider) { return provider == &g_provider ? 0 : 1; }
-void AIL_close_3D_listener(H3DPOBJECT) {}
-void AIL_close_3D_provider(HPROVIDER) {}
-void AIL_set_3D_speaker_type(HPROVIDER, U32) {}
+S32 AIL_open_3D_provider(HPROVIDER provider)
+{
+    if (provider != &g_provider || !EnsureEngine()) return 1;
+    provider->isOpen = true;
+    return M3D_NOERR;
+}
+void AIL_close_3D_listener(H3DPOBJECT listener)
+{
+    if (listener == &g_listener) {
+        g_listener = ListenerState{};
+        if (g_engineInitialized) {
+            ma_engine_listener_set_position(&g_engine, 0, 0.0f, 0.0f, 0.0f);
+            ma_engine_listener_set_direction(&g_engine, 0, 0.0f, 0.0f, -1.0f);
+            ma_engine_listener_set_world_up(&g_engine, 0, 0.0f, 1.0f, 0.0f);
+        }
+    }
+}
+void AIL_close_3D_provider(HPROVIDER provider)
+{
+    if (provider == &g_provider) {
+        provider->isOpen = false;
+    }
+}
 void AIL_set_3D_position(void* object, float x, float y, float z)
 {
     if (object == &g_listener) {
@@ -1163,7 +1185,8 @@ S32 AIL_enumerate_3D_providers(HPROENUM* next, HPROVIDER* provider, char** name)
 }
 H3DPOBJECT AIL_open_3D_listener(HPROVIDER provider)
 {
-    return provider == &g_provider ? static_cast<void*>(&g_listener) : nullptr;
+    return provider == &g_provider && provider->isOpen
+        ? static_cast<void*>(&g_listener) : nullptr;
 }
 S32 AIL_enumerate_filters(HPROENUM* next, HPROVIDER* provider, char** name)
 {
@@ -1340,23 +1363,24 @@ void AIL_update()
 void AIL_lock() { g_audioMutex.lock(); }
 void AIL_unlock() { g_audioMutex.unlock(); }
 
-S32 AIL_set_preference(S32, S32) { return AIL_NO_ERROR; }
 S32 AIL_waveOutOpen(HDIGDRIVER* driver, void*, S32, const void*)
 {
     if (!EnsureEngine()) return 1;
-    g_driver.emulated_ds = 0;
     if (driver) *driver = &g_driver;
     return AIL_NO_ERROR;
 }
 S32 AIL_waveOutClose(HDIGDRIVER) { return AIL_NO_ERROR; }
-void AIL_stop_timer(HTIMER) {}
-void AIL_release_timer_handle(HTIMER) {}
 char* AIL_last_error()
 {
     static char message[] = "ModernMedia audio backend";
     return message;
 }
-void AIL_set_3D_speaker_type(HPROVIDER, U32) {}
+void AIL_set_3D_speaker_type(HPROVIDER provider, U32 speakerType)
+{
+    if (provider == &g_provider) {
+        provider->speakerType = speakerType;
+    }
+}
 
 H3DPOBJECT AIL_3D_open_listener(HPROVIDER provider)
 {

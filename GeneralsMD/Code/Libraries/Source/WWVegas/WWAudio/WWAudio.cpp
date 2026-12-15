@@ -67,7 +67,6 @@
 //	Static member initialization
 ////////////////////////////////////////////////////////////////////////////////////////////////
 WWAudioClass *WWAudioClass::_theInstance = NULL;
-HANDLE WWAudioClass::_TimerSyncEvent = NULL;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -111,7 +110,6 @@ WWAudioClass::WWAudioClass (void)
 	  m_PlaybackBits (16),
 	  m_PlaybackStereo (true),
 	  m_ReverbFilter (INVALID_MILES_HANDLE),
-	  m_UpdateTimer (-1),
 	  m_Driver3DPseudo (NULL),
 	  m_MusicVolume (DEF_MUSIC_VOL),
 	  m_SoundVolume (DEF_SFX_VOL),
@@ -128,14 +126,12 @@ WWAudioClass::WWAudioClass (void)
 	  m_EffectsLevel (0),
 	  m_ReverbRoomType (ENVIRONMENT_GENERIC)
 {
-	::InitializeCriticalSection (&MMSLockClass::_MSSLockCriticalSection);
 
 	//
-	// Start Miles Sound System
+	// Start the ModernMedia audio backend.
 	//
 	AIL_startup ();
 	_theInstance = this;
-	_TimerSyncEvent = ::CreateEvent (NULL, TRUE, FALSE, "WWAUDIO_TIMER_SYNC");
 
 	//
 	// Set some default values
@@ -164,10 +160,7 @@ WWAudioClass::~WWAudioClass (void)
 
 	Shutdown ();
 	_theInstance = NULL;
-	::CloseHandle(_TimerSyncEvent);
-	_TimerSyncEvent = NULL;
 
-	::DeleteCriticalSection (&MMSLockClass::_MSSLockCriticalSection);
 
 	//
 	//	Free the list of logical "types".
@@ -214,67 +207,29 @@ WWAudioClass::Flush_Cache (void)
 WWAudioClass::DRIVER_TYPE_2D
 WWAudioClass::Open_2D_Device (LPWAVEFORMAT format)
 {
-	MMSLockClass lock;
+    MMSLockClass lock;
 
-	//
-	//	Store the playback settings for future reference
-	//
-	m_PlaybackRate		= format->nSamplesPerSec;
-	m_PlaybackBits		= (format->nAvgBytesPerSec << 3) / (format->nChannels * format->nSamplesPerSec);
-	m_PlaybackStereo	= bool(format->nChannels > 1);
+    if (format == NULL) {
+        return DRIVER2D_ERROR;
+    }
 
-	//
-	// Assume we will open the DirectSound driver
-	//
-	DRIVER_TYPE_2D type = DRIVER2D_DSOUND;
+    m_PlaybackRate = format->nSamplesPerSec;
+    m_PlaybackBits = (format->nAvgBytesPerSec << 3) /
+        (format->nChannels * format->nSamplesPerSec);
+    m_PlaybackStereo = bool(format->nChannels > 1);
 
-	// First close the current 2D device and take
-	// all the sound handles away from the sound objects.
-	Close_2D_Device ();
+    Close_2D_Device ();
 
-	AIL_set_preference (AIL_LOCK_PROTECTION, NO);
+    if (::AIL_waveOutOpen (&m_Driver2D, NULL, 0, format) != AIL_NO_ERROR ||
+        m_Driver2D == NULL) {
+        m_Driver2D = NULL;
+        WWDEBUG_SAY (("WWAudio: ModernMedia output initialization failed.\\r\\n"));
+        return DRIVER2D_ERROR;
+    }
 
-	// Try to use DirectSound if possible
-	S32 success = ::AIL_set_preference (DIG_USE_WAVEOUT, FALSE);
-	WWASSERT (success == AIL_NO_ERROR);
-
-	// Open the driver
-	success = ::AIL_waveOutOpen (&m_Driver2D, NULL, 0, format);
-
-	// Do we need to switch from direct sound to waveout?
-	if ((success == AIL_NO_ERROR) &&
-		 (m_Driver2D != NULL) &&
-		 (m_Driver2D->emulated_ds == TRUE)) {
-		::AIL_waveOutClose (m_Driver2D);
-		success = 2;
-		WWDEBUG_SAY (("WWAudio: Detected 2D DirectSound emulation, switching to WaveOut.\r\n"));
-   }
-
-	// If we couldn't open the direct sound device, then use the
-	// default wave out device
-	if (success != AIL_NO_ERROR) {
-
-		// Try to use the default wave out driver
-		success = ::AIL_set_preference (DIG_USE_WAVEOUT, TRUE);
-		WWASSERT (success == AIL_NO_ERROR);
-
-		// Open the driver
-		success = ::AIL_waveOutOpen (&m_Driver2D, NULL, 0, format);
-		WWASSERT (success == AIL_NO_ERROR);
-		type = (success == AIL_NO_ERROR) ? DRIVER2D_WAVEOUT : DRIVER2D_ERROR;
-	}
-
-	// Allocate all the available handles if we were successful
-	if (success == AIL_NO_ERROR) {
-		Allocate_2D_Handles ();
-		ReAssign_2D_Handles ();
-	} else {
-		Close_2D_Device ();
-		WWDEBUG_SAY (("WWAudio: Error initializing 2D device.\r\n"));
-	}
-
-	// Return the opened device type
-	return type;
+    Allocate_2D_Handles ();
+    ReAssign_2D_Handles ();
+    return DRIVER2D_WAVEOUT;
 }
 
 
@@ -2170,18 +2125,6 @@ WWAudioClass::Shutdown (void)
 	//
 	// If there is a timer running, then stop the timer...
 	//
-	if (m_UpdateTimer != -1) {
-
-		// Kill the timer
-		::AIL_stop_timer (m_UpdateTimer);
-		::AIL_release_timer_handle (m_UpdateTimer);
-		m_UpdateTimer = -1;
-
-		// Wait for the timer callback function to end
-		::WaitForSingleObject (_TimerSyncEvent, 20000);
-		::CloseHandle (_TimerSyncEvent);
-		_TimerSyncEvent = NULL;
-	}
 
 	//
 	// Stop all sounds from playing
@@ -2208,7 +2151,7 @@ WWAudioClass::Shutdown (void)
 	Close_2D_Device ();
 
 	//
-	// Shutdown Miles Sound System
+	// Shut down the ModernMedia audio backend
 	//
 	::AIL_shutdown ();
 	return;
@@ -2808,7 +2751,7 @@ WWAudioClass::File_Seek_Callback (U32 file_handle, S32 offset, U32 type)
 	if (file != NULL) {
 
 		//
-		//	Convert the Miles seek type to one of our own
+		//	Convert the legacy file seek type to one of our own
 		//
 		int seek_type = SEEK_CUR;		
 		switch (type)

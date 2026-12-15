@@ -38,9 +38,7 @@
 #ifndef __UTILS_H
 #define __UTILS_H
 
-#pragma warning (push, 3)
-#include "Mss.H"
-#pragma warning (pop)
+#include "../../../../GameEngineDevice/Include/ModernMedia/ModernAudioCompat.h"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -77,7 +75,6 @@ class MMSLockClass
 		~MMSLockClass (void) { ::AIL_unlock (); }
 
 
-	static CRITICAL_SECTION _MSSLockCriticalSection;
 };
 
 
