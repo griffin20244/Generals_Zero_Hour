@@ -22,7 +22,7 @@
 // $Revision: #2 $
 // $DateTime: 2005/01/19 15:02:33 $
 //
-// ©2003 Electronic Arts
+// Â©2003 Electronic Arts
 //
 // Stack walker
 //////////////////////////////////////////////////////////////////////////////
@@ -335,57 +335,47 @@ bool DebugStackwalk::IsOldDbghelp(void)
 
 int DebugStackwalk::StackWalk(Signature &sig, struct _CONTEXT *ctx)
 {
-  InitDbghelp();
+	sig.m_numAddr = 0;
+#if defined(_WIN64)
+	// The legacy stack walker uses 32-bit STACKFRAME and IMAGE_FILE_MACHINE_I386.
+	// Do not truncate 64-bit instruction/stack pointers or pass them to that API.
+	(void)ctx;
+	return 0;
+#else
+	InitDbghelp();
+	if (!gDbg._StackWalk)
+		return 0;
 
-  sig.m_numAddr=0;
-
-  // bail out if no stack walk available
-  if (!gDbg._StackWalk)
-    return 0;
-
-	// Set up the stack frame structure for the start point of the stack walk (i.e. here).
 	STACKFRAME stackFrame;
-	memset(&stackFrame,0,sizeof(stackFrame));
-
+	memset(&stackFrame, 0, sizeof(stackFrame));
 	stackFrame.AddrPC.Mode = AddrModeFlat;
 	stackFrame.AddrStack.Mode = AddrModeFlat;
 	stackFrame.AddrFrame.Mode = AddrModeFlat;
 
-	// Use the context struct if it was provided.
-	if (ctx) 
-  {
-		stackFrame.AddrPC.Offset = ctx->Eip;
-		stackFrame.AddrStack.Offset = ctx->Esp;
-		stackFrame.AddrFrame.Offset = ctx->Ebp;
+	CONTEXT currentContext;
+	if (ctx)
+		currentContext = *ctx;
+	else
+	{
+		memset(&currentContext, 0, sizeof(currentContext));
+		RtlCaptureContext(&currentContext);
 	}
-  else
-  {
-    // walk stack back using current call chain
-	  unsigned long reg_eip, reg_ebp, reg_esp;
-	  __asm 
-    {
-    here:
-		  lea	eax,here
-		  mov	reg_eip,eax
-		  mov	reg_ebp,ebp
-		  mov	reg_esp,esp
-	  };
-	  stackFrame.AddrPC.Offset = reg_eip;
-	  stackFrame.AddrStack.Offset = reg_esp;
-	  stackFrame.AddrFrame.Offset = reg_ebp;
-  }
 
-	// Walk the stack by the requested number of return address iterations.
-  bool skipFirst=!ctx;
-  while (sig.m_numAddr<Signature::MAX_ADDR&&
-		     gDbg._StackWalk(IMAGE_FILE_MACHINE_I386,GetCurrentProcess(),GetCurrentThread(),
-                         &stackFrame,NULL,NULL,gDbg._SymFunctionTableAccess,gDbg._SymGetModuleBase,NULL))
-  {
-    if (skipFirst)
-      skipFirst=false;
-    else
-      sig.m_addr[sig.m_numAddr++]=stackFrame.AddrPC.Offset;
-  }
+	stackFrame.AddrPC.Offset = currentContext.Eip;
+	stackFrame.AddrStack.Offset = currentContext.Esp;
+	stackFrame.AddrFrame.Offset = currentContext.Ebp;
+
+	bool skipFirst = (ctx == NULL);
+	while (sig.m_numAddr < Signature::MAX_ADDR &&
+		gDbg._StackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(),
+			&stackFrame, NULL, NULL, gDbg._SymFunctionTableAccess, gDbg._SymGetModuleBase, NULL))
+	{
+		if (skipFirst)
+			skipFirst = false;
+		else
+			sig.m_addr[sig.m_numAddr++] = stackFrame.AddrPC.Offset;
+	}
 
 	return sig.m_numAddr;
+#endif
 }
