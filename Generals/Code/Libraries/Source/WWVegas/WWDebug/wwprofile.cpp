@@ -73,19 +73,12 @@ inline void WWProfile_Get_Ticks(_int64 * ticks)
 {
 #ifdef _UNIX
 	*ticks = 0;
-#else 
-	__asm
-	{
-		push edx;
-		push ecx;
-		mov ecx,ticks;
-		_emit 0Fh
-		_emit 31h
-		mov [ecx],eax;
-		mov [ecx+4],edx;
-		pop ecx;
-		pop edx;
-	}
+#else
+	LARGE_INTEGER counter;
+	if (::QueryPerformanceCounter(&counter))
+		*ticks = static_cast<_int64>(counter.QuadPart);
+	else
+		*ticks = 0;
 #endif
 }
 
@@ -105,17 +98,16 @@ inline void WWProfile_Get_Ticks(_int64 * ticks)
 inline float WWProfile_Get_Tick_Rate(void)
 {
 #ifdef _UNIX
-	return(0);
+	return 0.0f;
 #else
-	static float _CPUFrequency = -1.0f;
-	
-	if (_CPUFrequency == -1.0f) {
-		__int64 curr_rate = 0;
-		::QueryPerformanceFrequency ((LARGE_INTEGER *)&curr_rate);
-		_CPUFrequency = (float)curr_rate;
-	} 
-	
-	return _CPUFrequency;
+	static float counterFrequency = 0.0f;
+	if (counterFrequency == 0.0f)
+	{
+		LARGE_INTEGER frequency;
+		if (::QueryPerformanceFrequency(&frequency) && frequency.QuadPart > 0)
+			counterFrequency = static_cast<float>(frequency.QuadPart);
+	}
+	return counterFrequency;
 #endif
 }
 
