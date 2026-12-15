@@ -209,12 +209,20 @@ inline double	WWMath::Lerp(double a, double b, float lerp )
 
 inline long WWMath::Float_To_Long(float f)
 {
+#if defined(_MSC_VER) && defined(_M_IX86)
 	return static_cast<long>(std::lrint(f));
+#else
+	return static_cast<long>(f);
+#endif
 }
 
 inline long WWMath::Float_To_Long(double f)
 {
+#if defined(_MSC_VER) && defined(_M_IX86)
 	return static_cast<long>(std::lrint(f));
+#else
+	return static_cast<long>(f);
+#endif
 }
 
 inline bool WWMath::Is_Valid_Float(float x)
