@@ -278,7 +278,16 @@ function(gzh_resolve_legacy_dependencies prefix)
                 string(TOLOWER "${_lookup_key}" _lookup_key)
                 get_property(_dependency GLOBAL PROPERTY "GZH_DSP_MAP_${prefix}_${_lookup_key}")
 
-                if(_dependency AND NOT _dependency STREQUAL "AMBIGUOUS" AND NOT _dependency STREQUAL _target)
+                # The original DSP files named several separate GameSpy
+                # import libraries (HTTP, Peer, GP, Stats, Presence, Patching).
+                # The pinned SDK builds these modules behind one CMake target.
+                if(_candidate MATCHES "^gamespy")
+                    if(NOT TARGET gamespy::gamespy)
+                        message(FATAL_ERROR "A legacy target requires GameSpy, but gamespy::gamespy is unavailable.")
+                    endif()
+                    target_link_libraries(${_target} ${_scope}
+                        "$<$<CONFIG:${_config}>:gamespy::gamespy>")
+                elseif(_dependency AND NOT _dependency STREQUAL "AMBIGUOUS" AND NOT _dependency STREQUAL _target)
                     target_link_libraries(${_target} ${_scope}
                         "$<$<CONFIG:${_config}>:${_dependency}>")
                 elseif(GZH_LINK_EXTERNAL_LIBRARIES)

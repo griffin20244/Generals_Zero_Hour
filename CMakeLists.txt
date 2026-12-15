@@ -56,12 +56,34 @@ endif()
 
 include(cmake/LegacyProject.cmake)
 
+# The original game sources still include the GameSpy Peer/GP/HTTP interfaces.
+# Fetch the maintained BSD-3-Clause SDK fork at an immutable revision instead
+# of relying on the absent, prebuilt Win32-era .lib files.
+include(FetchContent)
+set(GS_OPENSSL OFF CACHE BOOL "Use the GameSpy SDK internal SSL implementation" FORCE)
+set(GS_BUILD_TESTS OFF CACHE BOOL "Do not build the SDK's standalone sample programs" FORCE)
+set(GS_INCLUDE_VOICE OFF CACHE BOOL "Do not build the unused GameSpy voice SDK" FORCE)
+FetchContent_Declare(
+    gzh_gamespy_sdk
+    GIT_REPOSITORY https://github.com/TheSuperHackers/GamespySDK.git
+    GIT_TAG 07e3d15c500415abc281efb74322ab6d9c857eb8
+    GIT_SHALLOW FALSE
+)
+FetchContent_MakeAvailable(gzh_gamespy_sdk)
+
+if(NOT TARGET gamespy::gamespy)
+    message(FATAL_ERROR "The pinned GameSpy SDK did not define the gamespy::gamespy target.")
+endif()
+
 if(GZH_BUILD_ZERO_HOUR)
     include(cmake/generated/zero_hour_01.cmake)
     include(cmake/generated/zero_hour_02.cmake)
     include(cmake/generated/zero_hour_03.cmake)
     include(cmake/generated/zero_hour_04.cmake)
     gzh_resolve_legacy_dependencies(zh)
+    if(TARGET gzh_zh_gameengine_gameengine)
+        target_link_libraries(gzh_zh_gameengine_gameengine PUBLIC gamespy::gamespy)
+    endif()
 endif()
 
 
@@ -263,6 +285,16 @@ endfunction()
 if(GZH_BUILD_ZERO_HOUR)
     gzh_add_modern_media_migration_check(zh GeneralsMD)
 endif()
+
+# Compile and link the GameSpy SDK independently of the legacy renderer.
+add_executable(gzh_gamespy_sdk_probe EXCLUDE_FROM_ALL
+    "${CMAKE_SOURCE_DIR}/tests/dependencies/gamespy_sdk_probe.c"
+)
+target_link_libraries(gzh_gamespy_sdk_probe PRIVATE gamespy::gamespy)
+set_target_properties(gzh_gamespy_sdk_probe PROPERTIES
+    C_STANDARD 99
+    C_STANDARD_REQUIRED ON
+)
 
 add_executable(gzh_modern_media_codec_probe
     tests/modern_media/codec_probe.cpp
