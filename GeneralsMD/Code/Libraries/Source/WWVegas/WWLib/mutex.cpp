@@ -23,13 +23,13 @@
 
 // ----------------------------------------------------------------------------
 
-MutexClass::MutexClass(const char* name) : handle(NULL), locked(false)
+MutexClass::MutexClass(const char* name) : handle(NULL), locked(0)
 {
 	#ifdef _UNIX
 		//assert(0);
 	#else
-		handle=CreateMutex(NULL,false,name);
-		WWASSERT(handle);
+		handle = CreateMutex(NULL, FALSE, name);
+		WWASSERT(handle != NULL);
 	#endif
 }
 
@@ -38,8 +38,8 @@ MutexClass::~MutexClass()
 	#ifdef _UNIX
 		//assert(0);
 	#else
-		WWASSERT(!locked); // Can't delete locked mutex!
-		CloseHandle(handle);
+		WWASSERT(InterlockedCompareExchange(&locked, 0, 0) == 0);
+		if (handle != NULL) CloseHandle((HANDLE)handle);
 	#endif
 }
 
@@ -49,9 +49,14 @@ bool MutexClass::Lock(int time)
 		//assert(0);
 		return true;
 	#else
-		int res = WaitForSingleObject(handle,time==WAIT_INFINITE ? INFINITE : time);
-		if (res!=WAIT_OBJECT_0) return false;
-		locked++;
+		if (handle == NULL || (time < 0 && time != WAIT_INFINITE))
+			return false;
+		const DWORD timeout = (time == WAIT_INFINITE) ? INFINITE : static_cast<DWORD>(time);
+		const DWORD result = WaitForSingleObject((HANDLE)handle, timeout);
+		// WAIT_ABANDONED also grants ownership to this thread.
+		if (result != WAIT_OBJECT_0 && result != WAIT_ABANDONED)
+			return false;
+		InterlockedIncrement(&locked);
 		return true;
 	#endif
 }
@@ -89,13 +94,13 @@ MutexClass::LockClass::~LockClass()
 
 // ----------------------------------------------------------------------------
 
-CriticalSectionClass::CriticalSectionClass() : handle(NULL), locked(false)
+CriticalSectionClass::CriticalSectionClass() : handle(NULL), locked(0)
 {
 	#ifdef _UNIX
 		//assert(0);
 	#else
-		handle=W3DNEWARRAY char[sizeof(CRITICAL_SECTION)];
-		InitializeCriticalSection((CRITICAL_SECTION*)handle);
+		handle = new CRITICAL_SECTION;
+		InitializeCriticalSection(static_cast<CRITICAL_SECTION*>(handle));
 	#endif
 }
 
@@ -104,9 +109,9 @@ CriticalSectionClass::~CriticalSectionClass()
 	#ifdef _UNIX
 		//assert(0);
 	#else
-		WWASSERT(!locked); // Can't delete locked mutex!
-		DeleteCriticalSection((CRITICAL_SECTION*)handle);
-		delete[] handle;
+		WWASSERT(InterlockedCompareExchange(&locked, 0, 0) == 0);
+		DeleteCriticalSection(static_cast<CRITICAL_SECTION*>(handle));
+		delete static_cast<CRITICAL_SECTION*>(handle);
 	#endif
 }
 
@@ -115,8 +120,8 @@ void CriticalSectionClass::Lock()
 	#ifdef _UNIX
 		//assert(0);
 	#else
-		EnterCriticalSection((CRITICAL_SECTION*)handle);
-		locked++;
+		EnterCriticalSection(static_cast<CRITICAL_SECTION*>(handle));
+		InterlockedIncrement(&locked);
 	#endif
 }
 
@@ -125,9 +130,9 @@ void CriticalSectionClass::Unlock()
 	#ifdef _UNIX
 		//assert(0);
 	#else
-		WWASSERT(locked);
-		locked--;
-		LeaveCriticalSection((CRITICAL_SECTION*)handle);
+		WWASSERT(InterlockedCompareExchange(&locked, 0, 0) > 0);
+		LeaveCriticalSection(static_cast<CRITICAL_SECTION*>(handle));
+		InterlockedDecrement(&locked);
 	#endif
 }
 
