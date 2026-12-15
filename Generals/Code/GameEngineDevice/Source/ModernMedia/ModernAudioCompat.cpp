@@ -23,6 +23,7 @@ extern "C" {
 }
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -1043,15 +1044,36 @@ S32 AIL_decompress_ADPCM(AILSOUNDINFO* soundInfo, void** output, U32* outputSize
         return 0;
     }
 
-    // Decode the complete original RIFF/WAVE container. The data member alone
-    // is only the compressed sample chunk and is not a standalone input file.
+    // Decode the original RIFF/WAVE container. The data chunk by itself is
+    // compressed block data, not a standalone input file.
     AudioPcm pcm;
-    if (!DecodeAudioMemory(soundInfo->file_data, soundInfo->file_size, pcm)) return 0;
+    if (!DecodeAudioMemory(soundInfo->file_data, soundInfo->file_size, pcm)) {
+        return 0;
+    }
 
-    const std::size_t dataBytes = pcm.samples.size() * sizeof(float);
-    const std::size_t totalBytes = 44 + dataBytes;
+    // Miles callers expect integer PCM after AIL_decompress_ADPCM. Returning
+    // IEEE float with a PCM format tag produces invalid WAV metadata and can
+    // be misinterpreted by legacy consumers, so emit conventional signed
+    // 16-bit little-endian PCM instead.
+    if (pcm.samples.size() >
+        (static_cast<std::size_t>(std::numeric_limits<U32>::max()) - 44u) /
+            sizeof(std::int16_t)) {
+        return 0;
+    }
+
+    std::vector<std::int16_t> pcm16(pcm.samples.size());
+    for (std::size_t i = 0; i < pcm.samples.size(); ++i) {
+        const float value = std::max(-1.0f, std::min(1.0f, pcm.samples[i]));
+        const float scaled = value < 0.0f ? value * 32768.0f : value * 32767.0f;
+        pcm16[i] = static_cast<std::int16_t>(std::lrint(scaled));
+    }
+
+    const std::size_t dataBytes = pcm16.size() * sizeof(std::int16_t);
+    const std::size_t totalBytes = 44u + dataBytes;
     auto* wav = new (std::nothrow) std::uint8_t[totalBytes];
-    if (!wav) return 0;
+    if (!wav) {
+        return 0;
+    }
 
     auto write16 = [wav](std::size_t at, std::uint16_t value) {
         wav[at] = static_cast<std::uint8_t>(value & 0xff);
@@ -1064,24 +1086,30 @@ S32 AIL_decompress_ADPCM(AILSOUNDINFO* soundInfo, void** output, U32* outputSize
         wav[at + 3] = static_cast<std::uint8_t>((value >> 24) & 0xff);
     };
 
-    std::memcpy(wav, "RIFF", 4); write32(4, static_cast<std::uint32_t>(totalBytes - 8));
-    std::memcpy(wav + 8, "WAVEfmt ", 8); write32(16, 16);
-    write16(20, 3); // IEEE float PCM
+    std::memcpy(wav, "RIFF", 4);
+    write32(4, static_cast<std::uint32_t>(totalBytes - 8u));
+    std::memcpy(wav + 8, "WAVEfmt ", 8);
+    write32(16, 16);
+    write16(20, WAVE_FORMAT_PCM);
     write16(22, static_cast<std::uint16_t>(pcm.channels));
     write32(24, static_cast<std::uint32_t>(pcm.sampleRate));
-    write32(28, static_cast<std::uint32_t>(pcm.sampleRate * pcm.channels * sizeof(float)));
-    write16(32, static_cast<std::uint16_t>(pcm.channels * sizeof(float)));
-    write16(34, 32);
-    std::memcpy(wav + 36, "data", 4); write32(40, static_cast<std::uint32_t>(dataBytes));
-    std::memcpy(wav + 44, pcm.samples.data(), dataBytes);
+    write32(28, static_cast<std::uint32_t>(
+        pcm.sampleRate * pcm.channels * sizeof(std::int16_t)));
+    write16(32, static_cast<std::uint16_t>(
+        pcm.channels * sizeof(std::int16_t)));
+    write16(34, 16);
+    std::memcpy(wav + 36, "data", 4);
+    write32(40, static_cast<std::uint32_t>(dataBytes));
+    std::memcpy(wav + 44, pcm16.data(), dataBytes);
 
     *output = wav;
     *outputSize = static_cast<U32>(totalBytes);
     soundInfo->format = WAVE_FORMAT_PCM;
     soundInfo->channels = static_cast<U32>(pcm.channels);
     soundInfo->rate = static_cast<U32>(pcm.sampleRate);
-    soundInfo->bits = 32;
-    soundInfo->block_size = static_cast<U32>(pcm.channels * sizeof(float));
+    soundInfo->bits = 16;
+    soundInfo->block_size = static_cast<U32>(
+        pcm.channels * sizeof(std::int16_t));
     soundInfo->data = wav + 44;
     soundInfo->data_size = static_cast<U32>(dataBytes);
     ModernAudio_RegisterMemoryFile(wav, totalBytes);
