@@ -29,13 +29,13 @@ extern "C" {
 #include <fstream>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <new>
 #include <cerrno>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
-struct ModernAudioDriver {};
 struct ModernAudioProvider {};
 
 struct ModernAudioVoice
@@ -43,6 +43,7 @@ struct ModernAudioVoice
     ma_audio_buffer buffer{};
     ma_sound sound{};
     std::vector<float> pcm;
+    std::vector<float> sourcePcm;
     bool bufferInitialized = false;
     bool soundInitialized = false;
     bool is3D = false;
@@ -52,10 +53,28 @@ struct ModernAudioVoice
     bool paused = false;
     float volume = 1.0f;
     float pan = 0.5f;
+    float positionX = 0.0f;
+    float positionY = 0.0f;
+    float positionZ = 0.0f;
     float pitch = 1.0f;
     float minDistance = 1.0f;
     float maxDistance = 100.0f;
     float occlusion = 0.0f;
+    float directionX = 0.0f;
+    float directionY = 0.0f;
+    float directionZ = -1.0f;
+    float velocityX = 0.0f;
+    float velocityY = 0.0f;
+    float velocityZ = 0.0f;
+    float delayTimeMs = 0.0f;
+    float delayMix = 0.0f;
+    float reverbLevel = 0.0f;
+    float reverbReflectSeconds = 0.01f;
+    float reverbDecaySeconds = 0.5f;
+    float effectsLevel = 0.0f;
+    U32 sourceBits = 16;
+    bool processorEnabled = false;
+    U64 pausedFrame = 0;
     S32 loopCount = 1;
     S32 loopsPlayed = 0;
     U32 userData[4] = {0, 0, 0, 0};
@@ -91,6 +110,7 @@ namespace
 
     ma_engine g_engine{};
     bool g_engineInitialized = false;
+    std::recursive_mutex g_audioMutex;
     ModernAudioDriver g_driver;
     ModernAudioProvider g_provider;
     ListenerState g_listener;
@@ -463,26 +483,70 @@ cleanup:
         return voice;
     }
 
-    bool SetVoicePcm(ModernAudioVoice* voice, AudioPcm&& pcm)
+    void ApplyVoiceEffects(ModernAudioVoice* voice)
     {
-        if (!voice || pcm.channels <= 0 || pcm.sampleRate <= 0 ||
-            pcm.samples.empty() || pcm.samples.size() % pcm.channels != 0) {
-            return false;
+        if (!voice || voice->pcm.empty() || voice->channels == 0 || voice->sampleRate == 0) {
+            return;
         }
 
-        if (voice->soundInitialized) {
-            ma_sound_uninit(&voice->sound);
-            voice->soundInitialized = false;
-        }
-        if (voice->bufferInitialized) {
-            ma_audio_buffer_uninit(&voice->buffer);
-            voice->bufferInitialized = false;
+        const std::size_t channels = voice->channels;
+        const std::size_t frames = voice->pcm.size() / channels;
+        const std::vector<float> dry = voice->pcm;
+
+        // A lightweight low-pass stage for occluded 3D sources.
+        const float cutoffBlend = std::max(0.0f, std::min(1.0f, voice->occlusion));
+        if (voice->is3D && cutoffBlend > 0.001f) {
+            const float alpha = std::max(0.015f, 1.0f - cutoffBlend * 0.96f);
+            for (std::size_t channel = 0; channel < channels; ++channel) {
+                float previous = 0.0f;
+                for (std::size_t frame = 0; frame < frames; ++frame) {
+                    const std::size_t at = frame * channels + channel;
+                    previous += alpha * (voice->pcm[at] - previous);
+                    voice->pcm[at] = previous;
+                }
+            }
         }
 
-        voice->pcm = std::move(pcm.samples);
-        voice->channels = static_cast<U32>(pcm.channels);
-        voice->sampleRate = static_cast<U32>(pcm.sampleRate);
+        const float delayMix = std::max(0.0f, std::min(0.85f, voice->delayMix));
+        const std::size_t delayFrames = voice->delayTimeMs > 0.0f
+            ? static_cast<std::size_t>(voice->sampleRate * voice->delayTimeMs / 1000.0f) : 0;
+        if (delayFrames > 0 && delayFrames < frames && delayMix > 0.0f) {
+            for (std::size_t frame = delayFrames; frame < frames; ++frame) {
+                for (std::size_t channel = 0; channel < channels; ++channel) {
+                    const std::size_t at = frame * channels + channel;
+                    const float filteredDry = voice->pcm[at];
+                    voice->pcm[at] = filteredDry * (1.0f - delayMix) +
+                        dry[(frame - delayFrames) * channels + channel] * delayMix;
+                }
+            }
+        }
 
+        const float reverb = std::max(0.0f, std::min(1.0f, voice->reverbLevel * std::max(voice->effectsLevel, 1.0f)));
+        if (reverb > 0.001f && frames > 2) {
+            const std::size_t tap1 = std::max<std::size_t>(1, static_cast<std::size_t>(
+                voice->sampleRate * std::max(0.001f, voice->reverbReflectSeconds)));
+            const std::size_t tap2 = std::max<std::size_t>(tap1 + 1, static_cast<std::size_t>(
+                voice->sampleRate * std::max(0.01f, voice->reverbDecaySeconds)));
+            const float decay = 0.25f + 0.5f * std::max(0.0f, std::min(1.0f, voice->reverbDecaySeconds));
+            for (std::size_t frame = 0; frame < frames; ++frame) {
+                for (std::size_t channel = 0; channel < channels; ++channel) {
+                    const std::size_t at = frame * channels + channel;
+                    float wet = 0.0f;
+                    if (frame >= tap1) {
+                        wet += dry[(frame - tap1) * channels + channel] * 0.45f;
+                    }
+                    if (frame >= tap2) {
+                        wet += dry[(frame - tap2) * channels + channel] * decay;
+                    }
+                    voice->pcm[at] = std::max(-1.0f, std::min(1.0f,
+                        voice->pcm[at] * (1.0f - reverb * 0.35f) + wet * reverb * 0.35f));
+                }
+            }
+        }
+    }
+
+    bool InitializeVoiceSound(ModernAudioVoice* voice, ma_uint64 resumeFrame, bool resumePlayback)
+    {
         ma_audio_buffer_config bufferConfig = ma_audio_buffer_config_init(
             ma_format_f32,
             voice->channels,
@@ -506,16 +570,79 @@ cleanup:
         }
         voice->soundInitialized = true;
 
-        ma_sound_set_volume(&voice->sound, voice->volume);
+        ma_sound_set_volume(&voice->sound, voice->volume * (1.0f - 0.5f * voice->occlusion));
         ma_sound_set_pan(&voice->sound, (voice->pan * 2.0f) - 1.0f);
         ma_sound_set_pitch(&voice->sound, voice->pitch);
         if (voice->is3D) {
-            ma_sound_set_position(&voice->sound, 0.0f, 0.0f, 0.0f);
+            ma_sound_set_position(&voice->sound, voice->positionX, voice->positionY, voice->positionZ);
+            ma_sound_set_direction(&voice->sound, voice->directionX, voice->directionY, voice->directionZ);
+            ma_sound_set_velocity(&voice->sound, voice->velocityX, voice->velocityY, voice->velocityZ);
             ma_sound_set_min_distance(&voice->sound, voice->minDistance);
             ma_sound_set_max_distance(&voice->sound, voice->maxDistance);
             ma_sound_set_attenuation_model(&voice->sound, ma_attenuation_model_inverse);
         }
+        if (resumeFrame > 0) {
+            ma_sound_seek_to_pcm_frame(&voice->sound, resumeFrame);
+        }
+        if (resumePlayback) {
+            ma_sound_start(&voice->sound);
+        }
         return true;
+    }
+
+    bool RebuildVoice(ModernAudioVoice* voice)
+    {
+        if (!voice || !voice->bufferInitialized || voice->sourcePcm.empty()) {
+            return true;
+        }
+
+        ma_uint64 cursor = 0;
+        if (voice->soundInitialized) {
+            ma_sound_get_cursor_in_pcm_frames(&voice->sound, &cursor);
+        }
+        const bool wasStarted = voice->started && !voice->paused;
+        if (voice->soundInitialized) {
+            ma_sound_stop(&voice->sound);
+            ma_sound_uninit(&voice->sound);
+            voice->soundInitialized = false;
+        }
+        if (voice->bufferInitialized) {
+            ma_audio_buffer_uninit(&voice->buffer);
+            voice->bufferInitialized = false;
+        }
+
+        voice->pcm = voice->sourcePcm;
+        ApplyVoiceEffects(voice);
+        if (!InitializeVoiceSound(voice, cursor, wasStarted)) {
+            voice->started = false;
+            return false;
+        }
+        voice->started = wasStarted;
+        return true;
+    }
+
+    bool SetVoicePcm(ModernAudioVoice* voice, AudioPcm&& pcm)
+    {
+        if (!voice || pcm.channels <= 0 || pcm.sampleRate <= 0 ||
+            pcm.samples.empty() || pcm.samples.size() % pcm.channels != 0) {
+            return false;
+        }
+
+        if (voice->soundInitialized) {
+            ma_sound_uninit(&voice->sound);
+            voice->soundInitialized = false;
+        }
+        if (voice->bufferInitialized) {
+            ma_audio_buffer_uninit(&voice->buffer);
+            voice->bufferInitialized = false;
+        }
+
+        voice->sourcePcm = std::move(pcm.samples);
+        voice->pcm = voice->sourcePcm;
+        voice->channels = static_cast<U32>(pcm.channels);
+        voice->sampleRate = static_cast<U32>(pcm.sampleRate);
+        ApplyVoiceEffects(voice);
+        return InitializeVoiceSound(voice, 0, false);
     }
 
     bool ReadGameFile(const char* filename, std::vector<std::uint8_t>& bytes)
@@ -780,10 +907,14 @@ void AIL_pause_stream(HSTREAM stream, S32 pause)
 {
     if (!stream || !stream->soundInitialized) return;
     if (pause) {
+        ma_sound_get_cursor_in_pcm_frames(&stream->sound, &stream->pausedFrame);
         ma_sound_stop(&stream->sound);
         stream->paused = true;
         stream->started = false;
     } else {
+        if (stream->paused) {
+            ma_sound_seek_to_pcm_frame(&stream->sound, stream->pausedFrame);
+        }
         StartVoice(stream);
     }
 }
@@ -860,14 +991,42 @@ void AIL_set_3D_sample_playback_rate(H3DSAMPLE sample, S32 rate)
 {
     AIL_set_sample_playback_rate(sample, rate);
 }
-void AIL_set_sample_processor(HSAMPLE, S32, HPROVIDER) {}
-void AIL_set_filter_sample_preference(HSAMPLE, const char*, const void*) {}
+void AIL_set_sample_processor(HSAMPLE sample, S32 type, HPROVIDER provider)
+{
+    if (!sample) return;
+    sample->processorEnabled = (type == DP_FILTER && provider != nullptr);
+    if (!sample->processorEnabled) {
+        sample->delayMix = 0.0f;
+        sample->reverbLevel = 0.0f;
+    }
+    RebuildVoice(sample);
+}
+void AIL_set_filter_sample_preference(HSAMPLE sample, const char* name, const void* value)
+{
+    if (!sample || !name || !value) return;
+    const float setting = *static_cast<const float*>(value);
+    if (std::strcmp(name, "Mono Delay Time") == 0) {
+        sample->delayTimeMs = std::max(0.0f, setting * 1000.0f);
+        if (sample->delayMix <= 0.0f) sample->delayMix = 0.25f;
+    } else if (std::strcmp(name, "Mono Delay") == 0) {
+        sample->delayMix = std::max(0.0f, std::min(0.85f, setting));
+    } else if (std::strcmp(name, "Mono Delay Mix") == 0) {
+        sample->delayMix = std::max(0.0f, std::min(0.85f, setting));
+    } else if (std::strcmp(name, "Reverb level") == 0) {
+        sample->reverbLevel = std::max(0.0f, std::min(1.0f, setting));
+    } else if (std::strcmp(name, "Reverb reflect time") == 0) {
+        sample->reverbReflectSeconds = std::max(0.001f, setting);
+    } else if (std::strcmp(name, "Reverb decay time") == 0) {
+        sample->reverbDecaySeconds = std::max(0.01f, setting);
+    }
+    RebuildVoice(sample);
+}
 void AIL_set_3D_sample_occlusion(H3DSAMPLE sample, float occlusion)
 {
     if (!sample) return;
     sample->occlusion = std::max(0.0f, std::min(1.0f, occlusion));
     if (sample->soundInitialized) {
-        ma_sound_set_volume(&sample->sound, sample->volume * (1.0f - 0.5f * sample->occlusion));
+        RebuildVoice(sample);
     }
 }
 S32 AIL_stream_loop_count(HSTREAM stream)
@@ -876,7 +1035,7 @@ S32 AIL_stream_loop_count(HSTREAM stream)
 }
 void AIL_set_stream_loop_count(HSTREAM stream, S32 count)
 {
-    if (stream) stream->loopCount = std::max(1, count);
+    if (stream) stream->loopCount = count <= 0 ? 0 : count;
 }
 void AIL_set_redist_directory(const char*) {}
 void AIL_startup() { EnsureEngine(); }
@@ -908,19 +1067,32 @@ void AIL_set_3D_position(void* object, float x, float y, float z)
     }
 
     ModernAudioVoice* voice = static_cast<ModernAudioVoice*>(object);
-    if (voice && voice->soundInitialized && voice->is3D) {
-        ma_sound_set_position(&voice->sound, x, y, z);
+    if (voice && voice->is3D) {
+        voice->positionX = x; voice->positionY = y; voice->positionZ = z;
+        if (voice->soundInitialized) {
+            ma_sound_set_position(&voice->sound, x, y, z);
+        }
     }
 }
 void AIL_set_3D_orientation(H3DPOBJECT listener, float fx, float fy, float fz,
                             float ux, float uy, float uz)
 {
-    if (listener != &g_listener) return;
-    g_listener.fx = fx; g_listener.fy = fy; g_listener.fz = fz;
-    g_listener.ux = ux; g_listener.uy = uy; g_listener.uz = uz;
-    if (g_engineInitialized) {
-        ma_engine_listener_set_direction(&g_engine, 0, fx, fy, fz);
-        ma_engine_listener_set_world_up(&g_engine, 0, ux, uy, uz);
+    if (listener == &g_listener) {
+        g_listener.fx = fx; g_listener.fy = fy; g_listener.fz = fz;
+        g_listener.ux = ux; g_listener.uy = uy; g_listener.uz = uz;
+        if (g_engineInitialized) {
+            ma_engine_listener_set_direction(&g_engine, 0, fx, fy, fz);
+            ma_engine_listener_set_world_up(&g_engine, 0, ux, uy, uz);
+        }
+        return;
+    }
+
+    ModernAudioVoice* voice = static_cast<ModernAudioVoice*>(listener);
+    if (voice && voice->is3D) {
+        voice->directionX = fx; voice->directionY = fy; voice->directionZ = fz;
+        if (voice->soundInitialized) {
+            ma_sound_set_direction(&voice->sound, fx, fy, fz);
+        }
     }
 }
 S32 AIL_stream_ms_position(HSTREAM stream, long* milliseconds, long* totalMilliseconds)
@@ -956,18 +1128,18 @@ void AIL_set_sample_file(HSAMPLE sample, void* fileBuffer, S32)
     }
 }
 void AIL_start_sample(HSAMPLE sample) { StartVoice(sample); }
-void AIL_set_3D_sample_file(H3DSAMPLE sample, void* fileBuffer)
+S32 AIL_set_3D_sample_file(H3DSAMPLE sample, void* fileBuffer)
 {
-    if (!sample || !fileBuffer) return;
+    if (!sample || !fileBuffer) return 0;
     const auto found = g_memoryFiles.find(fileBuffer);
-    if (found == g_memoryFiles.end()) return;
+    if (found == g_memoryFiles.end()) return 0;
     AudioPcm pcm;
-    if (DecodeAudioMemory(fileBuffer, found->second, pcm)) {
-        SetVoicePcm(sample, std::move(pcm));
-        if (sample->soundInitialized) {
-            ma_sound_set_spatialization_enabled(&sample->sound, MA_TRUE);
-        }
+    if (!DecodeAudioMemory(fileBuffer, found->second, pcm)) return 0;
+    if (!SetVoicePcm(sample, std::move(pcm))) return 0;
+    if (sample->soundInitialized) {
+        ma_sound_set_spatialization_enabled(&sample->sound, MA_TRUE);
     }
+    return 1;
 }
 void AIL_set_3D_sample_distances(H3DSAMPLE sample, float minDistance, float maxDistance)
 {
@@ -995,7 +1167,7 @@ H3DPOBJECT AIL_open_3D_listener(HPROVIDER provider)
 }
 S32 AIL_enumerate_filters(HPROENUM* next, HPROVIDER* provider, char** name)
 {
-    static char filterName[] = "ModernMedia Compatibility Filter";
+    static char filterName[] = "Mono Delay Filter";
     if (!next || *next != HPROENUM_FIRST) return 0;
     *next = 1;
     if (provider) *provider = &g_provider;
@@ -1138,7 +1310,7 @@ void AIL_update()
             continue;
         }
 
-        if (voice->loopsPlayed + 1 < voice->loopCount) {
+        if (voice->loopCount <= 0 || voice->loopsPlayed + 1 < voice->loopCount) {
             ++voice->loopsPlayed;
             ma_sound_seek_to_pcm_frame(&voice->sound, 0);
             ma_sound_start(&voice->sound);
@@ -1160,3 +1332,159 @@ void AIL_update()
         if (completion.stream) completion.stream(completion.voice);
     }
 }
+
+
+// Legacy WWAudio entry points backed by ModernMedia. These symbols preserve the
+// old engine-facing calling convention while all work is performed by FFmpeg
+// and miniaudio; no RAD Miles runtime is required.
+void AIL_lock() { g_audioMutex.lock(); }
+void AIL_unlock() { g_audioMutex.unlock(); }
+
+S32 AIL_set_preference(S32, S32) { return AIL_NO_ERROR; }
+S32 AIL_waveOutOpen(HDIGDRIVER* driver, void*, S32, const void*)
+{
+    if (!EnsureEngine()) return 1;
+    g_driver.emulated_ds = 0;
+    if (driver) *driver = &g_driver;
+    return AIL_NO_ERROR;
+}
+S32 AIL_waveOutClose(HDIGDRIVER) { return AIL_NO_ERROR; }
+void AIL_stop_timer(HTIMER) {}
+void AIL_release_timer_handle(HTIMER) {}
+char* AIL_last_error()
+{
+    static char message[] = "ModernMedia audio backend";
+    return message;
+}
+void AIL_set_3D_speaker_type(HPROVIDER, U32) {}
+
+H3DPOBJECT AIL_3D_open_listener(HPROVIDER provider)
+{
+    return AIL_open_3D_listener(provider);
+}
+
+void AIL_set_3D_velocity_vector(H3DSAMPLE sample, float x, float y, float z)
+{
+    if (!sample || !sample->is3D) return;
+    sample->velocityX = x; sample->velocityY = y; sample->velocityZ = z;
+    if (sample->soundInitialized) {
+        ma_sound_set_velocity(&sample->sound, x, y, z);
+    }
+}
+void AIL_set_3D_sample_effects_level(H3DSAMPLE sample, float level)
+{
+    if (!sample) return;
+    sample->effectsLevel = std::max(0.0f, std::min(1.0f, level));
+    RebuildVoice(sample);
+}
+U32 AIL_3D_object_user_data(H3DSAMPLE sample, U32 index)
+{
+    return AIL_3D_user_data(sample, index);
+}
+void AIL_set_3D_object_user_data(H3DSAMPLE sample, U32 index, U32 value)
+{
+    AIL_set_3D_user_data(sample, index, value);
+}
+
+S32 AIL_set_named_sample_file(HSAMPLE sample, const char*, void* fileBuffer, U32 fileSize, S32)
+{
+    if (!sample || !fileBuffer || fileSize == 0) return 0;
+    ModernAudio_RegisterMemoryFile(fileBuffer, fileSize);
+    AudioPcm pcm;
+    const bool decoded = DecodeAudioMemory(fileBuffer, fileSize, pcm);
+    ModernAudio_UnregisterMemoryFile(fileBuffer);
+    return decoded && SetVoicePcm(sample, std::move(pcm)) ? 1 : 0;
+}
+void AIL_end_sample(HSAMPLE sample) { StopVoice(sample); }
+void AIL_end_3D_sample(H3DSAMPLE sample) { StopVoice(sample); }
+
+void AIL_set_sample_pan(HSAMPLE sample, S32 pan)
+{
+    if (sample) SetVoiceVolumePan(sample, sample->volume, std::max(0.0f, std::min(127.0f, static_cast<float>(pan))) / 127.0f);
+}
+S32 AIL_sample_pan(HSAMPLE sample)
+{
+    return sample ? static_cast<S32>(std::lround(sample->pan * 127.0f)) : 0;
+}
+void AIL_set_sample_volume(HSAMPLE sample, S32 volume)
+{
+    if (sample) SetVoiceVolumePan(sample, std::max(0.0f, static_cast<float>(volume)) / 127.0f, sample->pan);
+}
+S32 AIL_sample_volume(HSAMPLE sample)
+{
+    return sample ? static_cast<S32>(std::lround(sample->volume * 127.0f)) : 0;
+}
+void AIL_set_sample_loop_count(HSAMPLE sample, S32 count)
+{
+    if (sample) sample->loopCount = count <= 0 ? 0 : count;
+}
+S32 AIL_sample_loop_count(HSAMPLE sample)
+{
+    return sample ? (sample->loopCount <= 0 ? 0 : std::max(0, sample->loopCount - sample->loopsPlayed)) : 0;
+}
+void AIL_set_sample_ms_position(HSAMPLE sample, S32 milliseconds)
+{
+    if (!sample || !sample->soundInitialized || sample->sampleRate == 0) return;
+    const ma_uint64 frame = static_cast<ma_uint64>(
+        std::max(0, milliseconds)) * sample->sampleRate / 1000u;
+    ma_sound_seek_to_pcm_frame(&sample->sound, frame);
+}
+void AIL_sample_ms_position(HSAMPLE sample, S32* totalMilliseconds, S32* milliseconds)
+{
+    if (!sample || !sample->soundInitialized || sample->sampleRate == 0) return;
+    ma_uint64 cursor = 0, length = 0;
+    ma_sound_get_cursor_in_pcm_frames(&sample->sound, &cursor);
+    ma_sound_get_length_in_pcm_frames(&sample->sound, &length);
+    if (totalMilliseconds) *totalMilliseconds = static_cast<S32>(length * 1000u / sample->sampleRate);
+    if (milliseconds) *milliseconds = static_cast<S32>(cursor * 1000u / sample->sampleRate);
+}
+
+void AIL_set_3D_sample_loop_count(H3DSAMPLE sample, S32 count)
+{
+    AIL_set_sample_loop_count(sample, count);
+}
+S32 AIL_3D_sample_loop_count(H3DSAMPLE sample) { return AIL_sample_loop_count(sample); }
+S32 AIL_3D_sample_volume(H3DSAMPLE sample) { return AIL_sample_volume(sample); }
+void AIL_set_3D_sample_offset(H3DSAMPLE sample, U32 bytes)
+{
+    if (!sample || !sample->soundInitialized || sample->sampleRate == 0) return;
+    const U32 bytesPerFrame = std::max<U32>(1, sample->channels * 2u);
+    const ma_uint64 frame = bytes / bytesPerFrame;
+    ma_sound_seek_to_pcm_frame(&sample->sound, frame);
+}
+U32 AIL_3D_sample_offset(H3DSAMPLE sample)
+{
+    if (!sample || !sample->soundInitialized) return 0;
+    ma_uint64 cursor = 0;
+    ma_sound_get_cursor_in_pcm_frames(&sample->sound, &cursor);
+    return static_cast<U32>(cursor * sample->channels * 2u);
+}
+U32 AIL_3D_sample_length(H3DSAMPLE sample)
+{
+    if (!sample || !sample->soundInitialized) return 0;
+    ma_uint64 length = 0;
+    ma_sound_get_length_in_pcm_frames(&sample->sound, &length);
+    return static_cast<U32>(length * sample->channels * 2u);
+}
+
+HSTREAM AIL_open_stream_by_sample(HDIGDRIVER driver, HSAMPLE, const char* filename, S32 memPlay)
+{
+    return AIL_open_stream(driver, filename, memPlay);
+}
+void AIL_set_stream_pan(HSTREAM stream, S32 pan)
+{
+    if (stream) SetVoiceVolumePan(stream, stream->volume, std::max(0.0f, std::min(127.0f, static_cast<float>(pan))) / 127.0f);
+}
+S32 AIL_stream_pan(HSTREAM stream) { return stream ? static_cast<S32>(std::lround(stream->pan * 127.0f)) : 0; }
+void AIL_set_stream_volume(HSTREAM stream, S32 volume)
+{
+    if (stream) SetVoiceVolumePan(stream, std::max(0.0f, static_cast<float>(volume)) / 127.0f, stream->pan);
+}
+S32 AIL_stream_volume(HSTREAM stream) { return stream ? static_cast<S32>(std::lround(stream->volume * 127.0f)) : 0; }
+void AIL_set_stream_loop_block(HSTREAM, S32, S32) {}
+void AIL_set_stream_ms_position(HSTREAM stream, S32 milliseconds)
+{
+    AIL_set_sample_ms_position(stream, milliseconds);
+}
+S32 AIL_stream_playback_rate(HSTREAM stream) { return AIL_sample_playback_rate(stream); }
+void AIL_set_stream_playback_rate(HSTREAM stream, S32 rate) { AIL_set_sample_playback_rate(stream, rate); }
