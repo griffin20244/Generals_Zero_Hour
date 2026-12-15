@@ -27,7 +27,6 @@ jobs:
 
       - name: Verify the repository contains no inline or standalone assembly
         shell: pwsh
-        continue-on-error: true
         run: ./.github/scripts/check-no-inline-asm.ps1
 
       - name: Set up MSVC x64 environment
