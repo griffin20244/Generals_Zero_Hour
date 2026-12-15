@@ -26,6 +26,23 @@
 #ifndef __SCOPEDMUTEX_H__
 #define __SCOPEDMUTEX_H__
 
+#if defined(_WIN32)
+# ifndef WIN32_LEAN_AND_MEAN
+#  define WIN32_LEAN_AND_MEAN
+# endif
+# ifndef NOMINMAX
+#  define NOMINMAX
+# endif
+# include <windows.h>
+#endif
+
+#if defined(GZH_BIT_TEST)
+# ifdef BitTest
+#  undef BitTest
+# endif
+# define BitTest(x, i) GZH_BIT_TEST(x, i)
+#endif
+
 class ScopedMutex
 {
 	private:
