@@ -71,7 +71,7 @@
 #include "missingtexture.h"
 #include "thread.h"
 #include <stdio.h>
-#include <D3dx8core.h>
+#include "bitmaphandler.h"
 #include "pot.h"
 #include "wwprofile.h"
 #include "ffactory.h"
@@ -212,34 +212,140 @@ DX8_Stats	 DX8Wrapper::stats;
 **
 ***********************************************************************************/
 
+static void Get_DX8_Error_Text(unsigned res, char *text, unsigned int text_size)
+{
+	if (!text || text_size == 0) return;
+	text[0] = '\\0';
+	DWORD written = FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+		NULL, static_cast<DWORD>(res), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+		text, static_cast<DWORD>(text_size), NULL);
+	if (written == 0) {
+		_snprintf(text, text_size - 1, "HRESULT 0x%08lX", static_cast<unsigned long>(res));
+		text[text_size - 1] = '\\0';
+	}
+}
+
 void Log_DX8_ErrorCode(unsigned res)
 {
-	char tmp[256]="";
-
-	HRESULT new_res=D3DXGetErrorStringA(
-		res,
-		tmp,
-		sizeof(tmp));
-
-	if (new_res==D3D_OK) {
-		WWDEBUG_SAY((tmp));
-	}
-
+	char tmp[256] = "";
+	Get_DX8_Error_Text(res, tmp, sizeof(tmp));
+	WWDEBUG_SAY((tmp));
 	WWASSERT(0);
 }
 
-void Non_Fatal_Log_DX8_ErrorCode(unsigned res,const char * file,int line)
+void Non_Fatal_Log_DX8_ErrorCode(unsigned res, const char *file, int line)
 {
-	char tmp[256]="";
+	char tmp[256] = "";
+	Get_DX8_Error_Text(res, tmp, sizeof(tmp));
+	WWDEBUG_SAY(("DX8 Error: %s, File: %s, Line: %d\\n", tmp, file, line));
+}
 
-	HRESULT new_res=D3DXGetErrorStringA(
-		res,
-		tmp,
-		sizeof(tmp));
+static HRESULT Copy_DX8_Surface(IDirect3DSurface8 *destination, IDirect3DSurface8 *source)
+{
+	if (!destination || !source) return D3DERR_INVALIDCALL;
+	D3DSURFACE_DESC sourceDesc;
+	D3DSURFACE_DESC destinationDesc;
+	HRESULT result = source->GetDesc(&sourceDesc);
+	if (FAILED(result)) return result;
+	result = destination->GetDesc(&destinationDesc);
+	if (FAILED(result)) return result;
 
-	if (new_res==D3D_OK) {
-		WWDEBUG_SAY(("DX8 Error: %s, File: %s, Line: %d\n",tmp,file,line));
+	if (sourceDesc.Width == destinationDesc.Width && sourceDesc.Height == destinationDesc.Height &&
+		sourceDesc.Format == destinationDesc.Format) {
+		IDirect3DDevice8 *device = NULL;
+		result = destination->GetDevice(&device);
+		if (SUCCEEDED(result) && device) {
+			result = device->CopyRects(source, NULL, 0, destination, NULL);
+			device->Release();
+			if (SUCCEEDED(result)) return result;
+		}
 	}
+
+	const WW3DFormat sourceFormat = D3DFormat_To_WW3DFormat(sourceDesc.Format);
+	const WW3DFormat destinationFormat = D3DFormat_To_WW3DFormat(destinationDesc.Format);
+	if (Get_Bytes_Per_Pixel(sourceFormat) == 0 || Get_Bytes_Per_Pixel(destinationFormat) == 0)
+		return D3DERR_NOTAVAILABLE;
+
+	D3DLOCKED_RECT sourceLock;
+	D3DLOCKED_RECT destinationLock;
+	ZeroMemory(&sourceLock, sizeof(sourceLock));
+	ZeroMemory(&destinationLock, sizeof(destinationLock));
+	result = source->LockRect(&sourceLock, NULL, D3DLOCK_READONLY);
+	if (FAILED(result)) return result;
+	result = destination->LockRect(&destinationLock, NULL, 0);
+	if (SUCCEEDED(result)) {
+		BitmapHandlerClass::Copy_Image(static_cast<unsigned char *>(destinationLock.pBits),
+			destinationDesc.Width, destinationDesc.Height, static_cast<unsigned int>(destinationLock.Pitch),
+			destinationFormat, static_cast<unsigned char *>(sourceLock.pBits), sourceDesc.Width,
+			sourceDesc.Height, static_cast<unsigned int>(sourceLock.Pitch), sourceFormat, NULL, 0, false);
+		HRESULT unlockDestination = destination->UnlockRect();
+		if (FAILED(unlockDestination)) result = unlockDestination;
+	}
+	HRESULT unlockSource = source->UnlockRect();
+	if (SUCCEEDED(result) && FAILED(unlockSource)) result = unlockSource;
+	return result;
+}
+
+static HRESULT Generate_DX8_Texture_Mipmaps(IDirect3DTexture8 *texture)
+{
+	if (!texture) return D3DERR_INVALIDCALL;
+	const UINT levelCount = texture->GetLevelCount();
+	for (UINT level = 0; level + 1 < levelCount; ++level) {
+		IDirect3DSurface8 *sourceLevel = NULL;
+		IDirect3DSurface8 *mipLevel = NULL;
+		HRESULT result = texture->GetSurfaceLevel(level, &sourceLevel);
+		if (FAILED(result) || !sourceLevel) return FAILED(result) ? result : E_FAIL;
+		result = texture->GetSurfaceLevel(level + 1, &mipLevel);
+		if (FAILED(result) || !mipLevel) {
+			sourceLevel->Release();
+			return FAILED(result) ? result : E_FAIL;
+		}
+		D3DSURFACE_DESC desc;
+		D3DSURFACE_DESC mipDesc;
+		D3DLOCKED_RECT sourceLock;
+		D3DLOCKED_RECT mipLock;
+		ZeroMemory(&sourceLock, sizeof(sourceLock));
+		ZeroMemory(&mipLock, sizeof(mipLock));
+		result = sourceLevel->GetDesc(&desc);
+		if (SUCCEEDED(result)) result = mipLevel->GetDesc(&mipDesc);
+		const WW3DFormat format = SUCCEEDED(result) ? D3DFormat_To_WW3DFormat(desc.Format) : WW3D_FORMAT_UNKNOWN;
+		if (SUCCEEDED(result) &&
+			(format == WW3D_FORMAT_P8 || Get_Bytes_Per_Pixel(format) == 0)) {
+			result = D3DERR_NOTAVAILABLE;
+		}
+		if (SUCCEEDED(result)) result = sourceLevel->LockRect(&sourceLock, NULL, 0);
+		if (SUCCEEDED(result)) result = mipLevel->LockRect(&mipLock, NULL, 0);
+		if (SUCCEEDED(result)) {
+			if (desc.Width < 2 || desc.Height < 2) {
+				// The 2x2 mip filter has no samples for a 1-pixel-wide or
+				// 1-pixel-high level. Use the normal scaler for these edge levels.
+				BitmapHandlerClass::Copy_Image(
+					static_cast<unsigned char *>(mipLock.pBits),
+					mipDesc.Width, mipDesc.Height,
+					static_cast<unsigned int>(mipLock.Pitch), format,
+					static_cast<unsigned char *>(sourceLock.pBits),
+					desc.Width, desc.Height,
+					static_cast<unsigned int>(sourceLock.Pitch), format,
+					NULL, 0, false);
+			}
+			else {
+				BitmapHandlerClass::Copy_Image_Generate_Mipmap(desc.Width, desc.Height,
+					static_cast<unsigned char *>(sourceLock.pBits), static_cast<unsigned int>(sourceLock.Pitch), format,
+					static_cast<unsigned char *>(sourceLock.pBits), static_cast<unsigned int>(sourceLock.Pitch), format,
+					static_cast<unsigned char *>(mipLock.pBits), static_cast<unsigned int>(mipLock.Pitch));
+			}
+			HRESULT unlockMip = mipLevel->UnlockRect();
+			if (FAILED(unlockMip)) result = unlockMip;
+		}
+		if (sourceLock.pBits) {
+			HRESULT unlockSource = sourceLevel->UnlockRect();
+			if (SUCCEEDED(result) && FAILED(unlockSource)) result = unlockSource;
+		}
+		sourceLevel->Release();
+		mipLevel->Release();
+		if (FAILED(result)) return result;
+	}
+	return D3D_OK;
 }
 
 
@@ -2400,8 +2506,7 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
 	// Render target may return NOTAVAILABLE, in
 	// which case we return NULL.
 	if (rendertarget) {
-		unsigned ret=D3DXCreateTexture(
-			DX8Wrapper::_Get_D3D_Device8(),
+		unsigned ret=DX8Wrapper::_Get_D3D_Device8()->CreateTexture(
 			width,
 			height,
 			mip_level_count,
@@ -2424,8 +2529,7 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
 			// Invalidate the mesh cache
 			WW3D::_Invalidate_Mesh_Cache();
 
-			ret=D3DXCreateTexture(
-				DX8Wrapper::_Get_D3D_Device8(),
+			ret=DX8Wrapper::_Get_D3D_Device8()->CreateTexture(
 				width,
 				height,
 				mip_level_count,
@@ -2455,8 +2559,7 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
 	// We should never run out of video memory when allocating a non-rendertarget texture.
 	// However, it seems to happen sometimes when there are a lot of textures in memory and so
 	// if it happens we'll release assets and try again (anything is better than crashing).
-	unsigned ret=D3DXCreateTexture(
-		DX8Wrapper::_Get_D3D_Device8(),
+	unsigned ret=DX8Wrapper::_Get_D3D_Device8()->CreateTexture(
 		width,
 		height,
 		mip_level_count,
@@ -2474,8 +2577,7 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
 		// Invalidate the mesh cache
 		WW3D::_Invalidate_Mesh_Cache();
 
-		ret=D3DXCreateTexture(
-			DX8Wrapper::_Get_D3D_Device8(),
+		ret=DX8Wrapper::_Get_D3D_Device8()->CreateTexture(
 			width,
 			height,
 			mip_level_count,
@@ -2508,35 +2610,17 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
 	DX8_Assert();
 	IDirect3DTexture8 *texture = NULL;
 
-	// NOTE: If the original image format is not supported as a texture format, it will
-	// automatically be converted to an appropriate format.
-	// NOTE: It is possible to get the size and format of the original image file from this
-	// function as well, so if we later want to second-guess D3DX's format conversion decisions
-	// we can do so after this function is called..
-	unsigned result = D3DXCreateTextureFromFileExA(
-		_Get_D3D_Device8(),
-		filename,
-		D3DX_DEFAULT,
-		D3DX_DEFAULT,
-		mip_level_count,//create_mipmaps ? 0 : 1,
-		0,
-		D3DFMT_UNKNOWN,
-		D3DPOOL_MANAGED,
-		D3DX_FILTER_BOX,
-		D3DX_FILTER_BOX,
-		0,
-		NULL,
-		NULL,
-		&texture);
-
-	if (result != D3D_OK) {
-		return MissingTexture::_Get_Missing_Texture();
-	}
-
-	// Make sure texture wasn't paletted!
+	// Decode the source image through the engine's image loader, then copy it
+	// into a D3D8 texture using the engine's own format conversion routines.
+	StringClass filenameString(filename, true);
+	IDirect3DSurface8 *loadedSurface = TextureLoader::Load_Surface_Immediate(
+		filenameString, WW3D_FORMAT_UNKNOWN, false);
+	if (!loadedSurface) return MissingTexture::_Get_Missing_Texture();
+	texture = _Create_DX8_Texture(loadedSurface, mip_level_count);
+	loadedSurface->Release();
+	if (!texture) return MissingTexture::_Get_Missing_Texture();
 	D3DSURFACE_DESC desc;
-	texture->GetLevelDesc(0,&desc);
-	if (desc.Format==D3DFMT_P8) {
+	if (FAILED(texture->GetLevelDesc(0, &desc)) || desc.Format == D3DFMT_P8) {
 		texture->Release();
 		return MissingTexture::_Get_Missing_Texture();
 	}
@@ -2561,19 +2645,25 @@ IDirect3DTexture8 * DX8Wrapper::_Create_DX8_Texture
 	// not in a supported texture format.
 	WW3DFormat format=D3DFormat_To_WW3DFormat(surface_desc.Format);
 	texture = _Create_DX8_Texture(surface_desc.Width, surface_desc.Height, format, mip_level_count);
-
-	// Copy the surface to the texture
-	IDirect3DSurface8 *tex_surface = NULL;
-	texture->GetSurfaceLevel(0, &tex_surface);
-	DX8_ErrorCode(D3DXLoadSurfaceFromSurface(tex_surface, NULL, NULL, surface, NULL, NULL, D3DX_FILTER_BOX, 0));
-	tex_surface->Release();
-
-	// Create mipmaps if needed
-	if (mip_level_count!=MIP_LEVELS_1) 
-	{
-		DX8_ErrorCode(D3DXFilterTexture(texture, NULL, 0, D3DX_FILTER_BOX));
+	if (!texture) {
+		return NULL;
 	}
 
+	IDirect3DSurface8 *tex_surface = NULL;
+	HRESULT result = texture->GetSurfaceLevel(0, &tex_surface);
+	if (SUCCEEDED(result) && tex_surface) {
+		result = Copy_DX8_Surface(tex_surface, surface);
+		tex_surface->Release();
+	}
+	else if (SUCCEEDED(result)) {
+		result = E_FAIL;
+	}
+	if (SUCCEEDED(result) && mip_level_count != MIP_LEVELS_1)
+		result = Generate_DX8_Texture_Mipmaps(texture);
+	if (FAILED(result)) {
+		texture->Release();
+		return NULL;
+	}
 	return texture;
 
 }
@@ -2687,9 +2777,7 @@ IDirect3DCubeTexture8* DX8Wrapper::_Create_DX8_Cube_Texture
 	// which case we return NULL.
 	if (rendertarget) 
 	{
-		unsigned ret=D3DXCreateCubeTexture
-		(
-			DX8Wrapper::_Get_D3D_Device8(),
+		unsigned ret=DX8Wrapper::_Get_D3D_Device8()->CreateCubeTexture(
 			width,
 			mip_level_count,
 			D3DUSAGE_RENDERTARGET,
@@ -2714,9 +2802,7 @@ IDirect3DCubeTexture8* DX8Wrapper::_Create_DX8_Cube_Texture
 			// Invalidate the mesh cache
 			WW3D::_Invalidate_Mesh_Cache();
 
-			ret=D3DXCreateCubeTexture
-			(
-				DX8Wrapper::_Get_D3D_Device8(),
+			ret=DX8Wrapper::_Get_D3D_Device8()->CreateCubeTexture(
 				width,
 				mip_level_count,
 				D3DUSAGE_RENDERTARGET,
@@ -2749,9 +2835,7 @@ IDirect3DCubeTexture8* DX8Wrapper::_Create_DX8_Cube_Texture
 	// We should never run out of video memory when allocating a non-rendertarget texture.
 	// However, it seems to happen sometimes when there are a lot of textures in memory and so
 	// if it happens we'll release assets and try again (anything is better than crashing).
-	unsigned ret=D3DXCreateCubeTexture
-	(
-		DX8Wrapper::_Get_D3D_Device8(),
+	unsigned ret=DX8Wrapper::_Get_D3D_Device8()->CreateCubeTexture(
 		width,
 		mip_level_count,
 		0,
@@ -2770,9 +2854,7 @@ IDirect3DCubeTexture8* DX8Wrapper::_Create_DX8_Cube_Texture
 		// Invalidate the mesh cache
 		WW3D::_Invalidate_Mesh_Cache();
 
-		ret=D3DXCreateCubeTexture
-		(
-			DX8Wrapper::_Get_D3D_Device8(),
+		ret=DX8Wrapper::_Get_D3D_Device8()->CreateCubeTexture(
 			width,
 			mip_level_count,
 			0,
@@ -2824,9 +2906,7 @@ IDirect3DVolumeTexture8* DX8Wrapper::_Create_DX8_Volume_Texture
 	// We should never run out of video memory when allocating a non-rendertarget texture.
 	// However, it seems to happen sometimes when there are a lot of textures in memory and so
 	// if it happens we'll release assets and try again (anything is better than crashing).
-	unsigned ret=D3DXCreateVolumeTexture
-	(
-		DX8Wrapper::_Get_D3D_Device8(),
+	unsigned ret=DX8Wrapper::_Get_D3D_Device8()->CreateVolumeTexture(
 		width,
 		height,
 		depth,
@@ -2847,9 +2927,7 @@ IDirect3DVolumeTexture8* DX8Wrapper::_Create_DX8_Volume_Texture
 		// Invalidate the mesh cache
 		WW3D::_Invalidate_Mesh_Cache();
 
-		ret=D3DXCreateVolumeTexture
-		(
-			DX8Wrapper::_Get_D3D_Device8(),
+		ret=DX8Wrapper::_Get_D3D_Device8()->CreateVolumeTexture(
 			width,
 			height,
 			depth,
@@ -2897,14 +2975,8 @@ IDirect3DSurface8 * DX8Wrapper::_Create_DX8_Surface(const char *filename_)
 	DX8_THREAD_ASSERT();
 	DX8_Assert();
 
-	// Note: Since there is no "D3DXCreateSurfaceFromFile" and no "GetSurfaceInfoFromFile" (the
-	// latter is supposed to be added to D3DX in a future version), we create a texture from the
-	// file (w/o mipmaps), check that its surface is equal to the original file data (which it
-	// will not be if the file is not in a texture-supported format or size). If so, copy its
-	// surface (we might be able to just get its surface and add a ref to it but I'm not sure so
-	// I'm not going to risk it) and release the texture. If not, create a surface according to
-	// the file data and use D3DXLoadSurfaceFromFile. This is a horrible hack, but it saves us
-	// having to write file loaders. Will fix this when D3DX provides us with the right functions.
+	// Load the image through TextureLoader. It owns the supported raster/TGA
+	// decoding paths and returns a surface that can be consumed by the renderer.
 	// Create a surface the size of the file image data
 	IDirect3DSurface8 *surface = NULL;
 
