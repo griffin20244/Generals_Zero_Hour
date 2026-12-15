@@ -290,7 +290,7 @@ static BOOL CALLBACK ExceptionDlgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
   // address
   struct _CONTEXT &ctx=*exPtrs->ContextRecord;
   #if defined(_WIN64)
-  DebugStackwalk::Signature::GetSymbol(static_cast<unsigned>(ctx.Rip),regInfo,sizeof(regInfo));
+  DebugStackwalk::Signature::GetSymbol(static_cast<ULONG_PTR>(ctx.Rip),regInfo,sizeof(regInfo));
 #else
   DebugStackwalk::Signature::GetSymbol(ctx.Eip,regInfo,sizeof(regInfo));
 #endif
