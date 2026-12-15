@@ -1445,7 +1445,6 @@ void MilesAudioManager::openDevice( void )
 		return;
 	}
 	
-	AIL_set_redist_directory("MSS\\");
 	AIL_startup();
 	Int retval = 0;
 

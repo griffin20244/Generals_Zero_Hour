@@ -1323,7 +1323,6 @@ gzh_add_legacy_project(
     "${CMAKE_SOURCE_DIR}/Generals/Code/GameEngineDevice/Include"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include/Granny"
-    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Include/MSS"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/Benchmark"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2"
@@ -1826,7 +1825,6 @@ gzh_add_legacy_project(
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2/ww3dids.h"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WW3D2/ww3dtrig.h"
   INCLUDE_DIRS
-    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/miles6/include"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/srsdk1x/include"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/wwaudio"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/wwcpuid"
@@ -1991,7 +1989,6 @@ gzh_add_legacy_project(
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWAudio/soundhandle.h"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/WWAudio/soundstreamhandle.h"
   INCLUDE_DIRS
-    "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/miles6/include"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/ww3d2"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/wwdebug"
     "${CMAKE_SOURCE_DIR}/Generals/Code/Libraries/Source/WWVegas/wwlib"
