@@ -45,6 +45,6 @@ This makes startup latency and memory usage depend on the complete file duration
 - **C standard:** C99
 - **IDE/toolchain:** Visual Studio 2022 / MSVC
 - **CMake generator:** `Visual Studio 17 2022`
-- **Target architecture:** Win32 / x86
+- **Target architecture:** Windows x64
 
 Keep this baseline unless a separate toolchain/standard migration is explicitly planned.

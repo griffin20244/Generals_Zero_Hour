@@ -19,17 +19,17 @@ This converts the build metadata. It does not by itself modernize every legacy C
 
 - Windows 10 or Windows 11.
 - Visual Studio 2022 with the **Desktop development with C++** workload.
-- MSVC v143 (x86/Win32) and a Windows SDK.
+- MSVC v143 (x64 target) and a Windows SDK.
 - CMake 3.25 or newer.
 
-The project currently targets **Win32/x86**, matching the original project metadata. The top-level CMake configuration intentionally rejects x64 rather than implying that a 64-bit port has already been completed.
+The active CMake target has been switched to **Windows x64**. This is an architecture migration of the build configuration, not proof that every legacy source file or external dependency is already 64-bit compatible. The top-level CMake configuration now rejects 32-bit builds. Source-level x64 issues must be found and fixed by the x64 CI compile.
 
 ## Open in Visual Studio
 
 1. Install the requirements above.
 2. In Visual Studio 2022, choose **File → Open → Folder**.
 3. Select the repository root containing CMakeLists.txt and CMakePresets.json.
-4. Select the vs2022-win32 configure preset.
+4. Select the vs2022-x64 configure preset.
 5. Choose the desired configuration, such as Debug or Release, and build the gzh_zh_rts target.
 
 Visual Studio generates its solution and project files under out/build/; generated IDE files are not checked into source control.
@@ -39,25 +39,25 @@ Visual Studio generates its solution and project files under out/build/; generat
 Configure Zero Hour:
 
 ~~~powershell
-cmake --preset vs2022-win32
+cmake --preset vs2022-x64
 ~~~
 
 Build Zero Hour:
 
 ~~~powershell
-cmake --build --preset vs2022-win32-debug --target gzh_zh_rts --parallel 2
+cmake --build --preset vs2022-x64-debug --target gzh_zh_rts --parallel 2
 ~~~
 
 Configure original Generals:
 
 ~~~powershell
-cmake --preset vs2022-win32-generals
+cmake --preset vs2022-x64-generals
 ~~~
 
 Configure both game target graphs together:
 
 ~~~powershell
-cmake --preset vs2022-win32-both-games
+cmake --preset vs2022-x64-both-games
 ~~~
 
 Build configurations currently represented by presets include Debug, Release, Internal, Profile, and DebugW3D. The CMake configuration list also retains the additional legacy configurations defined by the old projects.
@@ -81,7 +81,7 @@ Some legacy project entries reference files not tracked in this fork. A static-l
 
 ## Compatibility decisions
 
-- Windows Win32/x86 is the initial supported build target.
+- Windows x64 is now the active build target; Win32 is no longer the configured target.
 - C and C++ language levels are C99 and C++14 to avoid prematurely imposing newer language requirements on the legacy source.
 - Common MSVC warning, optimization, exception, RTTI, and debug-information switches are translated where there is a direct modern equivalent.
 - Obsolete Visual Studio 6 compiler switches and IDE-only settings are not blindly passed to MSVC v143.
@@ -93,11 +93,11 @@ Some legacy project entries reference files not tracked in this fork. A static-l
 
 The earlier Ninja-based CI run validated generation of the Zero Hour graph (50 projects), Generals graph (36 projects), and combined graph (86 projects). That run did not establish a complete game build.
 
-The .github/workflows/cmake-configure.yml workflow is the authoritative Visual Studio 2022 / MSVC x86 validation path for the supporter branch. Its results must be checked before declaring the migration buildable.
+The .github/workflows/cmake-configure.yml workflow is the authoritative Visual Studio 2022 / MSVC x64 validation path for the supporter branch. Its results must be checked before declaring the migration buildable.
 
 The migration should not be considered fully build-verified until:
 1. Visual Studio 2022 configures all intended target graphs.
 2. The actual Zero Hour executable target compiles and links with the required dependencies.
 3. The resulting executable launches and passes gameplay, asset-loading, audio, and multiplayer regression tests.
 
-The CMake migration deliberately keeps x64, Linux, and the Vulkan renderer as later, separate engineering stages. The first goal is a repeatable modern Win32 baseline without mixing build-system conversion with renderer or gameplay changes.
+The x64 switch is a separate engineering stage from C++ standard upgrades, Linux support, and the Vulkan renderer. A successful CMake configure only proves that the x64 project graph can be generated; a successful compile and runtime regression pass are still required before calling the game fully ported.

@@ -27,10 +27,10 @@ if(NOT WIN32)
  
 endif()
 
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR
-        "The original projects target Win32/x86. Configure with the Win32 platform "
-        "(for example: cmake --preset vs2022-win32). x64 has not been ported."
+        "The supporter branch now targets Windows x64. Configure with the x64 platform "
+        "(for example: cmake --preset vs2022-x64). Win32 builds are no longer the active target."
     )
 endif()
 
@@ -108,7 +108,7 @@ function(gzh_add_browser_dispatch_midl prefix code_root)
             /h "BrowserDispatch.h"
             /iid "BrowserDispatch_i.c"
             /mktyplib203
-            /win32
+            /env x64
             "${_idl}"
         DEPENDS "${_idl}"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/${code_root}/Code/Libraries/Source/EABrowserDispatch"

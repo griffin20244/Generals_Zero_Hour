@@ -25,10 +25,10 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up MSVC x86 environment
+      - name: Set up MSVC x64 environment
         uses: ilammy/msvc-dev-cmd@v1
         with:
-          arch: x86
+          arch: x64
 
       - name: Set up vcpkg and modern media dependencies
         shell: pwsh
@@ -41,7 +41,7 @@ jobs:
           & "$vcpkgRoot/bootstrap-vcpkg.bat" -disableMetrics
           if ($LASTEXITCODE -ne 0) { throw "Could not bootstrap vcpkg." }
           "VCPKG_ROOT=$vcpkgRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "VCPKG_DEFAULT_TRIPLET=x86-windows" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "VCPKG_DEFAULT_TRIPLET=x64-windows" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Verify the Visual Studio 2022 CMake generator
         shell: pwsh
@@ -54,25 +54,25 @@ jobs:
 
       - name: Configure Zero Hour with the Visual Studio 2022 generator
         shell: pwsh
-        run: cmake --preset vs2022-win32 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
+        run: cmake --preset vs2022-x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Configure original Generals with the Visual Studio 2022 generator
         shell: pwsh
-        run: cmake --preset vs2022-win32-generals -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
+        run: cmake --preset vs2022-x64-generals -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Configure both game graphs together
         shell: pwsh
-        run: cmake --preset vs2022-win32-both-games -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
+        run: cmake --preset vs2022-x64-both-games -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_INSTALLED_DIR="$env:GITHUB_WORKSPACE/vcpkg_installed"
 
       - name: Verify generated Visual Studio projects
         shell: pwsh
         run: |
           $projects = @(
-            "out/build/vs2022-win32/gzh_zh_rts.vcxproj",
-            "out/build/vs2022-win32-generals/gzh_gen_rts.vcxproj",
-            "out/build/vs2022-win32-both-games/gzh_zh_rts.vcxproj",
-            "out/build/vs2022-win32-both-games/gzh_gen_rts.vcxproj",
-            "out/build/vs2022-win32-both-games/gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2.vcxproj"
+            "out/build/vs2022-x64/gzh_zh_rts.vcxproj",
+            "out/build/vs2022-x64-generals/gzh_gen_rts.vcxproj",
+            "out/build/vs2022-x64-both-games/gzh_zh_rts.vcxproj",
+            "out/build/vs2022-x64-both-games/gzh_gen_rts.vcxproj",
+            "out/build/vs2022-x64-both-games/gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2.vcxproj"
           )
           foreach ($project in $projects) {
             if (-not (Test-Path $project)) {
@@ -84,15 +84,15 @@ jobs:
       - name: Build and run modern media decoder probe
         shell: pwsh
         run: |
-          cmake --build "out/build/vs2022-win32-both-games" --config Debug --target gzh_modern_media_codec_probe --parallel 2
+          cmake --build "out/build/vs2022-x64-both-games" --config Debug --target gzh_modern_media_codec_probe --parallel 2
           if ($LASTEXITCODE -ne 0) {
             throw "Modern media decoder probe failed to compile or link."
           }
 
-          $vcpkgBin = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed/x86-windows/bin"
-          $vcpkgDebugBin = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed/x86-windows/debug/bin"
+          $vcpkgBin = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed/x64-windows/bin"
+          $vcpkgDebugBin = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed/x64-windows/debug/bin"
           $env:PATH = "$vcpkgBin;$vcpkgDebugBin;$env:PATH"
-          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-win32-both-games/Debug/gzh_modern_media_codec_probe.exe"
+          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-x64-both-games/Debug/gzh_modern_media_codec_probe.exe"
           if (-not (Test-Path $probe)) {
             throw "The modern media decoder probe executable was not produced."
           }
@@ -110,7 +110,7 @@ jobs:
           )
           foreach ($target in $targets) {
             Write-Host "Compiling $target ..."
-            & cmake --build "out/build/vs2022-win32-both-games" --config Debug --target $target --parallel 2
+            & cmake --build "out/build/vs2022-x64-both-games" --config Debug --target $target --parallel 2
             if ($LASTEXITCODE -ne 0) {
               throw "Modern media migration compile check failed: $target"
             }
@@ -135,7 +135,7 @@ jobs:
           foreach ($target in $targets) {
             $log = "cmake-build-diagnostics/$target.log"
             Write-Host "Building $target ..."
-            & cmake --build "out/build/vs2022-win32-both-games" --config Debug --target $target --parallel 2 *> $log
+            & cmake --build "out/build/vs2022-x64-both-games" --config Debug --target $target --parallel 2 *> $log
             $exitCode = $LASTEXITCODE
             if ($exitCode -eq 0) {
               $results += "PASS: $target"
@@ -148,7 +148,7 @@ jobs:
           }
 
           $results | Set-Content "cmake-build-diagnostics/results.txt"
-          Add-Content $env:GITHUB_STEP_SUMMARY "## Visual Studio 2022 / MSVC x86 build results"
+          Add-Content $env:GITHUB_STEP_SUMMARY "## Visual Studio 2022 / MSVC x64 build results"
           foreach ($result in $results) {
             Add-Content $env:GITHUB_STEP_SUMMARY "- $result"
           }
@@ -166,7 +166,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vs2022-msvc-x86-build-diagnostics
+          name: vs2022-msvc-x64-build-diagnostics
           path: cmake-build-diagnostics/
           if-no-files-found: warn
           retention-days: 14

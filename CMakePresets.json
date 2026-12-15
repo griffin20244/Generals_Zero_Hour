@@ -7,10 +7,10 @@
   },
   "configurePresets": [
     {
-      "name": "vs2022-win32",
-      "displayName": "Visual Studio 2022 - Win32 / Zero Hour",
+      "name": "vs2022-x64",
+      "displayName": "Visual Studio 2022 - x64 / Zero Hour",
       "generator": "Visual Studio 17 2022",
-      "architecture": "Win32",
+      "architecture": "x64",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
         "GZH_BUILD_ZERO_HOUR": "ON",
@@ -22,10 +22,10 @@
       }
     },
     {
-      "name": "vs2022-win32-generals",
-      "displayName": "Visual Studio 2022 - Win32 / Generals",
+      "name": "vs2022-x64-generals",
+      "displayName": "Visual Studio 2022 - x64 / Generals",
       "generator": "Visual Studio 17 2022",
-      "architecture": "Win32",
+      "architecture": "x64",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
         "GZH_BUILD_ZERO_HOUR": "OFF",
@@ -37,10 +37,10 @@
       }
     },
     {
-      "name": "vs2022-win32-both-games",
-      "displayName": "Visual Studio 2022 - Win32 / Generals + Zero Hour",
+      "name": "vs2022-x64-both-games",
+      "displayName": "Visual Studio 2022 - x64 / Generals + Zero Hour",
       "generator": "Visual Studio 17 2022",
-      "architecture": "Win32",
+      "architecture": "x64",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
         "GZH_BUILD_ZERO_HOUR": "ON",
@@ -54,28 +54,28 @@
   ],
   "buildPresets": [
     {
-      "name": "vs2022-win32-debug",
-      "configurePreset": "vs2022-win32",
+      "name": "vs2022-x64-debug",
+      "configurePreset": "vs2022-x64",
       "configuration": "Debug"
     },
     {
-      "name": "vs2022-win32-release",
-      "configurePreset": "vs2022-win32",
+      "name": "vs2022-x64-release",
+      "configurePreset": "vs2022-x64",
       "configuration": "Release"
     },
     {
-      "name": "vs2022-win32-internal",
-      "configurePreset": "vs2022-win32",
+      "name": "vs2022-x64-internal",
+      "configurePreset": "vs2022-x64",
       "configuration": "Internal"
     },
     {
-      "name": "vs2022-win32-profile",
-      "configurePreset": "vs2022-win32",
+      "name": "vs2022-x64-profile",
+      "configurePreset": "vs2022-x64",
       "configuration": "Profile"
     },
     {
-      "name": "vs2022-win32-debugw3d",
-      "configurePreset": "vs2022-win32",
+      "name": "vs2022-x64-debugw3d",
+      "configurePreset": "vs2022-x64",
       "configuration": "DebugW3D"
     }
   ]
