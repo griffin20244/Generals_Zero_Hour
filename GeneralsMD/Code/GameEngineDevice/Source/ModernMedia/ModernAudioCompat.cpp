@@ -3,6 +3,15 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
 
+// Win32 headers may have been loaded by the legacy PCH before this file.
+// Prevent their function-like min/max macros from corrupting std::min/max.
+#ifdef min
+# undef min
+#endif
+#ifdef max
+# undef max
+#endif
+
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
