@@ -251,6 +251,7 @@ endif()
 
 add_executable(gzh_modern_media_codec_probe
     tests/modern_media/codec_probe.cpp
+    "${CMAKE_SOURCE_DIR}/GeneralsMD/Code/GameEngineDevice/Source/ModernMedia/ModernAudioCompat.cpp"
 )
 target_link_libraries(gzh_modern_media_codec_probe PRIVATE gzh_modern_media)
 
