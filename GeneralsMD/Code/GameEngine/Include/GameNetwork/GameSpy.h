@@ -33,6 +33,9 @@
 
 #include "GameSpy/Peer/Peer.h"
 
+// Compatibility alias retained by the original Generals server-browser API.
+typedef SBServer GServer;
+
 #include "GameClient/Color.h"
 #include "Common/STLTypedefs.h"
 
