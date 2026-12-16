@@ -13,6 +13,8 @@ option(GZH_BUILD_TOOLS "Include optional editors, converters, and debug utilitie
 option(GZH_LINK_EXTERNAL_LIBRARIES "Preserve external and system .lib dependencies from the original projects" ON)
 option(GZH_ENABLE_LEGACY_PCH "Use precompiled headers where the old projects specified them" ON)
 option(GZH_WARNINGS_AS_ERRORS "Treat warnings from imported legacy project settings as errors" OFF)
+set(GZH_GAMESPY_SDK_ROOT "" CACHE PATH
+    "Root of an authorized x64 GameSpy SDK containing GameSpy headers and matching .lib files")
 
 if(NOT GZH_BUILD_ZERO_HOUR)
     message(FATAL_ERROR "This branch builds Zero Hour only. Enable GZH_BUILD_ZERO_HOUR.")
@@ -56,14 +58,80 @@ endif()
 
 include(cmake/LegacyProject.cmake)
 
+include(FetchContent)
+set(GS_OPENSSL OFF CACHE BOOL "Use the GameSpy SDK internal SSL implementation" FORCE)
+set(GS_BUILD_TESTS OFF CACHE BOOL "Do not build the SDK standalone samples" FORCE)
+set(GS_INCLUDE_VOICE OFF CACHE BOOL "Do not build the unused GameSpy voice SDK" FORCE)
+FetchContent_Declare(gzh_gamespy_sdk
+    GIT_REPOSITORY https://github.com/TheSuperHackers/GamespySDK.git
+    GIT_TAG 07e3d15c500415abc281efb74322ab6d9c857eb8
+    GIT_SHALLOW FALSE
+)
+FetchContent_MakeAvailable(gzh_gamespy_sdk)
+if(NOT TARGET gamespy::gamespy)
+    message(FATAL_ERROR "The pinned GameSpy SDK did not define gamespy::gamespy.")
+endif()
+
+
 if(GZH_BUILD_ZERO_HOUR)
     include(cmake/generated/zero_hour_01.cmake)
     include(cmake/generated/zero_hour_02.cmake)
     include(cmake/generated/zero_hour_03.cmake)
     include(cmake/generated/zero_hour_04.cmake)
     gzh_resolve_legacy_dependencies(zh)
+    if(TARGET gzh_zh_gameengine_gameengine)
+        target_link_libraries(gzh_zh_gameengine_gameengine PUBLIC gamespy::gamespy)
+    endif()
 endif()
 
+# Direct3D 8 SDK headers and import libraries are no longer shipped by the
+# Windows SDK. Use the BSD-licensed d3d8to9 compatibility layer for the
+# interface declarations and build a native x64 d3d8.dll translation shim.
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND GZH_BUILD_ZERO_HOUR)
+    include(FetchContent)
+    FetchContent_Declare(gzh_d3d8to9
+        GIT_REPOSITORY https://github.com/crosire/d3d8to9.git
+        GIT_TAG b5169b47438b56e9fe1c8d361ec77937b9d7ec6e
+        GIT_SHALLOW FALSE
+    )
+    FetchContent_MakeAvailable(gzh_d3d8to9)
+
+    if(NOT TARGET d3d8to9)
+        message(FATAL_ERROR "The pinned d3d8to9 dependency did not define its expected target.")
+    endif()
+
+    set_target_properties(d3d8to9 PROPERTIES FOLDER "Dependencies/DirectX8")
+    add_library(gzh_directx8 INTERFACE)
+    target_include_directories(gzh_directx8 SYSTEM INTERFACE
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/compat/directx8"
+        "${gzh_d3d8to9_SOURCE_DIR}/source"
+    )
+
+    foreach(_dx8_target IN ITEMS
+        gzh_zh_gameengine_gameengine
+        gzh_zh_gameenginedevice_gameenginedevice
+        gzh_zh_libraries_source_wwvegas_ww3d2_ww3d2
+        gzh_zh_libraries_source_wwvegas_wwmath_wwmath
+        gzh_zh_rts
+    )
+        if(TARGET ${_dx8_target})
+            target_link_libraries(${_dx8_target} PUBLIC gzh_directx8)
+        endif()
+    endforeach()
+
+    # dx8wrapper dynamically loads D3D8.DLL. Deploy our x64 translation DLL
+    # beside the executable so the normal Windows DLL search order finds it.
+    if(TARGET gzh_zh_rts)
+        add_dependencies(gzh_zh_rts d3d8to9)
+        add_custom_command(TARGET gzh_zh_rts POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "$<TARGET_FILE:d3d8to9>"
+                "$<TARGET_FILE_DIR:gzh_zh_rts>/d3d8.dll"
+            COMMENT "Deploying the x64 Direct3D 8 to 9 compatibility DLL"
+            VERBATIM
+        )
+    endif()
+endif()
 
 # The old .dsp projects ran MIDL as a custom build step. CMake's generated
 # static-library targets need that step recreated explicitly so the game
@@ -263,6 +331,16 @@ endfunction()
 if(GZH_BUILD_ZERO_HOUR)
     gzh_add_modern_media_migration_check(zh GeneralsMD)
 endif()
+
+# Compile/link probe for the GameSpy API modules used by Zero Hour.
+add_executable(gzh_gamespy_sdk_probe EXCLUDE_FROM_ALL
+    "${CMAKE_SOURCE_DIR}/tests/dependencies/gamespy_sdk_probe.c"
+)
+target_link_libraries(gzh_gamespy_sdk_probe PRIVATE gamespy::gamespy)
+set_target_properties(gzh_gamespy_sdk_probe PROPERTIES
+    C_STANDARD 99
+    C_STANDARD_REQUIRED ON
+)
 
 add_executable(gzh_modern_media_codec_probe
     tests/modern_media/codec_probe.cpp

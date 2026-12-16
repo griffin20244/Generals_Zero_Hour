@@ -131,6 +131,27 @@ jobs:
             }
           }
 
+      - name: Build and verify the restored GameSpy SDK
+        shell: pwsh
+        run: |
+          cmake --build "out/build/vs2022-x64" --config Debug --target gzh_gamespy_sdk_probe --parallel 2
+          if ($LASTEXITCODE -ne 0) {
+            throw "The pinned GameSpy SDK failed to compile or link its required headers/modules."
+          }
+          $probe = Join-Path $env:GITHUB_WORKSPACE "out/build/vs2022-x64/Debug/gzh_gamespy_sdk_probe.exe"
+          if (-not (Test-Path $probe)) {
+            throw "The GameSpy SDK probe executable was not produced."
+          }
+          & $probe
+          if ($LASTEXITCODE -ne 0) {
+            throw "The GameSpy SDK probe failed."
+          }
+
+          cmake --build "out/build/vs2022-x64" --config Debug --target gzh_zh_gameengine_gameengine --parallel 2
+          if ($LASTEXITCODE -ne 0) {
+            throw "GameEngine did not compile against the restored GameSpy SDK."
+          }
+
       - name: Compile remaining legacy targets (diagnostic)
         shell: pwsh
         run: |
@@ -171,14 +192,50 @@ jobs:
             Add-Content $env:GITHUB_STEP_SUMMARY "- $result"
           }
 
-          if ($failures -gt 0) {
+          $expectedDx8Headers = '(?i)fatal error C1083: Cannot open include file: .*\b(?:d3d8(?:caps|types)?|d3dx8(?:core|math|mesh|tex|effect|shape)?)\.h'
+          $expectedDx8Libraries = '(?i)error LNK1104: cannot open file .*\b(?:d3d8|d3dx8)\.lib'
+          $unexpectedFailures = @()
+          $expectedRendererFailures = @()
+
+          foreach ($target in $targets) {
+            $log = "cmake-build-diagnostics/$target.log"
+            $result = $results | Where-Object { $_ -match [regex]::Escape($target) } | Select-Object -First 1
+            if ($result -and $result.StartsWith("FAIL")) {
+              $diagnostics = @(Select-String -Path $log -Pattern '(^|\s)(fatal )?error (C\d+|LNK\d+|MSB\d+):')
+              if ($diagnostics.Count -eq 0) {
+                $unexpectedFailures += "$target (no recognized compiler/linker diagnostic)"
+                continue
+              }
+
+              $nonDx8 = @($diagnostics | Where-Object {
+                $_.Line -notmatch $expectedDx8Headers -and $_.Line -notmatch $expectedDx8Libraries
+              })
+              if ($nonDx8.Count -gt 0) {
+                $unexpectedFailures += "$target ($($nonDx8.Count) non-DX8 diagnostic(s))"
+              } else {
+                $expectedRendererFailures += $target
+              }
+            }
+          }
+
+          if ($expectedRendererFailures.Count -gt 0) {
             Add-Content $env:GITHUB_STEP_SUMMARY ""
-            Add-Content $env:GITHUB_STEP_SUMMARY "> **Legacy build limitation:** $failures target(s) did not compile. These diagnostics include dependencies outside the media migration (notably the legacy DirectX 8 and GameSpy SDK headers). The dedicated Bink/Miles translation-unit check above is the required media compile gate; this diagnostic step does not claim that the full game builds."
-            Write-Warning "$failures legacy target(s) failed; full logs are attached as a workflow artifact."
-          } else {
+            Add-Content $env:GITHUB_STEP_SUMMARY "> **Known x64 renderer blocker:** $($expectedRendererFailures.Count) target(s) still reference Direct3D 8/D3DX8. GameSpy headers and GameEngine compilation are gated separately above. The full game executable is not yet buildable until the DX8 renderer is ported."
+            Write-Warning "Expected Direct3D 8 migration blockers remain in: $($expectedRendererFailures -join ', ')."
+          } elseif ($failures -eq 0) {
             Add-Content $env:GITHUB_STEP_SUMMARY ""
             Add-Content $env:GITHUB_STEP_SUMMARY "> All selected legacy targets compiled successfully."
           }
+
+          if ($unexpectedFailures.Count -gt 0) {
+            Add-Content $env:GITHUB_STEP_SUMMARY ""
+            Add-Content $env:GITHUB_STEP_SUMMARY "> **Unexpected legacy build failures:** $($unexpectedFailures -join '; ')"
+            throw "Unexpected compiler/linker errors were found outside the documented Direct3D 8 x64 renderer blocker."
+          }
+
+          # This step is diagnostic-only for the still-unported renderer targets.
+          # Required SDK and engine checks above retain a failing exit status.
+          $global:LASTEXITCODE = 0
 
       - name: Upload MSVC build diagnostics
         if: always()
