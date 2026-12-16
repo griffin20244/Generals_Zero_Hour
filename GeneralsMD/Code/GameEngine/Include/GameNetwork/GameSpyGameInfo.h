@@ -28,7 +28,8 @@
 
 #pragma once
 
-#error this file is obsolete
+// Legacy GameSpy game-info declarations are retained for their matching
+// translation unit while the newer staging-room implementation is migrated.
 
 #ifndef __GAMESPYGAMEINFO_H__
 #define __GAMESPYGAMEINFO_H__
