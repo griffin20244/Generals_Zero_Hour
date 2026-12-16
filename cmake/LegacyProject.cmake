@@ -278,7 +278,15 @@ function(gzh_resolve_legacy_dependencies prefix)
                 string(TOLOWER "${_lookup_key}" _lookup_key)
                 get_property(_dependency GLOBAL PROPERTY "GZH_DSP_MAP_${prefix}_${_lookup_key}")
 
-                if(_dependency AND NOT _dependency STREQUAL "AMBIGUOUS" AND NOT _dependency STREQUAL _target)
+                # The original DSP project lists several GameSpy import
+                # libraries; the maintained x64 SDK exposes one aggregate target.
+                if(_candidate MATCHES "^gamespy")
+                    if(NOT TARGET gamespy::gamespy)
+                        message(FATAL_ERROR "A legacy target requires GameSpy, but its SDK target is unavailable.")
+                    endif()
+                    target_link_libraries(${_target} ${_scope}
+                        "$<$<CONFIG:${_config}>:gamespy::gamespy>")
+                elseif(_dependency AND NOT _dependency STREQUAL "AMBIGUOUS" AND NOT _dependency STREQUAL _target)
                     target_link_libraries(${_target} ${_scope}
                         "$<$<CONFIG:${_config}>:${_dependency}>")
                 elseif(GZH_LINK_EXTERNAL_LIBRARIES)
