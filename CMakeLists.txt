@@ -58,12 +58,30 @@ endif()
 
 include(cmake/LegacyProject.cmake)
 
+include(FetchContent)
+set(GS_OPENSSL OFF CACHE BOOL "Use the GameSpy SDK internal SSL implementation" FORCE)
+set(GS_BUILD_TESTS OFF CACHE BOOL "Do not build the SDK standalone samples" FORCE)
+set(GS_INCLUDE_VOICE OFF CACHE BOOL "Do not build the unused GameSpy voice SDK" FORCE)
+FetchContent_Declare(gzh_gamespy_sdk
+    GIT_REPOSITORY https://github.com/TheSuperHackers/GamespySDK.git
+    GIT_TAG 07e3d15c500415abc281efb74322ab6d9c857eb8
+    GIT_SHALLOW FALSE
+)
+FetchContent_MakeAvailable(gzh_gamespy_sdk)
+if(NOT TARGET gamespy::gamespy)
+    message(FATAL_ERROR "The pinned GameSpy SDK did not define gamespy::gamespy.")
+endif()
+
+
 if(GZH_BUILD_ZERO_HOUR)
     include(cmake/generated/zero_hour_01.cmake)
     include(cmake/generated/zero_hour_02.cmake)
     include(cmake/generated/zero_hour_03.cmake)
     include(cmake/generated/zero_hour_04.cmake)
     gzh_resolve_legacy_dependencies(zh)
+    if(TARGET gzh_zh_gameengine_gameengine)
+        target_link_libraries(gzh_zh_gameengine_gameengine PUBLIC gamespy::gamespy)
+    endif()
 endif()
 
 # Direct3D 8 SDK headers and import libraries are no longer shipped by the
@@ -114,62 +132,6 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND GZH_BUILD_ZERO_HOUR)
         )
     endif()
 endif()
-
-# The original GameSpy SDK is a separate licensed dependency and is not
-# redistributed with this repository. Do not silently substitute x86
-# binaries or incomplete API stubs into an x64 build.
-if(GZH_GAMESPY_SDK_ROOT)
-    find_path(GZH_GAMESPY_INCLUDE_DIR
-        NAMES GameSpy/Peer/Peer.h
-        HINTS "${GZH_GAMESPY_SDK_ROOT}" "${GZH_GAMESPY_SDK_ROOT}/include"
-        NO_DEFAULT_PATH
-    )
-    if(NOT GZH_GAMESPY_INCLUDE_DIR)
-        message(FATAL_ERROR
-            "GZH_GAMESPY_SDK_ROOT does not contain GameSpy/Peer/Peer.h. "
-            "Point it at the include root of an authorized x64 Generals GameSpy SDK."
-        )
-    endif()
-
-    foreach(_required_gamespy_header IN ITEMS
-        GameSpy/GP/GP.h
-        GameSpy/ghttp/ghttp.h
-        GameSpy/gstats/gpersist.h
-    )
-        if(NOT EXISTS "${GZH_GAMESPY_INCLUDE_DIR}/${_required_gamespy_header}")
-            message(FATAL_ERROR
-                "The configured GameSpy SDK is incomplete: missing "
-                "${GZH_GAMESPY_INCLUDE_DIR}/${_required_gamespy_header}"
-            )
-        endif()
-    endforeach()
-
-    set(_gamespy_library_dirs
-        "${GZH_GAMESPY_SDK_ROOT}/lib/x64"
-        "${GZH_GAMESPY_SDK_ROOT}/Lib/x64"
-        "${GZH_GAMESPY_SDK_ROOT}/lib"
-        "${GZH_GAMESPY_SDK_ROOT}/Lib"
-        "${GZH_GAMESPY_SDK_ROOT}/lib/x64/Debug"
-        "${GZH_GAMESPY_SDK_ROOT}/lib/x64/Release"
-        "${GZH_GAMESPY_SDK_ROOT}/Lib/x64/Debug"
-        "${GZH_GAMESPY_SDK_ROOT}/Lib/x64/Release"
-    )
-    foreach(_gamespy_target IN ITEMS
-        gzh_zh_gameengine_gameengine
-        gzh_zh_rts
-    )
-        if(TARGET ${_gamespy_target})
-            target_include_directories(${_gamespy_target} PUBLIC "${GZH_GAMESPY_INCLUDE_DIR}")
-            target_link_directories(${_gamespy_target} PRIVATE ${_gamespy_library_dirs})
-        endif()
-    endforeach()
-else()
-    message(WARNING
-        "The original GameSpy SDK is not bundled. Set GZH_GAMESPY_SDK_ROOT to an authorized "
-        "x64 SDK to build the legacy online-service code and link the GameEngine/RTS targets."
-    )
-endif()
-
 
 # The old .dsp projects ran MIDL as a custom build step. CMake's generated
 # static-library targets need that step recreated explicitly so the game
@@ -369,6 +331,16 @@ endfunction()
 if(GZH_BUILD_ZERO_HOUR)
     gzh_add_modern_media_migration_check(zh GeneralsMD)
 endif()
+
+# Compile/link probe for the GameSpy API modules used by Zero Hour.
+add_executable(gzh_gamespy_sdk_probe EXCLUDE_FROM_ALL
+    "${CMAKE_SOURCE_DIR}/tests/dependencies/gamespy_sdk_probe.c"
+)
+target_link_libraries(gzh_gamespy_sdk_probe PRIVATE gamespy::gamespy)
+set_target_properties(gzh_gamespy_sdk_probe PROPERTIES
+    C_STANDARD 99
+    C_STANDARD_REQUIRED ON
+)
 
 add_executable(gzh_modern_media_codec_probe
     tests/modern_media/codec_probe.cpp
